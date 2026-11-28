@@ -216,3 +216,9 @@ the new version is live.
 Version 26 accepts two more days on the generation shift boards and in generation careers: **Heatwave** (`heat`) and
 **EV evening** (`ev`). If you haven't deployed version 25 yet, deploying 26 covers both. Deploy as before (**New
 version**, same URL).
+
+## Updating to version 27 (thirteen more generation shift days)
+
+Version 27 accepts the new generation days on the boards and in careers: Bank holiday, Freezing fog, Big match
+night, Solar eclipse, Christmas Day, Heat pump cold snap, No-show, Price spike, Budget day, Data centre, Storm
+Corrie (two days) and Mystery day. Deploying 27 covers 25 and 26 too. Deploy as before (**New version**, same URL).

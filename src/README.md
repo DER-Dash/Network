@@ -38,9 +38,14 @@ other sites (see `scoreboard/README.md`, version 12).
 
 ## Generation shifts (`gen/`)
 
-The five days are data in `DAYS` in `gen/gen.html` (career order in `ORDER`): Sunny Sunday, Storm day, Cold
-Thursday, Heatwave (ratings derated 15%, `derate`) and EV evening (a late `surge` the forecast only partly sees).
-Each has demand, sun, wind, faults, risk windows, planned work and curtailment allowances. They run 05:00–23:00
+The eighteen days are data in `DAYS` in `gen/gen.html` (career order in `ORDER`; `ORIG` keeps older careers'
+unlocks). Each has demand, sun, wind, faults, risk windows, planned work and curtailment allowances, plus optional
+mechanics: `derate` (Heatwave), `surge` (EV evening: the forecast only partly sees it), `spikes` (TV pickups,
+King's Speech), `eclipse`, `slow`/`failMul` (Christmas skeleton crews), `flaky` (No-show: a provider that fails
+on any call), `market` (Price spike: the battery goes to the market unless armed or called by a deadline, then costs
+spike prices), `budget` (Budget day: everything stands down when it's spent), the data centre's flexible connection
+(provider `dc`, Data centre day only), the two-day storm (`corrie1` leaves its damage and battery in `fcg-corrie`
+for `corrie2`) and Mystery day (`build` returns `over`: random weather, demand and work). They run 05:00–23:00
 at 4 game minutes a second (2× and pause in the header). Faults never overlap each other or planned work, and are
 moved or cut short if the gas engine and demand response couldn't win them (as in Storm Day); most give a
 protection alarm a few minutes before.
@@ -51,7 +56,7 @@ their protection limits after a trip, the line is 'covered' (teal): secure, scor
 
 Also here: a guided tutorial (`TUT`, Sunny Sunday with no faults), achievements (`ACH`), a daily streak, the
 whole-shift debrief chart on the results screen, and career sync by name and PIN (shared `fc-sync` link, game `fc`
-careers). Career stars are in `fcg-career`. Scores go to the scoreboard as game `gn` (version 26).
+careers). Career stars are in `fcg-career`. Scores go to the scoreboard as game `gn` (version 27).
 `node tests/gen-shifts.test.js` plays each day with the demo bot and runs the tutorial;
 `node tests/gen-scoreboard.test.js` checks the scoreboard. The old diagram version of the generation shifts is
 still in `game.js` (`GAME==='fc'`) for the test copy `build/generation.html`, but the published page redirects

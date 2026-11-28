@@ -33,9 +33,11 @@
 .tab b{display:block;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
 .tab span{font-size:13px;color:var(--navy-muted)}
 .tab[aria-pressed="true"]{border-color:var(--zap);background:#1f3b63}.tab[aria-pressed="true"] b{color:var(--zap)}
-.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 16px}
-.day{--dc:var(--zap);text-align:left;background:rgba(255,255,255,.05);border:2px solid var(--navy-line);border-top:6px solid var(--dc);border-radius:12px;padding:10px 10px;color:#fff;display:flex;flex-direction:column;gap:3px;min-height:118px}
-.day b{font:700 19px/1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.day{--dc:var(--zap);text-align:left;background:rgba(255,255,255,.05);border:2px solid var(--navy-line);border-top:6px solid var(--dc);border-radius:12px;padding:7px 8px;color:#fff;display:flex;flex-direction:column;gap:2px;min-height:62px;border-top-width:4px}
+.day b{font:700 15px/1.05 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.day .st{font-size:14px!important}
+.ho-b{display:block;color:#fff;margin:0 0 6px;font-weight:600}
 .day .w{font-size:12px;color:var(--navy-muted)}
 .day .f{font:700 11px/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dc);filter:brightness(1.35)}
 .day .st{margin-top:auto;font-size:20px;letter-spacing:.1em;color:var(--zap)}
@@ -72,7 +74,7 @@
 .dlg .hp{position:absolute;left:-9999px}
 .bar .back{color:var(--navy-muted);font:600 13px var(--f-body);text-decoration:none}
 @media (max-width:1150px){.mn-grid{grid-template-columns:1fr;gap:22px}}
-@media (max-width:760px){.days{grid-template-columns:1fr 1fr}.day{min-height:0}.gmodes{margin-left:0;width:100%}.gmode{flex:1}.mn-top .att-logo .wu{font-size:34px}
+@media (max-width:760px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}.day{min-height:0}.gmodes{margin-left:0;width:100%}.gmode{flex:1}.mn-top .att-logo .wu{font-size:34px}
   .mn .lede{font-size:17px}.mn .how{display:none}.tab{min-width:0}.mn .go{font-size:22px;padding:14px 22px}.screen{padding:16px}
   .grade b{width:100px;height:100px;font-size:78px}.grade h2{font-size:40px}.bigscore b{font-size:64px}.stats dd{font-size:22px}}
 @media (max-width:900px),(max-height:620px){.cards{grid-template-columns:repeat(2,1fr)}.cards .card:last-child:nth-child(odd){grid-column:span 2}}
@@ -109,7 +111,8 @@
 .learn[hidden]{display:none}
 .achs{display:flex;flex-wrap:wrap;gap:5px;margin:-6px 0 12px}
 .stats dd small{font:600 15px var(--f-body);color:var(--navy-muted)}
-@media (max-width:1150px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1150px){.days{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:900px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ach{display:inline-flex;align-items:center;gap:4px;font:600 12px var(--f-body);padding:2px 8px;border-radius:999px;border:1px solid var(--navy-line);color:var(--navy-muted)}
 .ach.got{background:rgba(255,201,40,.15);border-color:var(--zap);color:#fff}
 .ach.got::before{content:"★";color:var(--zap)}
@@ -149,7 +152,7 @@
     <div class="clock"><b id="clock" class="num">05:00</b><small id="hWhen"></small><div class="prog"><i id="prog"></i></div></div>
     <div class="kpis">
       <div class="kpi firm" id="kFirmBox"><span class="k">In firm zone</span><span class="v" id="kFirm">–</span></div>
-      <div class="kpi hide-s"><span class="k">Flex spend</span><span class="v" id="kSpend">£0</span></div>
+      <div class="kpi hide-s"><span class="k" id="kSpendK">Flex spend</span><span class="v" id="kSpend">£0</span></div>
       <div class="kpi hide-s" id="kOffBox"><span class="k">Customers off</span><span class="v" id="kOff">0</span></div>
       <div class="kpi score"><span class="k">Score</span><span class="v" id="kScore">0</span></div>
     </div>
@@ -341,8 +344,127 @@ const DAYS={
     causes:['Ice build-up on the overhead line','Overheated cable joint under EV load','Cable joint failure','Insulator flashover'],
     build(r){return{planned:[{tx:2,start:840,end:1035}],cutouts:[],risk:[{start:1020,end:1200,mult:2,label:'Hard frost',c:'var(--c-cold)'}]};},
     intro:S=>'Monday 7 December, 05:00. T3 out for maintenance 14:00–17:15, and an EV surge after 17:00 that the forecast under-reads.'}};
-const ORDER=['may','storm','jan','heat','ev'];
-const RANKS=[[0,'Trainee flexibility analyst'],[2,'Flexibility analyst'],[4,'Flexibility engineer'],[7,'Senior flexibility engineer'],[10,'DSO manager'],[13,'Head of DSO']];
+// ---------- More days (Nov 2026). Mechanics: spikes (TV pickups), eclipse, slow/failMul (skeleton crew), flaky (a provider
+// that keeps letting you down), market (a price spike the battery owner can sell into), budget (a spend cap), the data
+// centre's flexible connection (provider 'dc'), carry (the two-day storm) and a random mystery day. ----------
+Object.assign(DAYS,{
+  bank:{title:'Bank holiday',when:'Monday 25 May',diff:2,focus:'Extreme export',color:'var(--c-solar)',soc0:10,
+    blurb:'Nobody at work, wall-to-wall sun, and two transformers taken out back to back because it\'s "quiet".',
+    handover:'Bank holiday: nobody at work, wall-to-wall sun. Two jobs have been squeezed into the quiet day: T1 is out 07:00–13:00, then T3 is out 13:00–19:00, so you\'re on two transformers all day, right through the biggest export of the year. Shocking Place\'s curtailment allowance has been raised for the day. The battery is nearly empty.',
+    demand:[[0,46],[4,42],[6,42],[8,46],[10,52],[12,56],[14,55],[16,58],[18,70],[19.5,82],[21,80],[22.5,64],[24,50]],
+    solar:{peak:170,start:5.3,end:20.7,cloud:.04},wind:{mean:30,var:12},faults:1,allow:{solar:300,wind:90},
+    causes:['Bird strike on the overhead line','Tree contact on the overhead line','Insulator flashover','Digger strike on the underground cable'],
+    build(r){return{planned:[{tx:0,start:420,end:780},{tx:2,start:780,end:1140}],cutouts:[],risk:[]};},
+    intro:S=>'Monday 25 May, 05:00. Full sun, low demand, and two transformers out back to back 07:00–19:00.'},
+  fog:{title:'Freezing fog',when:'Tuesday 5 January',diff:3,focus:'Long flat peak',color:'#7a8699',soc0:0,pre:420,
+    blurb:'No wind, no sun, and demand sitting just over firm capacity all day, with an empty battery.',
+    handover:'Freezing fog and not a breath of wind. Demand will sit just over firm capacity from 07:00 until the evening, with no lull to recharge. The battery was emptied overnight. Fog makes insulators flash over until 10:00.',
+    demand:[[0,84],[4,78],[6,90],[7,118],[8,126],[11,124],[14,122],[16,126],[17.5,134],[19,130],[21,118],[23,100],[24,90]],
+    solar:{peak:12,start:8.2,end:15.8,cloud:.5},wind:{mean:6,var:4},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Insulator flashover in freezing fog','Ice build-up on the overhead line','Cable joint failure','Conductor clash'],
+    build(r){return{planned:[],cutouts:[],risk:[{start:360,end:600,mult:3,label:'Freezing fog',c:'#7a8699'}]};},
+    intro:S=>'Tuesday 5 January, 05:00. Freezing fog until 10:00, no wind, an empty battery, and a long flat peak.'},
+  match:{title:'Big match night',when:'Wednesday 9 December',diff:3,focus:'TV pickups',color:'var(--c-dsr)',soc0:35,pre:1080,
+    blurb:'The final kicks off at 20:00. At half-time and full time the whole town puts the kettle on at once.',
+    handover:'England are in the final tonight: kick-off 20:00. At half-time (about 20:45) and full time (about 21:50) the whole town puts the kettle on at once: sharp spikes of 20 MW or more for a few minutes. The forecast knows they\'re coming. T1 comes out at 19:30 for overnight work.',
+    demand:[[0,76],[4,68],[6,74],[7.5,100],[9,108],[12,104],[15,108],[16.5,126],[17.5,138],[18.5,134],[20,122],[21.5,112],[23,96],[24,82]],
+    spikes:[{m:1247,mw:22,dur:6,label:'Half-time'},{m:1312,mw:26,dur:8,label:'Full time'}],
+    solar:{peak:30,start:7.9,end:15.9,cloud:.3},wind:{mean:20,var:10},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Cable joint failure','Tree contact on the overhead line','Insulator flashover','Overheated cable termination'],
+    build(r){return{planned:[{tx:0,start:1170,end:1440}],cutouts:[],risk:[]};},
+    intro:S=>'Wednesday 9 December, 05:00. Kick-off at 20:00: kettle spikes at half-time and full time. T1 out from 19:30.'},
+  eclipse:{title:'Solar eclipse',when:'Wednesday 12 August',diff:3,focus:'Solar swing',color:'#b07a00',soc0:30,
+    blurb:'A deep partial eclipse takes most of the solar away in half an hour, then gives it all back.',
+    handover:'A deep partial eclipse peaks at 11:45: the solar farm loses most of its output between 11:00 and 12:30, then it all comes back. It\'s forecast to the minute. T3 is out for maintenance 09:00–15:00, so the firm zone is ±60 MW right through it.',
+    demand:[[0,60],[4,54],[6,58],[8,78],[10,86],[12,90],[14,88],[16,90],[18,98],[19.5,104],[21,96],[22.5,78],[24,64]],
+    eclipse:{start:660,peak:705,end:750,depth:.85},
+    solar:{peak:160,start:5.3,end:20.7,cloud:.08},wind:{mean:24,var:8},faults:1,allow:{solar:120,wind:50},
+    causes:['Bird strike on the overhead line','Insulator flashover','Tree contact on the overhead line','Cable joint failure'],
+    build(r){return{planned:[{tx:2,start:540,end:900}],cutouts:[],risk:[]};},
+    intro:S=>'Wednesday 12 August, 05:00. Eclipse 11:00–12:30 (peak 11:45). T3 out 09:00–15:00.'},
+  xmas:{title:'Christmas Day',when:'Friday 25 December',diff:3,focus:'Skeleton crew',color:'var(--alarm)',soc0:40,slow:.5,failMul:2,
+    blurb:'A lunchtime cooking peak with T2 still under repair, and skeleton crews slow to respond.',
+    handover:'Merry Christmas. T2 tripped on Christmas Eve and the repair crew won\'t have it back until 13:00, right through the lunchtime cooking peak. With skeleton crews on, the gas engine and demand response are half as quick to respond and twice as likely to let you down. The King\'s Speech at 15:00 brings a dip, then everyone puts the kettle on.',
+    demand:[[0,72],[4,62],[7,64],[8.5,78],[10,104],[11.5,132],[12.75,140],[13.75,118],[15,106],[16.5,122],[17.5,128],[19,120],[21,110],[23,92],[24,80]],
+    spikes:[{m:900,mw:-10,dur:10,label:'King\'s Speech'},{m:910,mw:16,dur:8,label:'Kettles on'}],
+    solar:{peak:30,start:8.1,end:15.9,cloud:.3},wind:{mean:30,var:14},faults:1,allow:{solar:90,wind:50},
+    causes:['Cable joint failure','Tree contact on the overhead line','Insulator flashover','Conductor clash in the wind'],
+    build(r){return{planned:[{tx:1,start:300,end:780,label:'Christmas Eve fault repair'}],cutouts:[],risk:[]};},
+    intro:S=>'Friday 25 December, 05:00. T2 under repair until 13:00. Skeleton crews: CHP and demand response are slow.'},
+  hpump:{title:'Heat pump cold snap',when:'Wednesday 13 January',diff:4,focus:'No overnight lull',color:'var(--c-cold)',soc0:30,pre:900,
+    blurb:'Half the town heats with heat pumps now: demand barely drops, so there\'s no quiet spell to recharge.',
+    handover:'The coldest night in years, and half the town now heats with heat pumps. Demand barely dropped overnight and won\'t all day, so there\'s no quiet spell to recharge the battery. T2 is out for maintenance 10:00–13:00.',
+    demand:[[0,120],[3,114],[5,118],[7,140],[9,146],[12,138],[15,142],[17,156],[18,162],[19.5,156],[21.5,142],[24,126]],
+    solar:{peak:25,start:8,end:16,cloud:.2},wind:{mean:26,var:10},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Ice build-up on the overhead line','Cable joint failure under heavy load','Conductor clash in icy wind','Insulator flashover'],
+    build(r){return{planned:[{tx:1,start:600,end:780}],cutouts:[],risk:[{start:300,end:540,mult:2,label:'Hard frost',c:'var(--c-cold)'}]};},
+    intro:S=>'Wednesday 13 January, 05:00. Heat pumps flat out: demand stays high all day. T2 out 10:00–13:00.'},
+  noshow:{title:'No-show',when:'Tuesday 2 February',diff:4,focus:'Unreliable flex',color:'var(--c-dsr)',soc0:40,pre:960,flaky:{dsr:.5},
+    blurb:'Hertz House have double-booked their demand response with the national system operator. Expect to be let down.',
+    handover:'Hertz House have double-booked their demand response with the national system operator. They\'ve already failed us twice this week: expect about half of today\'s calls to fall through. T1 is out for maintenance 13:00–16:30, and it\'s a cold evening.',
+    demand:COLD_EVE,solar:{peak:35,start:7.8,end:16.2,cloud:.2},wind:{mean:22,var:12},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Ice build-up on the overhead line','Cable joint failure','Insulator flashover','Conductor clash in icy wind'],
+    build(r){return{planned:[{tx:0,start:780,end:990}],cutouts:[],risk:[{start:1020,end:1200,mult:2,label:'Icy wind',c:'var(--c-cold)'}]};},
+    intro:S=>'Tuesday 2 February, 05:00. Hertz House demand response is unreliable today. T1 out 13:00–16:30.'},
+  price:{title:'Price spike',when:'Thursday 21 January',diff:4,focus:'Market competition',color:'#c79a00',soc0:45,pre:960,market:{warn:900,decide:960,start:990,end:1170,price:350,arm:20},
+    blurb:'Wholesale prices spike tonight, and the battery owner would rather sell to the market than to you.',
+    handover:'Wholesale prices are forecast to spike from 16:30 to 19:30. Kings Hill Battery can make more selling to the market, so at 16:00 they\'ll commit it there unless we\'ve armed or called it first. If we keep it, it costs spike prices: £350/MWh and £20/MW/h to arm. T3 is out for maintenance 17:00–19:00.',
+    demand:COLD_EVE,solar:{peak:35,start:7.8,end:16.2,cloud:.2},wind:{mean:22,var:12},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Ice build-up on the overhead line','Cable joint failure','Insulator flashover','Conductor clash in icy wind'],
+    build(r){return{planned:[{tx:2,start:1020,end:1140}],cutouts:[],risk:[{start:1020,end:1200,mult:2,label:'Icy wind',c:'var(--c-cold)'}]};},
+    intro:S=>'Thursday 21 January, 05:00. Prices spike 16:30–19:30: keep the battery by arming or calling it before 16:00.'},
+  budget:{title:'Budget day',when:'Friday 22 January',diff:4,focus:'Fixed budget',color:'var(--ok)',soc0:45,pre:930,budget:8000,
+    blurb:'Finance have capped today\'s flexibility spend. When it\'s gone, it\'s gone.',
+    handover:'Finance have capped today\'s flexibility spend at £8,000, arming fees included. When it\'s gone, it\'s gone: every provider stands down for the rest of the day. Otherwise it\'s a normal cold Friday: T1 out 09:30–12:30, ice until 09:00, a big evening peak.',
+    demand:COLD_EVE,solar:{peak:35,start:7.8,end:16.2,cloud:.2},wind:{mean:22,var:12},faults:1.5,allow:{solar:90,wind:50},
+    causes:['Ice build-up on the overhead line','Conductor clash in icy wind','Cable joint failure','Insulator flashover'],
+    build(r){return{planned:[{tx:0,start:570,end:750}],cutouts:[],risk:[{start:360,end:540,mult:3,label:'Ice and snow',c:'var(--c-cold)'}]};},
+    intro:S=>'Friday 22 January, 05:00. Flexibility budget: £8,000 for the whole day, arming included.'},
+  dc:{title:'Data centre',when:'Monday 1 March',diff:4,focus:'Flexible connection',color:'var(--c-wind)',soc0:30,pre:960,
+    blurb:'A new 20 MW data centre, connected early on a flexible connection you can turn down.',
+    handover:'Kilowatt Close Data Centre went live last week: 20 MW, connected early on a flexible connection, so we can turn it down when the network is tight. Their agreement allows 40 MWh of turn-down a day at £30/MWh. T2 is out 13:00–17:00. It\'s a cold, breezy March day.',
+    demand:[[0,92],[4,86],[6,90],[7.5,116],[9,124],[12,120],[15,122],[16.5,138],[17.5,152],[18.5,150],[20,140],[22,118],[24,98]],
+    solar:{peak:60,start:6.4,end:17.8,cloud:.3},wind:{mean:28,var:12},faults:1.5,allow:{solar:90,wind:50,dc:40},
+    causes:['Cable joint failure','Tree contact on the overhead line','Insulator flashover','Conductor clash in the wind'],
+    build(r){return{planned:[{tx:1,start:780,end:1020}],cutouts:[],risk:[]};},
+    intro:S=>'Monday 1 March, 05:00. The data centre can be turned down (40 MWh today). T2 out 13:00–17:00.'},
+  corrie1:{title:'Storm Corrie · day 1',when:'Wednesday 1 November',diff:5,focus:'Two-day storm',color:'var(--c-storm)',soc0:30,pre:780,
+    blurb:'A storm arrives in the afternoon and blows all night. What\'s still broken at 23:00 is still broken tomorrow.',
+    handover:'Storm Corrie arrives this afternoon and blows all night: severe gales from 13:00. Anything that trips after dark stays out until crews can safely get to it at 08:00 tomorrow, and whatever charge is left in the battery at 23:00 is all you start tomorrow with. Day 2 carries on from how you leave it.',
+    demand:[[0,76],[4,68],[6,74],[7.5,104],[9,118],[12,108],[15,112],[16.5,132],[17.5,150],[18.5,148],[20,132],[22,102],[24,78]],
+    solar:{peak:90,start:6.9,end:17.1,cloud:.4},wind:{mean:44,var:14},faults:3,allow:{solar:90,wind:50},
+    causes:['Wind-borne debris on the overhead line','Tree contact on the overhead line','Conductor clash in high wind','Pole down in the gale'],
+    build(r){const s=1020+Math.round(r()*60),s2=s+150+Math.round(r()*60);return{planned:[],cutouts:[{start:s,end:s+70},{start:s2,end:s2+60}],risk:[{start:780,end:1380,mult:3,label:'Severe gale',c:'var(--c-storm)'}]};},
+    intro:S=>'Wednesday 1 November, 05:00. Severe gales from 13:00 into the night. Day 2 starts from how you finish.'},
+  corrie2:{title:'Storm Corrie · day 2',when:'Thursday 2 November',diff:5,focus:'Two-day storm',color:'var(--c-storm)',soc0:20,
+    blurb:'The morning after: storm damage from last night, a gale until 11:00, then a bright, blowy afternoon.',
+    handover:()=>{const c=corrieCarry(false);return `Storm Corrie's tail: severe gale until 11:00, then a bright, blowy afternoon that will push power back up into the grid. T3 comes out 11:30–16:00 to repair storm damage. From last night: ${c.outs.length?c.outs.map(i=>'T'+(i+1)).join(' and ')+(c.outs.length>1?' are':' is')+' still out (back from about 08:00)':'all three transformers made it through'}, and the battery has ${Math.round(c.soc)} MWh.${c.mine?'':' (Play day 1 first and this carries on from how you left it.)'}`;},
+    demand:[[0,74],[4,66],[6,72],[7.5,100],[9,110],[12,100],[15,104],[16.5,120],[17.5,136],[18.5,134],[20,120],[22,94],[24,74]],
+    solar:{peak:140,start:6.9,end:17.1,cloud:.12},wind:{mean:56,var:8},faults:2,allow:{solar:90,wind:50},
+    causes:['Storm-damaged line finally gives way','Tree contact on the overhead line','Wind-borne debris on the overhead line','Conductor clash in high wind'],
+    build(r){return{planned:[{tx:2,start:690,end:960,label:'Storm damage repair'}],cutouts:[],risk:[{start:300,end:660,mult:3,label:'Severe gale',c:'var(--c-storm)'}]};},
+    intro:S=>'Thursday 2 November, 05:00. Severe gale until 11:00, then sun and strong wind. T3 out 11:30–16:00 for repairs.'},
+  mystery:{title:'Mystery day',when:'Who knows?',diff:3,focus:'Anything goes',color:'#8b93a7',soc0:30,
+    blurb:'Weather, demand and events picked at random. Read the forecast and the handover carefully.',
+    handover:'Nobody\'s quite sure what today holds: the weather, the demand and the planned work are a surprise until the shift starts. Read the forecast carefully, and keep something armed.',
+    demand:COLD_EVE,solar:{peak:35,start:7.8,end:16.2,cloud:.2},wind:{mean:22,var:12},faults:2,allow:{solar:90,wind:50},
+    causes:['Tree contact on the overhead line','Cable joint failure','Insulator flashover','Bird strike on the overhead line'],
+    build(r){const base=pick(r,['may','storm','jan','heat','fog','hpump','bank','eclipse']),B=DAYS[base];
+      const tx=Math.floor(r()*3),ps=420+Math.round(r()*14)*30,pl=r()<.7?[{tx,start:ps,end:ps+150+Math.round(r()*4)*30}]:[];
+      const rs=360+Math.round(r()*24)*30,lab=pick(r,['Thunderstorm risk','Severe gale','Ice and snow','Extreme heat']);
+      const cut=B.wind.mean>25&&r()<.5?[{start:600+Math.round(r()*600),end:0}]:[];cut.forEach(c=>c.end=c.start+60);
+      const k=.9+r()*.25,dem=B.demand.map(([h,v])=>[h,Math.round(v*k)]);
+      const over={demand:dem,solar:B.solar,wind:B.wind,soc0:Math.round(r()*50),derate:base==='heat'?.85:undefined,eclipse:B.eclipse,base,
+        when:B.when.replace(/^\w+ /,'A '),intro:()=>`Mystery day: ${B.title.toLowerCase()} weather, demand ${k>1?'up':'down'} ${Math.abs(Math.round((k-1)*100))}%${pl.length?`, T${tx+1} out ${fmtT(pl[0].start)}–${fmtT(pl[0].end)}`:''}.`};
+      return{planned:pl,cutouts:cut,risk:[{start:rs,end:rs+180,mult:2.5,label:lab,c:'#8b93a7'}],over};},
+    intro:S=>'Mystery day.'}});
+// the two-day storm: what day 1 left behind (this device), or a standard start
+function corrieCarry(daily){const def={soc:20,outs:[1],mine:false};if(daily)return def;
+  try{const c=JSON.parse(ls('fcg-corrie')||'null');if(c&&Date.now()-c.t<7*86400000)return{soc:clamp(+c.soc||0,0,SOC_MAX),outs:(c.outs||[]).filter(i=>i>=0&&i<3).slice(0,2),mine:true};}catch(e){}return def;}
+const ORDER=['may','bank','storm','fog','match','jan','eclipse','xmas','heat','noshow','price','budget','hpump','dc','ev','corrie1','corrie2','mystery'];
+// the first five days: a career that had one unlocked keeps it, whatever was added in front of it later
+const ORIG=['may','storm','jan','heat','ev'];
+const RANKS=[[0,'Trainee flexibility analyst'],[3,'Flexibility analyst'],[7,'Flexibility engineer'],[12,'Senior flexibility engineer'],[19,'Flexibility manager'],[27,'DSO manager'],[36,'Head of DSO'],[46,'Director of System Operation']];
 
 // Flexibility and generation. 'val' is what the player sets: for solar and wind the MW they let run (curtailment is the
 // rest), for the battery discharge (+) or charge (-), for the gas engine and demand response the MW called.
@@ -351,13 +473,23 @@ const ICON={solar:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h
   wind:'<path d="M12 11v11M12 11V2.5M12 11l8.2 4.8M12 11l-8.2 4.8M9 22h6"/>',
   batt:'<rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5v3M7 12h4M9 10v4"/>',
   chp:'<path d="M12 2.5c2.5 3.5 6.5 6 6.5 11a6.5 6.5 0 0 1-13 0c0-3 1.8-4.6 3-6.5.8 1.8 1.6 2.8 3 3.2-.4-2.6-.2-5 .5-7.7z"/>',
-  dsr:'<path d="M3 21V10l5 3v-3l5 3V7l8 4v10zM3 21h18M8 17h2M13 17h2"/>'};
+  dsr:'<path d="M3 21V10l5 3v-3l5 3V7l8 4v10zM3 21h18M8 17h2M13 17h2"/>',
+  dc:'<rect x="4" y="3" width="16" height="6" rx="1"/><rect x="4" y="11" width="16" height="6" rx="1"/><path d="M8 6h.01M8 14h.01M12 6h5M12 14h5M8 21h8"/>'};
 const PROV=[
   {id:'batt',name:'Kings Hill Battery',kind:'Battery storage · 30 MW',tc:'var(--c-batt)',min:-30,max:30,ramp:30,price:{dis:90,chg:35},fail:0,arm:6,armFail:.03},
   {id:'chp',name:'Ohm No CHP',kind:'Gas engine · 25 MW · slow to start',tc:'var(--c-gas)',min:0,max:25,ramp:8,price:140,fail:.10,arm:8,armFail:.10},
   {id:'dsr',name:'Hertz House Industrial Estate',kind:'Demand response · 25 MW',tc:'var(--c-dsr)',min:0,max:25,ramp:5,price:200,fail:.12,arm:5,armFail:.12},
   {id:'solar',name:'Shocking Place Solar Farm',kind:'Solar farm · curtailable',tc:'var(--c-solar)',gen:true,ramp:15,price:60,fail:.05,arm:2,armFail:.05},
-  {id:'wind',name:'Spinney Windy Things',kind:'Wind farm · curtailable',tc:'var(--c-wind)',gen:true,ramp:10,price:85,fail:.05,arm:2,armFail:.05}];
+  {id:'wind',name:'Spinney Windy Things',kind:'Wind farm · curtailable',tc:'var(--c-wind)',gen:true,ramp:10,price:85,fail:.05,arm:2,armFail:.05},
+  {id:'dc',name:'Kilowatt Close Data Centre',kind:'Flexible connection · 20 MW',tc:'#1d6fa5',min:0,max:20,ramp:10,price:30,fail:.02,arm:1,armFail:.02,only:'dc'}];
+// the providers on today's shift (the data centre only on its own day)
+const provs=()=>PROV.filter(p=>!p.only||(S&&p.only===S.key));
+// skeleton crews (Christmas Day): slower, less reliable gas engine and demand response
+const rampOf=id=>PV[id].ramp*(SC.slow&&(id==='chp'||id==='dsr')?SC.slow:1);
+const failOf=(id,arm)=>{const p=PV[id],f=SC.flaky&&SC.flaky[id];if(f)return f;return (arm?p.armFail:p.fail)*(SC.failMul&&(id==='chp'||id==='dsr')?SC.failMul:1);};
+// the battery during a price spike costs what the market would pay
+const inSpike=m=>!!(SC.market&&m>=SC.market.start&&m<SC.market.end);
+const battDis=m=>inSpike(m)?SC.market.price:PV.batt.price.dis;
 // Armed flexibility: paid by the hour to stand ready, it switches in by itself the moment a transformer trips. While what
 // is armed would keep the other transformers inside their protection limits after a trip (under 150% at once, 120% after
 // 4 minutes of ramping, 100% once it's all in), the network is secure: 'covered', which scores like the firm zone.
@@ -374,10 +506,12 @@ function comps(m,fc){
   if(f>0&&f<1){const clear=sc.solar.peak*Math.pow(Math.sin(Math.PI*f),1.4);const red=sc.solar.cloud*(fc?1:1+.7*N.c1(m)+.3*N.c2(m));solar=Math.max(0,clear*(1-red));}
   const edge=(w,m,r)=>clamp(Math.min((m-w.start)/r,(w.end-m)/r),0,1);
   const sb=S.sunny&&m>=S.sunny.start&&m<S.sunny.end?edge(S.sunny,m,20):0;// sunny break: clear sky and stronger gusts
+  if(sc.eclipse){const e=sc.eclipse;if(m>e.start&&m<e.end){const k=m<e.peak?(m-e.start)/(e.peak-e.start):(e.end-m)/(e.end-e.peak);solar*=1-e.depth*Math.sin(Math.PI/2*clamp(k,0,1));}}
   if(sb)solar=Math.max(solar,sc.solar.peak*Math.pow(Math.sin(Math.PI*clamp(f,0,1)),1.4)*(1-.05)*sb+solar*(1-sb));
   let wind=sc.wind.mean+sc.wind.var*N.w1(m)+16*sb;if(!fc)wind+=4*N.w2(m);wind=clamp(wind,0,60);
   const L=S.loss;if(L&&m>=L.start&&m<L.end&&(!fc||L.fired))demand-=L.mw*edge(L,m,8);
   // EV evening: a late surge of car charging on top of demand. The forecast only sees part of it.
+  (sc.spikes||[]).forEach(p=>{if(m>=p.m-2&&m<p.m+p.dur+3){const k=m<p.m?(m-p.m+2)/2:m<p.m+p.dur?1:1-(m-p.m-p.dur)/3;demand+=p.mw*clamp(k,0,1);}});
   const sg=sc.surge;if(sg&&h>sg.start&&h<sg.end){const k=h<sg.peak?Math.sin(Math.PI/2*(h-sg.start)/(sg.peak-sg.start)):Math.cos(Math.PI/2*(h-sg.peak)/(sg.end-sg.peak));demand+=sg.mw*k*(fc?sg.seen:1);}
   if(!fc)S.cutouts.forEach(C=>{if(m>=C.start&&m<C.end){const k=Math.min(1,(m-C.start)/4,(C.end-m)/10);wind*=1-clamp(k,0,1);}});
   return{demand,solar,wind};
@@ -428,16 +562,16 @@ function makeWinnable(){
   S.faults.sort((a,b)=>a.m-b.m);}
 
 function newGame(k,gm){
-  SC=DAYS[k];R=Math.round(60*(SC.derate||1));const date=todayUK();
+  SC=DAYS[k];const date=todayUK();
   const seed=gm==='daily'?hashStr(date+'|'+k+'|gen1'):gm==='tut'?4242:Q.has('seed')?+Q.get('seed'):((Math.random()*2**31)|0);
-  const rng=rngFrom(seed),b=SC.build(rng);
+  const rng=rngFrom(seed),b=SC.build(rng);if(b.over)SC={...SC,...b.over};R=Math.round(60*(SC.derate||1));
   S={key:k,gm,t:START,seed,date,N:{d:makeNoise(rng,15),c1:makeNoise(rng,25),c2:makeNoise(rng,6),w1:makeNoise(rng,40),w2:makeNoise(rng,5)},
     risk:b.risk,sunny:b.sunny||null,loss:b.loss||null,planned:b.planned.map(p=>({...p,fired:false})),cutouts:b.cutouts.map(c=>({...c,fired:false,done:false})),rngF:rngFrom(seed^0x5bd1e995),
     tx:[0,1,2].map(()=>({out:null})),em:0,sh:0,soc:SC.soc0,
-    val:{batt:0,chp:0,dsr:0,solar:null,wind:null},act:{batt:0,chp:0,dsr:0,curtS:0,curtW:0},
-    armed:{batt:false,chp:false,dsr:false,solar:false,wind:false},armSpend:0,catches:[],
-    called:{},failUntil:{},failed:{},allow:{solar:SC.allow.solar,wind:SC.allow.wind},allowGone:{},
-    spend:{batt:0,chp:0,dsr:0,solar:0,wind:0},pts:0,min:{firm:0,cov:0,risk:0,over:0,dark:0},
+    val:{batt:0,chp:0,dsr:0,dc:0,solar:null,wind:null},act:{batt:0,chp:0,dsr:0,dc:0,curtS:0,curtW:0},
+    armed:{batt:false,chp:false,dsr:false,solar:false,wind:false,dc:false},armSpend:0,catches:[],callN:{},callBad:{},
+    called:{},failUntil:{},failed:{},allow:{solar:SC.allow.solar,wind:SC.allow.wind,dc:SC.allow.dc||0},allowGone:{},budget:SC.budget||0,broke:false,
+    spend:{batt:0,chp:0,dsr:0,dc:0,solar:0,wind:0},pts:0,min:{firm:0,cov:0,risk:0,over:0,dark:0},
     hist:[],marks:[],zone:'ok',ended:false,c:null,net:0,n:3,paused:false};
   S.faults=gm==='tut'?[]:genFaults(rng,b);
   if(gm==='tut')S.risk=[];
@@ -445,8 +579,14 @@ function newGame(k,gm){
   // Protection alarms: most faults give a warning a few minutes before they trip (the same ones for everyone on the daily)
   const rw=rngFrom(seed^0x2c1b3c6d);
   S.faults.forEach(f=>{if(rw()<.6)f.warn=f.m-(6+Math.round(rw()*10));f.hint=pick(rw,WARN_HINTS);});
-  S.planned.forEach(p=>{S.marks.push({m:p.start,label:`T${p.tx+1} maintenance`});S.marks.push({m:p.end,label:`T${p.tx+1} back`});});
-  S.planned.forEach(p=>{if(p.start<=START){S.tx[p.tx].out={kind:'planned',until:p.end,label:'Planned maintenance'};p.fired=true;}});
+  (SC.spikes||[]).forEach(p=>S.marks.push({m:p.m,label:p.label}));if(SC.eclipse)S.marks.push({m:SC.eclipse.peak,label:'Eclipse peak'});
+  if(SC.market)S.marks.push({m:SC.market.decide,label:'Battery deadline'});
+  // day 2 of the storm starts with what day 1 left: transformers still out, and the battery's charge
+  if(k==='corrie2'){const c=corrieCarry(gm==='daily');S.soc=c.soc;c.outs.forEach((i,j)=>{S.tx[i].out={kind:'fault',until:480+j*45,label:'Overnight storm damage'};S.marks.push({m:480+j*45,label:`T${i+1} back`});});
+    // no new fault while last night's damage is still out
+    if(c.outs.length)S.faults=S.faults.filter(f=>f.m>480+c.outs.length*45+20);}
+  S.planned.forEach(p=>{S.marks.push({m:p.start,label:p.start<=START?`T${p.tx+1} out`:`T${p.tx+1} maintenance`});S.marks.push({m:p.end,label:`T${p.tx+1} back`});});
+  S.planned.forEach(p=>{if(p.start<=START){S.tx[p.tx].out={kind:'planned',until:p.end,label:p.label||'Planned maintenance'};p.fired=true;}});
   S.c=comps(START,false);
   calc(START);
   buildCards();lastChart='';speedMul=1;setTxt('spdBtn','1×');setPaused(false);
@@ -463,11 +603,12 @@ function target(id,m){const c=S.c;
   if(id==='curtS'){if(S.allow.solar<=0||S.val.solar===null)return 0;return clamp(c.solar-S.val.solar,0,c.solar);}
   if(id==='curtW'){if(S.allow.wind<=0||S.val.wind===null)return 0;return clamp(c.wind-S.val.wind,0,c.wind);}
   if(S.failUntil[id]>m)return 0;
+  if(id==='dc'&&S.allow.dc<=0)return 0;
   if(id==='batt'){let v=S.val.batt;if(v>0&&S.soc<=.3)v=0;if(v>0)v=Math.min(v,S.soc*60);if(v<0&&S.soc>=SOC_MAX-.3)v=0;return v;}
   return S.val[id];}
 function calc(m){const c=S.c,a=S.act;
   S.gen=(c.solar-a.curtS)+(c.wind-a.curtW);
-  S.flex=a.chp+a.dsr+a.batt;
+  S.flex=a.chp+a.dsr+a.batt+a.dc;
   S.net=c.demand-S.gen-S.flex;S.n=nIn();
   S.firm=firmOf(S.n);S.cap=S.n*R;}
 
@@ -475,7 +616,7 @@ function calc(m){const c=S.c,a=S.act;
 // What each armed provider could add if a transformer tripped now, in each direction: 'up' brings demand down (too much
 // demand), 'dn' brings it up (too much export). 'all' is everything it can do; 'fast' what it gets to in 4 minutes.
 function cover(dir){let all=0,fast=0;const a=S.act,c=S.c,f=id=>S.failUntil[id]>S.t,add=(v,r)=>{v=Math.max(0,v);all+=v;fast+=Math.min(v,r*4);};
-  if(dir==='up'){if(S.armed.batt&&!f('batt')&&S.soc>5)add(30-a.batt,30);if(S.armed.chp&&!f('chp'))add(25-a.chp,8);if(S.armed.dsr&&!f('dsr'))add(25-a.dsr,5);}
+  if(dir==='up'){if(S.armed.batt&&!f('batt')&&S.soc>5)add(30-a.batt,30);if(S.armed.chp&&!f('chp'))add(25-a.chp,rampOf('chp'));if(S.armed.dsr&&!f('dsr'))add(25-a.dsr,rampOf('dsr'));if(S.armed.dc&&!f('dc')&&S.allow.dc>0)add(20-a.dc,10);}
   else{if(S.armed.batt&&S.soc<SOC_MAX-5)add(30+a.batt,30);
     if(S.armed.solar&&S.allow.solar>0)add(c.solar-a.curtS,15);if(S.armed.wind&&S.allow.wind>0&&!windOff())add(c.wind-a.curtW,10);}
   return{all,fast};}
@@ -485,15 +626,15 @@ function limit(n,dir){if(n<2)return 0;const n1=n-1,fz=firmOf(n),cv=cover(dir);if
 function zoneOf(net,n){if(n===0)return'dark';const a=Math.abs(net);if(a<=firmOf(n)+.01)return'ok';
   if(a<=limit(n,net>0?'up':'dn')+.01)return'cov';return a<=n*R+.01?'warn':'alarm';}
 const zoneOk=z=>z==='ok'||z==='cov';
-function armFee(id){const p=PV[id];if(id==='solar')return p.arm*Math.max(0,S.c.solar-S.act.curtS);if(id==='wind')return p.arm*Math.max(0,S.c.wind-S.act.curtW);return p.arm*(id==='batt'?30:25);}
-function toggleArm(id){if(!S||S.ended||mode!=='play')return;S.armed[id]=!S.armed[id];click();render(true);}
+function armFee(id){const p=PV[id];if(id==='batt'&&inSpike(S.t))return SC.market.arm*30;if(id==='solar')return p.arm*Math.max(0,S.c.solar-S.act.curtS);if(id==='wind')return p.arm*Math.max(0,S.c.wind-S.act.curtW);return p.arm*(id==='batt'?30:25);}
+function toggleArm(id){if(!S||S.ended||mode!=='play'||S.broke)return;S.armed[id]=!S.armed[id];click();render(true);}
 // A transformer has just gone: everything armed that helps switches in by itself.
 function armedRespond(m){calc(m);if(S.n===0)return;const dir=S.net>0?'up':'dn',went=[],no=[];
-  ['batt','chp','dsr','solar','wind'].forEach(id=>{if(!S.armed[id])return;const p=PV[id];
-    const helps=dir==='up'?['batt','chp','dsr'].includes(id):['batt','solar','wind'].includes(id);if(!helps)return;
+  ['batt','chp','dsr','dc','solar','wind'].forEach(id=>{if(!S.armed[id])return;const p=PV[id];
+    const helps=dir==='up'?['batt','chp','dsr','dc'].includes(id):['batt','solar','wind'].includes(id);if(!helps)return;
     if(S.failUntil[id]>m)return;S.armed[id]=false;
-    if(S.rngF()<p.armFail){no.push(p.name);return;}
-    if(id==='batt')S.val.batt=dir==='up'?30:-30;else if(id==='chp'||id==='dsr')S.val[id]=p.max;else{S.val[id]=0;}
+    if(S.rngF()<failOf(id,true)){no.push(p.name);return;}
+    if(id==='batt')S.val.batt=dir==='up'?30:-30;else if(id==='chp'||id==='dsr'||id==='dc')S.val[id]=p.max;else{S.val[id]=0;}
     S.called[id]=true;went.push(p.name);});
   if(went.length){S.catches.push(m);toast(`Armed flexibility switched in: ${went.join(', ')}.${no.length?` ${no.join(', ')} didn't respond.`:''}`,'ok');}
   else if(no.length)toast(`Armed flexibility failed: ${no.join(', ')} didn't respond.`,'alarm');}
@@ -519,15 +660,20 @@ function step(){
   S.cutouts.forEach(C=>{
   if(!C.fired&&m>=C.start){C.fired=true;S.marks.push({m,label:'Wind stops'});toast(`Spinney Windy Things has shut down in the gusts. Its wind power is gone until about ${fmtT(C.end)}.`,'alarm');play('warn');}
   if(C.fired&&!C.done&&m>=C.end){C.done=true;S.marks.push({m,label:'Wind back'});toast('Spinney Windy Things is restarting.','ok');}});
+  const MK=SC.market;if(MK){if(m===MK.warn){toast(`Kings Hill Battery will commit to the wholesale market at ${fmtT(MK.decide)} unless you arm or call it first. Keep it and it costs £${MK.price}/MWh from ${fmtT(MK.start)}.`,'warn');play('warn');}
+    if(m===MK.decide){if(S.armed.batt||S.val.batt!==0)toast(`Kings Hill Battery stays with us for the evening, at spike prices (£${MK.price}/MWh, £${MK.arm}/MW/h armed) from ${fmtT(MK.start)}.`,'ok');
+      else{S.failUntil.batt=MK.end;S.val.batt=0;S.armed.batt=false;S.marketLost=true;toast(`Kings Hill Battery has sold its evening to the market. It's unavailable until ${fmtT(MK.end)}.`,'alarm');play('warn');}}}
   if(S.key==='ev'&&m===1020)toast('17:00: people are getting home and plugging in their cars. The forecast only sees part of this surge.','warn');
 
   S.c=comps(m,false);
   if(lost)armedRespond(m);
-  ['chp','dsr','batt'].forEach(id=>{const p=PV[id],on=S.val[id]!==0;
-    if(on&&!S.called[id]){S.called[id]=true;if(p.fail&&!S.failed[id]&&S.rngF()<p.fail){S.failed[id]=true;S.failUntil[id]=m+30;S.val[id]=0;
-      toast(`${p.name} didn't ${id==='chp'?'start':'respond'}. It's unavailable until ${fmtT(m+30)}.`,'alarm');play('warn');}}
+  ['chp','dsr','batt','dc'].forEach(id=>{const p=PV[id],on=S.val[id]!==0,fl=SC.flaky&&SC.flaky[id];
+    if(on&&!S.called[id]){S.called[id]=true;S.callN[id]=(S.callN[id]||0)+1;
+      // most providers can fail the first time they're called; a flaky one can fail on any call
+      if(fl?S.rngF()<fl:(p.fail&&!S.failed[id]&&S.rngF()<failOf(id))){S.failed[id]=true;S.callBad[id]=(S.callBad[id]||0)+1;const back=m+(fl?20:30);S.failUntil[id]=back;S.val[id]=0;
+        toast(fl?`${p.name} didn't respond again: ${S.callBad[id]} of ${S.callN[id]} calls today. Unavailable until ${fmtT(back)}.`:`${p.name} didn't ${id==='chp'?'start':'respond'}. It's unavailable until ${fmtT(back)}.`,'alarm');play('warn');}}
     if(!on)S.called[id]=false;});
-  [['batt','batt'],['chp','chp'],['dsr','dsr'],['curtS','solar'],['curtW','wind']].forEach(([k,id])=>{const tg=target(k,m),a=S.act[k],r=PV[id].ramp;
+  [['batt','batt'],['chp','chp'],['dsr','dsr'],['dc','dc'],['curtS','solar'],['curtW','wind']].forEach(([k,id])=>{const tg=target(k,m),a=S.act[k],r=rampOf(id);
     S.act[k]=tg>a?Math.min(tg,a+r):Math.max(tg,a-r);});
   S.act.curtS=Math.min(S.act.curtS,S.c.solar);S.act.curtW=Math.min(S.act.curtW,S.c.wind);
   calc(m);
@@ -542,10 +688,14 @@ function step(){
   const b=S.act.batt;S.soc=clamp(S.soc+(b<0?-b*.92:-b)/60,0,SOC_MAX);
   [['solar','curtS'],['wind','curtW']].forEach(([id,k])=>{if(S.allow[id]<=0)return;S.allow[id]=Math.max(0,S.allow[id]-S.act[k]/60);
     if(S.allow[id]<=0&&!S.allowGone[id]){S.allowGone[id]=true;S.armed[id]=false;toast(`${PV[id].name} has used its curtailment allowance. It can't be turned down again today.`,'warn');}});
-  S.spend.batt+=(b>0?b*PV.batt.price.dis:-b*PV.batt.price.chg)/60;
+  S.spend.batt+=(b>0?b*battDis(m):-b*PV.batt.price.chg)/60;S.spend.dc+=S.act.dc*PV.dc.price/60;
+  if(S.allow.dc>0){S.allow.dc=Math.max(0,S.allow.dc-S.act.dc/60);if(S.allow.dc<=0&&!S.allowGone.dc){S.allowGone.dc=true;S.armed.dc=false;S.val.dc=0;toast('Kilowatt Close Data Centre has used its turn-down allowance for today.','warn');}}
   S.spend.chp+=S.act.chp*PV.chp.price/60;S.spend.dsr+=S.act.dsr*PV.dsr.price/60;
   S.spend.solar+=S.act.curtS*PV.solar.price/60;S.spend.wind+=S.act.curtW*PV.wind.price/60;
-  PROV.forEach(p=>{if(S.armed[p.id]){const f=armFee(p.id)/60;S.spend[p.id]+=f;S.armSpend+=f;}});
+  provs().forEach(p=>{if(S.armed[p.id]){const f=armFee(p.id)/60;S.spend[p.id]+=f;S.armSpend+=f;}});
+  // a fixed budget: when it's spent, every provider stands down for the rest of the day
+  if(S.budget&&!S.broke&&spendTot()>=S.budget){S.broke=true;provs().forEach(p=>{S.armed[p.id]=false;S.failUntil[p.id]=END+1;if(p.gen)S.val[p.id]=null;else S.val[p.id]=0;});
+    S.marks.push({m,label:'Budget gone'});toast(`That's the £${nf(S.budget)} budget gone. Every provider has stood down for the rest of the day.`,'alarm');play('trip');}
   // score: 10 points a minute secure (firm zone, or covered by armed flexibility), -10 at risk, -20 overloaded, -50 in a blackout
   const z=zoneOf(S.net,S.n);
   if(z==='ok'||z==='cov'){S.pts+=10;S.min.firm++;if(z==='cov')S.min.cov++;}else if(z==='warn'){S.pts-=10;S.min.risk++;}else if(z==='alarm'){S.pts-=20;S.min.over++;}else{S.pts-=50;S.min.dark++;}
@@ -624,18 +774,19 @@ function drawDebrief(){const el=$('dbChart'),W=Math.max(300,el.clientWidth||900)
 
 /* ---------- Controls ---------- */
 function buildCards(){
-  $('cards').innerHTML=PROV.map(p=>`<article class="card" id="card_${p.id}" style="--tc:${p.tc}">
+  const P=provs();$('cards').style.gridTemplateColumns=P.length>5&&innerWidth>900?`repeat(${P.length},1fr)`:'';
+  $('cards').innerHTML=P.map(p=>`<article class="card" id="card_${p.id}" style="--tc:${p.tc}">
     <div class="c-top"><span class="ico"><svg viewBox="0 0 24 24">${ICON[p.id]}</svg></span><div><div class="c-name">${esc(p.name)}</div><div class="c-kind">${esc(p.kind)}</div></div></div>
     <div class="c-val"><b class="num" id="v_${p.id}">0</b><span id="u_${p.id}">MW</span></div>
     <div class="c-sub" id="s_${p.id}"></div>
     <div class="meter"><i id="m_${p.id}"></i></div>
     <div class="btns"><button type="button" class="adj minus" data-id="${p.id}" data-d="-1" id="dn_${p.id}"><b>−</b><small id="dl_${p.id}"></small></button><button type="button" class="adj plus" data-id="${p.id}" data-d="1" id="up_${p.id}"><b>+</b><small id="ul_${p.id}"></small></button></div>
     <button type="button" class="arm" id="arm_${p.id}" data-arm="${p.id}" aria-pressed="false">Arm for a trip</button>
-    <div class="c-cost"><span>${p.id==='batt'?'£90/MWh out · £35 in':'£'+p.price+'/MWh'}</span><span>spent <b id="c_${p.id}">£0</b></span></div></article>`).join('');
-  const LBL={batt:['Charge','Discharge'],chp:['Less','More'],dsr:['Less','More'],solar:['Curtail','Release'],wind:['Curtail','Release']};
-  PROV.forEach(p=>{$('dl_'+p.id).textContent=LBL[p.id][0];$('ul_'+p.id).textContent=LBL[p.id][1];});
+    <div class="c-cost"><span id="pr_${p.id}">${p.id==='batt'?'£90/MWh out · £35 in':'£'+p.price+'/MWh'}</span><span>spent <b id="c_${p.id}">£0</b></span></div></article>`).join('');
+  const LBL={batt:['Charge','Discharge'],chp:['Less','More'],dsr:['Less','More'],dc:['Less','Turn down'],solar:['Curtail','Release'],wind:['Curtail','Release']};
+  P.forEach(p=>{$('dl_'+p.id).textContent=LBL[p.id][0];$('ul_'+p.id).textContent=LBL[p.id][1];});
 }
-function adjust(id,d){if(!S||S.ended||mode!=='play')return false;const p=PV[id];let v=S.val[id];
+function adjust(id,d){if(!S||S.ended||mode!=='play'||S.broke)return false;if(id==='dc'&&d>0&&S.allow.dc<=0)return false;const p=PV[id];let v=S.val[id];
   if(p.gen){const av=avail(id,S.t)||0;if(S.allow[id]<=0)return false;
     let nv;if(d>0){if(v===null)return false;nv=v+STEP>=av?null:v+STEP;}else{if(av<=0)return false;const base=Math.min(v===null?av:v,av);nv=Math.max(0,Math.ceil(base/STEP)*STEP-STEP);}
     if(nv===S.val[id])return false;S.val[id]=nv;}
@@ -656,7 +807,7 @@ function render(force){if(!S)return;
   setTxt('clock',fmtT(S.t));$('prog').style.width=((S.t-START)/SHIFT*100).toFixed(1)+'%';
   const done=Math.max(1,S.hist.length),fp=Math.round(S.min.firm/done*100);
   setTxt('kFirm',S.hist.length?fp+'%':'–');$('kFirmBox').className='kpi firm'+(S.hist.length&&fp<70?' bad':'');
-  setTxt('kSpend',money(spendTot()));setTxt('kScore',nf(scoreNow()));
+  setTxt('kSpend',S.budget?money(Math.max(0,S.budget-spendTot()))+' left':money(spendTot()));setTxt('kSpendK',S.budget?'Budget':'Flex spend');setTxt('kScore',nf(scoreNow()));
   const off=S.n?0:CUST_TOTAL;setTxt('kOff',nf(off));$('kOffBox').className='kpi hide-s'+(off?' bad':'');
   const z=zoneOf(S.net,S.n),pill=$('pill');
   const PL={ok:['ok','In the firm zone'],cov:['cov','Covered by armed flex'],warn:['warn','At risk'],alarm:['alarm','Overload!'],dark:['alarm','Blackout']};
@@ -672,7 +823,7 @@ function render(force){if(!S)return;
   const head=S.firm-Math.abs(S.net);setTxt('fHead',S.n>1?(head>=0?Math.round(head)+' MW':'−'+Math.round(-head)+' MW'):'–');$('fHead').style.color=head>=0?'var(--ok)':'var(--alarm)';
   setTxt('fDem',Math.round(S.c.demand)+' MW');setTxt('fGen',Math.round(S.gen)+' MW');setTxt('fFlex',Math.round(S.flex)+' MW');setTxt('fSoc',Math.round(S.soc)+' of '+SOC_MAX+' MWh');
   const wx=wxHtml();if($('wx').innerHTML!==wx)$('wx').innerHTML=wx;
-  PROV.forEach(p=>{const id=p.id,c=S.c,fail=S.failUntil[id]>S.t;let v,u='MW',sub='',pct=0,dn=true,up=true;
+  provs().forEach(p=>{const id=p.id,c=S.c,fail=S.failUntil[id]>S.t;let v,u='MW',sub='',pct=0,dn=true,up=true;
     if(p.gen){const av=avail(id,S.t)||0,cut=S.act[id==='solar'?'curtS':'curtW'],out=Math.max(0,(id==='solar'?c.solar:c.wind)-cut),set=S.val[id];
       v=Math.round(out);u=`MW of ${Math.round(id==='solar'?c.solar:c.wind)}`;
       const al=S.allow[id];pct=al/SC.allow[id]*100;
@@ -681,27 +832,37 @@ function render(force){if(!S)return;
       else sub=(cut>=.5?`Curtailed ${Math.round(cut)} MW · `:'Running free · ')+`allowance ${Math.round(al)} MWh`;
       if(al<=0){sub='<span class="bad">Allowance used up</span>';dn=up=false;}
       else{dn=av>0&&(set===null||set>0);up=set!==null;}}
+    else if(id==='batt'&&(S.broke||S.marketLost&&fail)){v=0;u='MW';pct=S.soc/SOC_MAX*100;sub=S.broke?'<span class="bad">Stood down: budget gone</span>':`<span class="bad">Sold to the market until ${fmtT(S.failUntil.batt)}</span>`;dn=up=false;}
     else if(id==='batt'){const a=S.act.batt;v=Math.abs(Math.round(a));u=a>.5?'MW discharging':a<-.5?'MW charging':'MW · idle';
       pct=S.soc/SOC_MAX*100;sub=`Charge ${Math.round(S.soc)} of ${SOC_MAX} MWh`+(S.val.batt>0&&S.soc<=.3?' · <span class="bad">empty</span>':S.val.batt<0&&S.soc>=SOC_MAX-.3?' · full':'');
       dn=S.val.batt>p.min;up=S.val.batt<p.max;}
     else{const a=S.act[id];v=Math.round(a);u=`of ${p.max} MW`;pct=a/p.max*100;
-      sub=fail?`<span class="bad">Not responding until ${fmtT(S.failUntil[id])}</span>`:S.val[id]>a+.5?`Ramping up to ${S.val[id]} MW`:S.val[id]<a-.5?`Ramping down to ${S.val[id]} MW`:a>.5?'Running':'Standing by';
-      dn=S.val[id]>0;up=!fail&&S.val[id]<p.max;}
+      sub=S.broke?'<span class="bad">Stood down: budget gone</span>':id==='dc'&&S.allow.dc<=0?'<span class="bad">Allowance used up</span>':fail?`<span class="bad">${S.marketLost&&id==='batt'?'Sold to the market':'Not responding'} until ${fmtT(S.failUntil[id])}</span>`:S.val[id]>a+.5?`Ramping up to ${S.val[id]} MW`:S.val[id]<a-.5?`Ramping down to ${S.val[id]} MW`:a>.5?'Running':'Standing by';
+      if(id==='dc'&&S.allow.dc>0&&!fail)sub+=` · allowance ${Math.round(S.allow.dc)} MWh`;
+      if(SC.flaky&&SC.flaky[id]&&S.callN[id])sub+=` · ${S.callN[id]-(S.callBad[id]||0)} of ${S.callN[id]} calls worked`;
+      dn=S.val[id]>0;up=!fail&&S.val[id]<p.max&&!(id==='dc'&&S.allow.dc<=0);}
     setTxt('v_'+id,String(v));setTxt('u_'+id,u);const se=$('s_'+id);if(se.innerHTML!==sub)se.innerHTML=sub;$('m_'+id).style.width=clamp(pct,0,100).toFixed(1)+'%';
     $('dn_'+id).disabled=!dn;$('up_'+id).disabled=!up;setTxt('c_'+id,money(S.spend[id]));
-    const ab=$('arm_'+id),on=S.armed[id];ab.setAttribute('aria-pressed',String(on));ab.disabled=!!(p.gen&&S.allow[id]<=0);
+    if(S.broke){dn=up=false;}
+    if(id==='batt')setTxt('pr_batt',`£${battDis(S.t)}/MWh out · £35 in`);
+    const ab=$('arm_'+id),on=S.armed[id];ab.setAttribute('aria-pressed',String(on));ab.disabled=!!(S.broke||(p.gen&&S.allow[id]<=0)||(id==='dc'&&S.allow.dc<=0)||(S.marketLost&&id==='batt'&&fail));
     setTxt('arm_'+id,on?`Armed · £${nf(armFee(id))}/h`:p.gen?'Arm to curtail on a trip':'Arm for a trip');
-    $('card_'+id).classList.toggle('off',!!(fail||(p.gen&&S.allow[id]<=0)));});
+    $('card_'+id).classList.toggle('off',!!(S.broke||fail||(p.gen&&S.allow[id]<=0)));});
   drawChart(force);
 }
 function wxHtml(){const t=S.t,g=S.risk.find(w=>t>=w.start&&t<w.end),nx=S.risk.find(w=>w.start>t),sun=S.sunny&&t>=S.sunny.start&&t<S.sunny.end;
   const x=w=>`${w.mult===4?'four':w.mult===3?'three':w.mult} times`;let h='';
-  const calm={may:'Clear and sunny, light winds.',jan:'Cold and still, with little sun.',heat:'Hot and hazy. Every rating is down 15%.',ev:'Cold and still. A hard frost tonight.'}[S.key]||'Strong wind and showers.';
+  const calm={may:'Clear and sunny, light winds.',bank:'Wall-to-wall sun, light winds.',jan:'Cold and still, with little sun.',heat:'Hot and hazy. Every rating is down 15%.',ev:'Cold and still. A hard frost tonight.',fog:'Freezing fog, no wind.',match:'Cold and dry.',eclipse:'Clear and sunny.',xmas:'Grey and breezy.',hpump:'Bitterly cold.',noshow:'Cold and still.',price:'Cold and still.',budget:'Cold and still.',dc:'Cold and breezy.',mystery:'A mystery.',corrie2:'Gale easing to sunshine.'}[S.key]||'Strong wind and showers.';
   h+=`<p>${g?`<b style="color:${g.c}">${esc(g.label)}</b> until ${fmtT(g.end)}: faults ${x(g)} as likely.`:sun?`<b style="color:var(--c-solar)">Sunny break</b> until ${fmtT(S.sunny.end)}: lots of solar and wind.`:esc(calm)}</p>`;
   if(S.sunny&&t<S.sunny.start)h+=`<p>Sunny break: <b style="color:var(--c-solar)">${fmtT(S.sunny.start)}–${fmtT(S.sunny.end)}</b></p>`;
   if(nx)h+=`<p>Next ${esc(nx.label.toLowerCase())}: <b style="color:${nx.c}">${fmtT(nx.start)}–${fmtT(nx.end)}</b></p>`;
   S.planned.forEach(p=>{if(t<p.end)h+=`<p>T${p.tx+1} maintenance: <b style="color:var(--ink)">${fmtT(p.start)}–${fmtT(p.end)}</b>${t>=p.start?' (out now)':''}</p>`;});
   if(S.key==='storm')h+=`<p>Wind farm: ${windOff()?'<b>shut down</b> in the gusts':'running, but it may cut out'}.</p>`;
+  (SC.spikes||[]).forEach(p=>{if(t<p.m+p.dur)h+=`<p>${esc(p.label)}: <b style="color:var(--c-dsr)">${fmtT(p.m)}</b>, ${p.mw>0?'+':'−'}${Math.abs(p.mw)} MW for ${p.dur} min${t>=p.m?' (now)':''}</p>`;});
+  if(SC.eclipse&&t<SC.eclipse.end)h+=`<p>Eclipse: <b style="color:var(--c-solar)">${fmtT(SC.eclipse.start)}–${fmtT(SC.eclipse.end)}</b>, solar down ${Math.round(SC.eclipse.depth*100)}% at ${fmtT(SC.eclipse.peak)}</p>`;
+  if(SC.market)h+=`<p>Price spike ${fmtT(SC.market.start)}–${fmtT(SC.market.end)}: ${S.marketLost?'<b>battery sold to the market</b>':t<SC.market.decide?`keep the battery by <b>${fmtT(SC.market.decide)}</b> (arm or call it)`:'battery kept, at spike prices'}.</p>`;
+  if(S.budget)h+=`<p>Budget: <b style="color:${S.broke?'var(--alarm)':'var(--ink)'}">${S.broke?'all gone':money(S.budget-spendTot())+' left'}</b> of ${money(S.budget)}.</p>`;
+  if(SC.slow)h+=`<p>Skeleton crews: CHP and demand response respond at half speed.</p>`;
   if(S.key==='ev')h+=`<p>EV charging: ${t<1020?'surge expected after 17:00, bigger than the forecast shows':t<1305?'<b style="color:var(--c-batt)">surging now</b>':'easing off'}.</p>`;
   return h;}
 function adviceHtml(z){if(z==='dark')return'Lights out. Bring demand right down so the transformers can come back.<small>Every minute in the dark costs 50 points.</small>';
@@ -747,7 +908,9 @@ function saveCareer(c){ls(CK,JSON.stringify(c));}
 const starsOf=c=>ORDER.reduce((a,k)=>a+(c.stars[k]||0),0);
 const rankOf=n=>{let r=RANKS[0][1];RANKS.forEach(([t,nm])=>{if(n>=t)r=nm;});return r;};
 const nextRank=n=>RANKS.find(([t])=>t>n);
-const unlocked=(c,k)=>{const i=ORDER.indexOf(k);return i<=0||(c.stars[ORDER[i-1]]||0)>=1;};
+const unlocked=(c,k)=>{const i=ORDER.indexOf(k);if(i<=0||(c.stars[k]||0)>=1||(c.stars[ORDER[i-1]]||0)>=1)return true;
+  // a career from before these days were added keeps what it had: an original day unlocks from the original day before it
+  const o=ORIG.indexOf(k);return o>0&&(c.stars[ORIG[o-1]]||0)>=1;};
 const careerNext=()=>{const c=career();return ORDER.find(k=>unlocked(c,k)&&!(c.stars[k]>=1))||ORDER[ORDER.length-1];};
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const STARS={A:3,B:2,C:1,D:1,E:0};
@@ -756,7 +919,7 @@ const ACH=[{id:'first',name:'First shift',d:'Finish any shift.'},{id:'solid',nam
   {id:'nobody',name:'Nobody noticed',d:'Finish a shift with no customers off.'},{id:'notrip',name:'No trips',d:'Finish a shift without an overload trip.'},
   {id:'green',name:'Never left the green',d:'Finish a shift 100% secure.'},{id:'armed',name:'Safety net',d:'Have armed flexibility catch a transformer trip, with no overload trip in the 30 minutes after.'},
   {id:'cheap',name:'Bargain hunter',d:'Finish a shift with grade C or better, spending under £5,000.'},{id:'regular',name:'Regular',d:'Play today\'s challenge three days in a row.'},
-  {id:'rota',name:'Full rota',d:'Finish all five days.'},{id:'textbook',name:'Textbook',d:'Grade A on every career day.'}];
+  {id:'rota',name:'Full rota',d:'Finish every day.'},{id:'textbook',name:'Textbook',d:'Grade A on every career day.'}];
 
 /* ---------- Daily streak ---------- */
 const STK='fcg-streak';
@@ -812,8 +975,8 @@ function renderMenu(keepBoard){const c=career(),n=starsOf(c),nr=nextRank(n),d=to
   $('achs').innerHTML=gmode==='career'?ACH.map(a=>`<span class="ach${c.ach[a.id]?' got':''}" title="${esc(a.d)}">${esc(a.name)}</span>`).join(''):'';
   $('learnBtn').hidden=!!ls('fcg-tut-done')||n>0;
   $('days').innerHTML=ORDER.map(k=>{const D=DAYS[k],lock=gmode==='career'&&!unlocked(c,k);
-    return `<button type="button" class="day" data-day="${k}" style="--dc:${D.color}" aria-pressed="${k===dayK}"${lock?' disabled':''}><b>${esc(D.title)}</b><span class="w">${esc(D.when)}</span><span class="f">${esc(D.focus)}</span>${lock?`<span class="lk">🔒 Finish ${esc(DAYS[ORDER[ORDER.indexOf(k)-1]].title)}</span>`:`<span class="st" aria-label="${c.stars[k]||0} stars">${starStr(c.stars[k]||0)}</span>`}</button>`;}).join('');
-  const D=DAYS[dayK];$('ho').innerHTML=`<small>Handover · ${esc(D.title)}</small>${esc(D.handover)}`;$('ho').style.borderLeftColor=D.color;
+    return `<button type="button" class="day" data-day="${k}" style="--dc:${D.color}" aria-pressed="${k===dayK}"${lock?' disabled':''} title="${esc(D.blurb)}"><b>${esc(D.title)}</b>${lock?`<span class="lk">🔒 Locked</span>`:`<span class="st" aria-label="${c.stars[k]||0} stars">${starStr(c.stars[k]||0)}</span>`}</button>`;}).join('');
+  const D=DAYS[dayK],lk=gmode==='career'&&!unlocked(c,dayK);$('ho').innerHTML=`<small>${esc(D.title)} · ${esc(D.when)} · ${esc(D.focus)}</small><b class="ho-b">${esc(D.blurb)}</b>${esc(typeof D.handover==='function'?D.handover():D.handover)}`;$('ho').style.borderLeftColor=D.color;
   renderSync();
   renderBoard('boardA');if(!keepBoard)fetchBoard();}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;gmode=b.dataset.mode;if(gmode==='career')dayK=careerNext();ls('fc-gen-mode',gmode);renderMenu();});
@@ -825,12 +988,15 @@ function startGame(gmOver){if(mode==='count'||(mode==='play'&&!(S&&S.demo)))retu
   newGame(dayK,gm);clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting.';show(null);mode='count';render(true);
   let n=3;const c=$('count'),b=$('countN');c.hidden=false;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();speedAcc=0;play('start');if(gm==='tut')tutStart();toast(gm==='tut'?'Tutorial · Sunday 17 May, 05:00. No faults today: just learn the controls.':SC.intro(S),'warn');return;}
     b.textContent=n;b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');n--;setTimeout(tick,700);};tick();}
-function gameOver(m,i){if(S.ended)return;S.ended=true;S.over={m,tx:i};
+function gameOver(m,i){if(S.ended)return;S.ended=true;S.over={m,tx:i};saveCarry();
   mode='ending';strike();play('trip');setTimeout(()=>play('over'),450);buzz([600,120,600]);
   setTxt('goSub',`T${i+1} was the last to trip at ${fmtT(m)}. All three transformers are out and Blackout Canyon is in the dark: ${nf(CUST_TOTAL)} customers off.`);
   const g=$('gameover');g.hidden=false;g.classList.remove('in');void g.offsetWidth;g.classList.add('in');render(true);
   setTimeout(()=>{g.hidden=true;showResults();},S.demo?2500:4500);}
-function endGame(){if(S.ended)return;S.ended=true;mode='ending';play('end');if(S.demo)demoCap('hold');tutEnd();setTimeout(showResults,600);}
+// the two-day storm: what day 1 leaves behind (transformers out at the end, at most two, and the battery) carries into day 2
+function saveCarry(){if(S.key==='corrie1'&&!S.demo&&S.gm!=='daily')ls('fcg-corrie',JSON.stringify({t:Date.now(),soc:Math.round(S.soc*10)/10,outs:S.tx.map((t,i)=>t.out&&t.out.kind!=='planned'?i:-1).filter(i=>i>=0).slice(0,2)}));}
+function endGame(){if(S.ended)return;S.ended=true;mode='ending';
+  saveCarry();play('end');if(S.demo)demoCap('hold');tutEnd();setTimeout(showResults,600);}
 
 /* ---------- Tutorial: a guided Sunny Sunday, no faults ---------- */
 // Each step pauses the game (or keeps it running, for steps that need the line to move) until its action is done.
@@ -874,6 +1040,8 @@ const DEMO_CAP={start:'Watch how a DSO keeps Blackout Canyon in the firm zone.',
   relax:'Back in the green with room to spare: turning flexibility down to save money.',
   pre:'A quiet spell: charging the battery cheaply now, ready for the evening peak.',
   dump:'Export is coming: emptying the battery first, so it has room to soak up the sun.',
+  dc:'Too much demand ahead: turning the data centre down first. Its flexible connection is the cheapest option (£30/MWh).',
+  market:'Prices spike tonight: arming the battery now, so the owner keeps it for us instead of selling to the market.',
   hold:'Inside the firm zone, with nothing to do but watch the forecast.'};
 let demoCapK='',demoCapT=0;
 function demoCap(k){if(!S||!S.demo)return;if(k===demoCapK&&k!=='start')return;const now=performance.now();if(k==='hold'&&now-demoCapT<4000)return;demoCapK=k;demoCapT=now;
@@ -886,23 +1054,25 @@ function demoAct(){if(!S||S.ended)return;const v=S.val,all=forecast(),fc=all.sli
   // arming: anything the next hour's forecast says leaves the firm zone gets armed; disarmed when the next two hours are clear
   const ahead=[{net:S.net,n:S.n},...all.filter(p=>p.m<S.t+60)],needUp=ahead.some(p=>p.net>firmOf(p.n)-10),needDn=ahead.some(p=>p.net<-firmOf(p.n)+10);
   const far=all.filter(p=>p.m<S.t+120),clearUp=far.every(p=>p.net<firmOf(p.n)-15)&&S.net<S.firm-15,clearDn=far.every(p=>p.net>-firmOf(p.n)+15)&&S.net>-S.firm+15;
-  if(needUp){for(const id of['batt','chp','dsr'])if(!S.armed[id]&&!(id==='batt'&&S.soc<8)&&demoArm(id,true))return demoCap('arm');}
+  if(SC.market&&S.t>=SC.market.warn&&S.t<SC.market.decide&&!S.armed.batt&&!S.marketLost&&demoArm('batt',true))return demoCap('market');
+  if(needUp){for(const id of[S.key==='dc'&&S.allow.dc>2?'dc':null,'batt','chp','dsr'].filter(Boolean))if(!S.armed[id]&&!(id==='batt'&&S.soc<8)&&demoArm(id,true))return demoCap('arm');}
   if(needDn){for(const id of['batt','solar','wind'])if(!S.armed[id]&&(id!=='batt'||S.soc<SOC_MAX-8)&&(id==='batt'||(cur(id)>3&&S.allow[id]>0))&&demoArm(id,true))return demoCap('arm');}
-  if(clearUp&&clearDn){for(const id of['dsr','chp','wind','solar','batt'])if(S.armed[id]&&demoArm(id,false))return demoCap('disarm');}
+  if(clearUp&&clearDn){for(const id of['dsr','chp','dc','wind','solar',SC.market&&S.t<SC.market.end?null:'batt'].filter(Boolean))if(S.armed[id]&&demoArm(id,false))return demoCap('disarm');}
   // dispatch: keep the line inside what's secure (firm zone stretched by what's armed), with a margin
   const hi=limit(nn,'up')-8,lo=-limit(nn,'dn')+8,up=Math.max(...nets),dn=Math.min(...nets);
   if(up>hi){
     if(v.solar!==null&&demoPress('solar',1))return demoCap('relax');if(v.wind!==null&&demoPress('wind',1))return demoCap('relax');
+    if(S.key==='dc'&&v.dc<20&&S.allow.dc>1&&demoPress('dc',1))return demoCap('dc');
     if(v.batt<30&&S.soc>3&&!fail('batt')&&demoPress('batt',1))return demoCap('battUp');
     if(v.chp<25&&!fail('chp')&&demoPress('chp',1))return demoCap('chp');
     if(v.dsr<25&&!fail('dsr')&&demoPress('dsr',1))return demoCap('dsr');return;}
   if(dn<lo){
-    if(v.dsr>0&&demoPress('dsr',-1))return demoCap('relax');if(v.chp>0&&demoPress('chp',-1))return demoCap('relax');
+    if(v.dsr>0&&demoPress('dsr',-1))return demoCap('relax');if(v.chp>0&&demoPress('chp',-1))return demoCap('relax');if(v.dc>0&&demoPress('dc',-1))return demoCap('relax');
     if(v.batt>-30&&S.soc<SOC_MAX-2&&demoPress('batt',-1))return demoCap('battDn');
     if(cur('solar')>1&&S.allow.solar>0&&demoPress('solar',-1))return demoCap('solar');
     if(cur('wind')>1&&S.allow.wind>0&&demoPress('wind',-1))return demoCap('wind');return;}
   const room=hi-up>15&&dn-lo>15;
-  if(room){if(v.dsr>0&&demoPress('dsr',-1))return demoCap('relax');if(v.chp>0&&demoPress('chp',-1))return demoCap('relax');
+  if(room){if(v.dsr>0&&demoPress('dsr',-1))return demoCap('relax');if(v.chp>0&&demoPress('chp',-1))return demoCap('relax');if(v.dc>0&&demoPress('dc',-1))return demoCap('relax');
     if(v.wind!==null&&demoPress('wind',1))return demoCap('relax');if(v.solar!==null&&demoPress('solar',1))return demoCap('relax');
     const exp=all.find(p=>p.m<S.t+240&&p.net<-firmOf(p.n)+8);
     if(exp&&S.soc>8&&dn-lo>35){if(v.batt<15&&demoPress('batt',1))return demoCap('dump');return demoCap('dump');}
@@ -920,7 +1090,20 @@ function quit(){if(mode!=='play'||!S)return;if(S.demo||S.gm==='tut'||S.hist.leng
 /* ---------- Results ---------- */
 const GR=[[97,'A','Rock solid','Secure almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the shift.'],
   [80,'C','Weathered it','You were pushed out of the green for a while. Plan ahead with the dotted forecast, and arm flexibility early.'],[65,'D','Blown about','Too long outside the firm zone. One more trip and customers would have gone off.'],[0,'E','Losing control','The day won this one. Try getting flexibility in, or armed, before the line leaves the green.']];
-const LESSON={may:'On a sunny, quiet day the problem runs the other way: power flows back up into the grid. Charging the battery, curtailing solar and arming curtailment keeps the export secure while a transformer is out.',
+const LESSON={bank:'On the quietest, sunniest days the network runs backwards. Batteries, curtailment and armed generation turn-down are what let planned work go ahead without capping solar all day.',
+  fog:'A long, flat peak just over firm capacity is cheaper to cover with armed flexibility than by running it all day.',
+  match:'TV pickups are short, sharp and known in advance: fast flexibility like a battery, ready at the right minute, handles them.',
+  eclipse:'An eclipse is a perfectly forecast swing from export to import and back. Being ready to switch direction is the skill.',
+  xmas:'Slow, unreliable flexibility needs calling earlier and arming with more margin.',
+  hpump:'Electrified heating flattens the daily curve: there\'s less of a quiet spell to recharge storage, so it must be used carefully.',
+  noshow:'Flexibility providers have other markets. Track their reliability, and don\'t depend on one you can\'t trust.',
+  price:'DSOs compete with wholesale and balancing markets for the same flexibility. Contracting it early can be what keeps it available.',
+  budget:'Flexibility has to be value for money. Arming is cheaper than running, and every pound saved earlier is there for the evening.',
+  dc:'Flexible connections let big new customers connect before the network is reinforced, in return for being turned down when it\'s tight.',
+  corrie1:'In a long storm, what you leave behind overnight is tomorrow\'s problem: keep the battery charged and the transformers in.',
+  corrie2:'Storm damage carries over. The morning after a storm starts weaker, and the weather can swing the problem from demand to export.',
+  mystery:'Every day is different. Reading the forecast and keeping something armed covers most surprises.',
+  may:'On a sunny, quiet day the problem runs the other way: power flows back up into the grid. Charging the battery, curtailing solar and arming curtailment keeps the export secure while a transformer is out.',
   storm:'Flexibility you can call on in minutes is what keeps a network secure through a storm without building new transformers.',
   jan:'A cold evening peak is where firm capacity runs short. A battery charged earlier in the day, plus armed generation and demand response, covers it without new transformers.',
   heat:'Heat cuts every rating, so the same demand uses more of the network. Flexibility that can be armed for a trip stretches what the derated transformers can securely carry.',
@@ -932,7 +1115,7 @@ function showResults(early){const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=
   const sp=spendTot();
   $('rStats').innerHTML=[['Secure',fp+'%'+(S.min.cov?`<small> · ${S.min.cov} min armed</small>`:'')],['Minutes at risk',nf(S.min.risk)],['Minutes overloaded',nf(S.min.over)],['Shift survived',S.over?fmtT(START)+'–'+fmtT(S.over.m):early?fmtT(START)+'–'+fmtT(S.t):'Whole shift'],['Flexibility spend',money(sp)+(S.armSpend>1?`<small> · ${money(S.armSpend)} arming</small>`:'')],S.over?['Game over penalty','−2,000']:['Transformer trips',String(S.trips||0)]]
     .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-  const used=PROV.filter(p=>S.spend[p.id]>1).sort((a,b)=>S.spend[b.id]-S.spend[a.id]);
+  const used=provs().filter(p=>S.spend[p.id]>1).sort((a,b)=>S.spend[b.id]-S.spend[a.id]);
   $('rLesson').innerHTML=S.over?'Overloaded transformers trip, and the load lands on the ones left. That is how one fault becomes a blackout, and why DSOs keep demand inside firm capacity.':
     used.length?`Your biggest spend was <b>${esc(used[0].name)}</b> (${money(S.spend[used[0].id])}). ${LESSON[S.key]}`:
     'You used no flexibility at all. Without it, one more fault at the wrong moment would overload the network.';

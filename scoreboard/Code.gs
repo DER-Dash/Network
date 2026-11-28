@@ -1,5 +1,7 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 27: thirteen more generation shift days (bank, fog, match, eclipse, xmas, hpump, noshow, price, budget, dc,
+ *   corrie1, corrie2, mystery) on the 'gn' boards and in generation careers.
  * Version 26: two more generation shift days, Heatwave ('heat') and EV evening ('ev'), on the 'gn' boards and in
  *   generation careers.
  * Version 25: Losing Control's generation shifts on the Storm Day screen ('gn') at /generation/. Scores go on a
@@ -59,7 +61,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 26;
+const VERSION = 27;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -68,7 +70,8 @@ const FEEDBACK_HEADERS = ['Received', 'Game', 'Name', 'Reply to', 'Feedback', 'C
 const SHEET_NAME = 'Scores';
 const CR_SHEET_NAME = 'Control room scores';
 const sheetFor_ = game => game === 'cr' ? CR_SHEET_NAME : SHEET_NAME;
-const DAYS = ['may', 'jan', 'storm', 'heat', 'ev']; // generation days: heat and ev since version 26
+// generation days: heat and ev since version 26, the rest since version 27
+const DAYS = ['may', 'jan', 'storm', 'heat', 'ev', 'bank', 'fog', 'match', 'eclipse', 'xmas', 'hpump', 'noshow', 'price', 'budget', 'dc', 'corrie1', 'corrie2', 'mystery'];
 const CR_DAYS = ['quiet', 'jan', 'storm', 'grid', 'mesh', 'heat', 'gsp', 'snow', 'endure', 'ev', 'xmas', 'morning', 'black', 'comms', 'busbar'];
 const SHIFT_MINUTES = 1080; // generation game: 05:00 to 23:00
 const CR_SHIFT_MINUTES = 720; // control room game: 08:00 to 20:00
