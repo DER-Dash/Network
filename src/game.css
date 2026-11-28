@@ -1082,3 +1082,67 @@ html.kiosk .home-btn{display:none!important}
 .kg-m span{font-size:13.5px;color:var(--muted);line-height:1.35}
 .kg-m:hover{border-color:var(--kg-c)}
 @media (max-width:520px){.kg-more{grid-template-columns:1fr}}
+
+/* ---------- Start screen: the generation shifts' look (Nov 2026). Only while the overlay shows the start screen. ---------- */
+.overlay.start-ov{--sn:#0B1F3A;--sn2:#1d3150;--sline:#475a75;--smut:#c3c9d3;--szap:#ffc928;background:radial-gradient(ellipse at 50% 30%,#2a3d5e 0%,#0B1F3A 60%);place-items:start center;padding:24px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.start-ov .sheet{background:transparent;border:0;max-width:1380px;color:#fff;padding:8px clamp(8px,3vw,40px) 24px;box-shadow:none}
+.start-ov .st-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.start-ov .st-logo{display:flex;align-items:center;gap:14px}
+.start-ov .st-logo svg{width:64px;height:64px;filter:drop-shadow(0 0 24px rgba(255,201,40,.45))}
+.start-ov .st-logo span{font:700 42px/1 var(--f-body);letter-spacing:-.01em}.start-ov .st-logo b{color:var(--szap);font-weight:700}
+.start-ov .gmodes{margin:0 0 0 auto;flex-wrap:nowrap;gap:6px;background:var(--sn2);border:1px solid var(--sline);border-radius:12px;padding:5px}
+.start-ov .gmode{flex:0 1 auto;border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:8px;box-shadow:none}
+.start-ov .gmode b{font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}.start-ov .gmode span{color:var(--smut);font-size:13px}
+.start-ov .gmode[aria-current="page"]{background:var(--szap);color:var(--sn);box-shadow:none}.start-ov .gmode[aria-current="page"] span{color:var(--sn)}
+.start-ov .st-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:start}
+.start-ov .st-eye{margin:0 0 6px;font:600 20px var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--smut)}
+.start-ov .sheet h2.st-h{margin:0;font:700 clamp(46px,5.6vw,84px)/.92 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.start-ov .st-h span{color:var(--szap)}
+.start-ov .st-lede{font-size:20px;line-height:1.3;margin:12px 0 18px;max-width:30em}
+.start-ov .st-how{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.start-ov .st-how li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;font-size:16px;line-height:1.3;color:var(--smut)}
+.start-ov .st-how li b{color:var(--szap)}
+.start-ov .st-how li i{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:700 22px var(--f-display);font-style:normal;background:var(--sn2);border:2px solid var(--sline);color:var(--szap)}
+.start-ov .hero-art{background:#f4f3f8;border:1px solid var(--sline);border-radius:14px}
+.start-ov .btn{background:var(--sn2);border:2px solid var(--sline);color:#fff}
+.start-ov .btn:hover{border-color:var(--smut)}
+.start-ov .btn.primary{background:var(--szap);border-color:var(--szap);color:var(--sn)}
+.start-ov .btn.hero-go{min-height:76px;border-radius:14px;font:700 26px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.start-ov .btn.hero-go small{font:600 12px var(--f-display);letter-spacing:.12em;opacity:.85}
+.start-ov .btn.primary.hero-go{box-shadow:0 10px 30px rgba(255,201,40,.18)}
+.start-ov .cta-main{gap:12px}
+.start-ov .cta-sec{gap:8px;margin-top:12px}
+.start-ov .sec-go{border-radius:12px;font:700 18px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.start-ov .sec-go small{color:var(--smut);font:600 11px var(--f-display);letter-spacing:.12em}
+.start-ov .fl-go{border-left:6px solid var(--szap)}
+.start-ov .cta-alt,.start-ov .cta-alt .linkish{color:var(--smut)}
+.start-ov .linkish{color:var(--szap)}
+.start-ov .daily-top{color:inherit}
+.start-ov details.rules-d{margin-top:24px;background:rgba(255,255,255,.05);border:1px solid var(--sline);border-radius:12px;padding:10px 16px;color:var(--smut)}
+.start-ov details.rules-d summary{color:#fff;font:700 16px var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.start-ov .rules li b{color:#fff}
+.start-ov .pick{border-top:2px solid var(--sline);margin-top:24px}
+.start-ov .pick-h,.start-ov .sheet h3{color:var(--szap);font:700 18px var(--f-display);letter-spacing:.14em}
+.start-ov .mode{background:var(--sn2);border:2px solid var(--sline);color:#fff;border-radius:12px}
+.start-ov .mode span{color:var(--smut)}
+.start-ov .mode[aria-pressed="true"]{border-color:var(--szap);background:#1f3b63;box-shadow:none}.start-ov .mode[aria-pressed="true"] b{color:var(--szap)}
+.start-ov .scn{background:rgba(255,255,255,.05);border:2px solid var(--sline);border-radius:12px;color:#fff}
+.start-ov .scn[aria-pressed="true"]{border-color:var(--szap);background:rgba(255,201,40,.12);box-shadow:none}
+.start-ov .scn .d,.start-ov .scn .best,.start-ov .scn p{color:var(--smut)}.start-ov .scn .best b{color:#fff}
+.start-ov .scn .f{filter:brightness(1.35)}
+.start-ov .scn .stars{color:var(--szap)}
+.start-ov .scn .ico{background:rgba(255,255,255,.9)}
+.start-ov .career,.start-ov .sync,.start-ov .restart,.start-ov .other-game{background:rgba(255,255,255,.05);border-color:var(--sline);color:var(--smut)}
+.start-ov .career b,.start-ov .other-game b{color:#fff}
+.start-ov .career .k,.start-ov .career .s{color:var(--smut)}
+.start-ov .go{border-top-color:var(--sline)}
+.start-ov .go .btn.primary.big{font:700 26px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:14px;padding:16px 30px}
+.start-ov .chk{color:var(--smut)}
+.start-ov .fine{color:var(--smut)}
+@media (max-width:1050px){.start-ov .st-grid{grid-template-columns:1fr;gap:20px}}
+@media (max-width:700px){.start-ov .gmodes{margin-left:0;width:100%}.start-ov .gmode{flex:1}.start-ov .st-logo span{font-size:34px}.start-ov .st-lede{font-size:17px}.start-ov .st-eye{font-size:15px;letter-spacing:.24em}.start-ov .btn.hero-go{font-size:22px}}
+.start-ov .scns{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.start-ov .scn b{font-size:19px;overflow-wrap:anywhere}
+.start-ov .scn p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35}
+.start-ov .scn[aria-pressed="true"] p{-webkit-line-clamp:unset;display:block}
+@media (max-width:700px){.start-ov .go .btn.primary.big{font-size:19px;padding:10px 18px;letter-spacing:.06em}}

@@ -2529,6 +2529,7 @@ function placeCoach(el,st,fresh){const W=innerWidth,H=innerHeight,w=el.offsetWid
   el.style.left=Math.max(8,Math.round(C[k][0]))+'px';el.style.top=Math.max(8,Math.round(C[k][1]))+'px';el.style.right='auto';el.style.bottom='auto';
   if(el.style.transition==='none'){void el.offsetWidth;el.style.transition='';}coachPos=k;}
 function tutDone(){if(!S)return;S.tut=null;S.ended=true;S.running=false;S.paused=true;renderCoach(true);track('tutorial_done',{});
+  $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">Tutorial</p><h2>You're ready for the control room</h2>
     <ul class="rules"><li>▲ ▼ turn generation and flexibility up or down now; arming it makes it switch in by itself when a transformer overloads.</li><li>Remote breakers (squares) operate in a minute; manual switches (circles) need a field crew.</li><li>Different grid supply (Watts This, Volt Face): open the old route first, then close the new one.</li><li>Same grid supply (Ampy Place): close the new route, then open the old one within ${PAR_MAX} minutes.</li><li>Restore customers inside 3 minutes and it only counts as a short interruption.</li><li>Keep the next-loss check green before things go wrong.</li></ul>
     <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../gatekeeper/" target="_top"><b>Gatekeeper</b><span>Ten years deciding who gets connected to Blackout Canyon.</span></a></div>
@@ -2620,12 +2621,16 @@ function startSheet(){
   const cc=career(),keys=mode==='career'?CAREER.filter(k=>SCENARIOS[k]):Object.keys(SCENARIOS).filter(k=>!SCENARIOS[k].hidden).concat(mode==='free'&&SCENARIOS.gk?['gk']:[]);
   if(mode==='career'&&!unlockedK(cc,chosen)){chosen=CAREER.find(k=>unlockedK(cc,k)&&!(cc.stars[k]>=1))||CAREER[0];}
   const sc=keys.map(k=>[k,SCENARIOS[k]]).map(([k,v])=>`<button type="button" class="scn${mode==='career'&&!unlockedK(cc,k)?' locked':''}" data-scn="${k}"${mode==='career'&&!unlockedK(cc,k)?' disabled':''} style="--sc:${v.color}" aria-pressed="${k===chosen}"><span class="scn-top">${ico(sceneOf(k),v.color)}<span class="f">${mode==='career'?`Shift ${CAREER.indexOf(k)+1} · `:''}${v.focus}</span></span><b>${v.title}${mode==='career'?` <span class="stars">${unlockedK(cc,k)?starStr(cc.stars[k]||0):'🔒'}</span>`:''}</b>${diffHtml(v.diff,v.color)}<span class="d">${v.when}</span><span class="best">${ls('best-'+k)?'Your best: <b>'+nf(+ls('best-'+k))+'</b>':'Not played yet'}</span><p>${v.blurb}</p></button>`).join('');
-  $('sheet').innerHTML=`${BAND}<div class="hero"><div class="hero-t">
-    <h2 class="hero-h">Losing Control<span>${GAME==='cr'?'Control room':'Generation'}</span></h2>
-    <div class="gmodes" role="group" aria-label="Kind of shift"><a class="gmode" href="${modeHref('cr')}" target="_top" aria-current="${GAME==='cr'?'page':'false'}"><b>Control room</b><span>Switching, faults and field crews</span></a><a class="gmode" href="${modeHref('fc')}" target="_top" aria-current="${GAME==='fc'?'page':'false'}"><b>Generation</b><span>Generation, batteries and flexibility</span></a></div>
-    <p class="pitch">${GAME==='cr'?"You're on shift in the control room. Keep the lights on.":"You're the DSO on shift. Keep Blackout Canyon inside firm capacity."}</p>
-    ${mainAction()}</div>${heroArt()}</div>
-  <div class="how">${HOW.map(([ic,c,t,d])=>`<div class="how-c">${ico(ic,c)}<div><b>${t}</b><span class="t">${d}</span></div></div>`).join('')}</div>
+  // The start screen: the same look as the generation shifts' menu (src/gen): full-screen navy, big headline, numbered how-to
+  $('overlay').classList.add('start-ov');
+  $('sheet').innerHTML=`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span>Watts <b>Up</b></span></div>
+    <nav class="gmodes" aria-label="Kind of shift"><a class="gmode" href="${modeHref('cr')}" target="_top" aria-current="${GAME==='cr'?'page':'false'}"><b>Control room</b><span>Switching, faults and field crews</span></a><a class="gmode" href="${modeHref('fc')}" target="_top" aria-current="${GAME==='fc'?'page':'false'}"><b>Generation</b><span>Generation, batteries and flexibility</span></a></nav></div>
+  <div class="st-grid"><div class="st-l">
+    <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'} shifts</p>
+    <h2 class="st-h">${GAME==='cr'?'Keep the<br><span>lights on</span>':'Keep it in<br>the <span>green</span>'}</h2>
+    <p class="st-lede">${GAME==='cr'?"You're on shift in the Blackout Canyon control room. Switch, transfer and restore supply through faults, planned work and peak demand.":"You're the DSO on shift. Keep Blackout Canyon inside firm capacity."}</p>
+    ${mainAction()}</div>
+    <div class="st-r"><ol class="st-how">${HOW.map(([ic,c,t,d],i)=>`<li><i>${i+1}</i><span><b>${t}</b> ${d}</span></li>`).join('')}</ol>${heroArt()}</div></div>
   <details class="rules-d"><summary>How to play: the full rules</summary>
   <ul class="rules">${GAME==='fc'?FC_RULES:`
     <li>Blackout Canyon takes power from the Steve Towers 132 kV grid supply point through three 60 MVA transformers, and feeds four substations: <b>Hertz House</b>, <b>Shocking Place</b>, <b>Ohm No</b> and <b>Joule Street</b>.${GAME==='cr'?' On the Interconnected shift, <b>Kilowatt Close</b> is fed through Shocking Place, with a backup route from Ohm No.':''} Keep each transformer under 100%, in either direction.</li>
@@ -2823,6 +2828,7 @@ function showEnd(){
       ${CR.newA.length?`<div class="ach ach-new">${CR.newA.map(a=>badge(a,true)).join('')}</div>`:''}
       ${syncGet()||S.syncRes?`<p class="fine sync-end" id="endSync" role="status">${esc(endSyncTxt())}</p>`:''}
       ${S.mode!=='career'?'':CR.next?(unlockedK(career(),CR.next)?'':`<p class="fine">Finish this shift to unlock ${esc(SCENARIOS[CR.next].title)}. Press Try again below.</p>`):`<p><b>That's every career shift done${CR.runEnd?' again':''}.</b> Replay any of them to earn more stars, or <button type="button" class="linkish" data-restart="${careerKeys()[0]}">start your career again from shift 1</button>.</p>`}</div>`:'';
+  $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">${esc(S.sc.title)}, ${esc(S.sc.when)} · ${S.mode==='daily'?"Today's challenge, "+fmtDate(S.date):S.mode==='career'?'Career · '+esc(CR?CR.rank:''):'Free play'}</p>${head}${cbox}${S.regLetter?`<p class="reg-cta"><button type="button" class="btn primary" data-regletter>Read Ofwatt's letter on week ${S.regLetter.w}</button></p>`:''}${drawDebrief()}${S.reg?regCard(S.reg):''}${drawReplay()}${score}${S.sc.noBoard?gkEnd():sub}${costs}${btns}`;
   $('overlay').hidden=false;if(S.sacked&&!S.sackShown){S.sackShown=1;showLetter('sacked',S.sacked);}else if(S.letterDue){const D=S.letterDue;S.letterDue=null;showLetter(D.kind,D);}else if(S.regLetter&&!S.regShown){S.regShown=1;showLetter('reg',S.regLetter);}
 }
@@ -2863,6 +2869,7 @@ async function shareScore(){
 function showBoard(day){
   boardDay=day||boardDay;
   const tabs=Object.entries(SCENARIOS).filter(([k,v])=>!v.hidden).map(([k,v])=>`<button type="button" data-board="${k}" style="--sc:${v.color}" aria-pressed="${k===boardDay}">${v.title}</button>`).join('');
+  $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">Scoreboard · ${CFG.board}</p><h2>Top control engineers</h2>
     <div class="board-modes" role="group" aria-label="Mode"><button type="button" data-bmode="daily" aria-pressed="${boardMode==='daily'}">Today's challenge · ${esc(fmtDate(todayUK()))}</button><button type="button" data-bmode="free" aria-pressed="${boardMode==='free'}">Free play</button></div>
     <div class="board-tabs" role="group" aria-label="Day">${tabs}</div>
