@@ -58,6 +58,8 @@ button{font:inherit;cursor:pointer}
 .btn.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
 .btn.go{background:var(--ok-on-navy);border-color:var(--ok-on-navy);color:var(--navy);font-size:24px;padding:12px 28px}
 .btn[hidden]{display:none}
+.ibtn{padding:10px 12px;line-height:0}.ibtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 
 /* race strip */
 .strip{display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(255,201,40,.12);border-bottom:2px solid rgba(255,201,40,.4)}
@@ -137,6 +139,7 @@ button{font:inherit;cursor:pointer}
       <button class="btn go" id="goBtn" type="button" hidden>Go!</button>
       <button class="btn" id="endBtn" type="button" hidden>End race</button>
       <button class="btn" id="clearBtn" type="button" title="Clear finished games off the wall">Clear</button>
+      <button class="btn ibtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
   </header>
   <div class="strip" id="strip" hidden><span class="k" id="stripK">Race open</span><span class="m" id="stripM"></span><div class="chips" id="chips"></div></div>
@@ -2564,7 +2567,16 @@ $('openBtn').addEventListener('click',()=>{$('resOv').hidden=true;raceDo('open')
 $('goBtn').addEventListener('click',()=>raceDo('go'));
 $('endBtn').addEventListener('click',()=>{if(race.state==='go'&&!confirm('End this race? Games in progress carry on, but drop off the race.'))return;raceDo('end');});
 $('clearBtn').addEventListener('click',()=>{if(confirm('Clear the wall? Games in progress come back at their next update.')){players=[];$('grid').innerHTML='';raceDo('clear');}});
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='r')$('openBtn').click();else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
+// Full screen: the button, F, or double-click anywhere. In full screen the mouse pointer hides when it's still.
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsToggle(){const d=document,el=d.documentElement;try{if(!fsEl())(el.requestFullscreen||el.webkitRequestFullscreen).call(el);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);}catch(e){}}
+function fsState(){const on=!!fsEl();document.documentElement.classList.toggle('fs',on);$('fsBtn').title=on?'Leave full screen (F)':'Full screen (F)';
+  $('fsIco').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');}
+$('fsBtn').addEventListener('click',fsToggle);
+document.addEventListener('fullscreenchange',fsState);document.addEventListener('webkitfullscreenchange',fsState);
+document.addEventListener('dblclick',e=>{if(!e.target.closest('button'))fsToggle();});
+let mvT=null;document.addEventListener('mousemove',()=>{document.body.classList.add('moved');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('moved'),3000);});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r')$('openBtn').click();else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
 render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);
 window.__wall={get race(){return race;},get players(){return players;},room:ROOM};
 })();
