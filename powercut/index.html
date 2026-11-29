@@ -138,8 +138,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .netsvg .van path{fill:#0B1F3A}.netsvg .van circle{fill:#1a1730;stroke:#fff;stroke-width:1.5}.netsvg .van.fix path{fill:#2c8a57}.netsvg .van.wait path{fill:var(--warn)}
 .netsvg .vt{font:600 12px var(--f-body,sans-serif)}
 .netsvg .patch{opacity:.14}
-.netsvg.compact .cond{stroke-width:3}.netsvg.compact .cond.on{stroke-width:4}.netsvg.compact .bus11{stroke-width:5}.netsvg.compact .rung.on{stroke-width:3.5}.netsvg.compact .swg .sym{stroke-width:1.5}
-.netsvg.compact .flow{stroke-width:1.8;stroke-dasharray:2 10}
+.netsvg.compact .cond{stroke-width:6}.netsvg.compact .cond.on{stroke-width:9}.netsvg.compact .bus11{stroke-width:11}.netsvg.compact .rung{stroke-width:5}.netsvg.compact .rung.on{stroke-width:8}.netsvg.compact .swg .sym{stroke-width:3}
+.netsvg.compact .flow{stroke-width:3;stroke-dasharray:3 16}
 @media (prefers-reduced-motion:reduce){.netsvg .flow{animation:none}}
 .netsvg .swg.demo-press .sym{stroke:#ffc928;stroke-width:8}
 
@@ -616,8 +616,8 @@ function view(S){const ff=S.secs.map(x=>{const F=S.faults[x.id],c=S.crews.find(k
  * backfeed colour; dead line is grey and dashed. Breakers and switches are squares (filled closed, hollow open, red when
  * tripped); NOPs are circles. Options: compact (a wall tile: no words), sel (selected section), mine(w) (switches this
  * player can work, co-op), pend (switches waiting to operate), patch (feeder -> {col}), cols ([a,b]: crop to feeders). */
-function geo(n,C){const W=1000,M=C?10:22,cw=(W-2*M)/n,x=f=>M+cw*f+cw*(C?.32:.2);
-  const y=C?{top:0,bus:22,cb:44,sw1:132,sw2:220,end:300,mr:190,er:282,H:310}:{top:0,bus:118,cb:160,sw1:318,sw2:476,end:634,mr:442,er:606,H:654};
+function geo(n,C){const W=1000,M=C?10:22,cw=(W-2*M)/n,x=f=>M+cw*f+cw*(C?.5:.2);
+  const y=C?{top:0,bus:24,cb:56,sw1:282,sw2:508,end:734,mr:420,er:700,H:752}:{top:0,bus:118,cb:160,sw1:318,sw2:476,end:634,mr:442,er:606,H:654};
   return{W,M,cw,x,y,segs:[[y.cb,y.sw1],[y.sw1,y.sw2],[y.sw2,y.end]]};}
 const wrap=(t,n)=>{if(t.length<=n)return[t];const w=t.split(' ');let a='';const out=[];w.forEach(x=>{if((a+' '+x).trim().length>n&&a){out.push(a);a=x;}else a=(a+' '+x).trim();});out.push(a);return out.slice(0,2);};
 function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=String(v.live).split(',').map(Number),sw=v.sw||'',fl=v.fl||'',SWL=swList(n);
@@ -644,7 +644,7 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
     if(!C){const lw=Math.round(F.rating*(ld[f]||0)/100*10)/10,tr=!cbOn&&(v.lock||[]).includes(f),arp=(v.ar||[]).includes(f);
       s+=`<text class="fd-n" x="${x+16}" y="${Y.bus+26}">${esc(F.name.toUpperCase())}</text>`+(tr?`<text class="tripl" x="${x+16}" y="${Y.bus+44}">TRIPPED</text>`:arp?`<text class="tripl ar" x="${x+16}" y="${Y.bus+44}">AUTO-RECLOSING</text>`:
         `<text class="fd-v${ld[f]>100?' bad':ld[f]>=90?' warn':''}" x="${x+16}" y="${Y.bus+44}">${lw}/${F.rating} MW${F.oh?' · OHL':''}</text>`);}
-    for(let i=0;i<3;i++){const id=f*3+i,ow=own[id],[a,b]=G.segs[i],ya=a+(C?7:14),yb=b-(C?7:14),sec=F.secs[i],fx=ff[id]&&ff[id]!=='-'?ff[id]:'',bf=ow>=0&&ow!==f;
+    for(let i=0;i<3;i++){const id=f*3+i,ow=own[id],[a,b]=G.segs[i],ya=a+(C?16:14),yb=b-(C?16:14),sec=F.secs[i],fx=ff[id]&&ff[id]!=='-'?ff[id]:'',bf=ow>=0&&ow!==f;
       s+=`<g class="sec${ow>=0?' on':' off'}" data-sec="${id}">`;
       if(!C)s+=`<rect class="hit" x="${x-24}" y="${a+12}" width="${G.cw*.8+14}" height="${b-a-24}"/>`;
       s+=`<line class="cond${ow>=0?' on':''}${bf?' bf':''}${ow>=0?heat(ow):''}" x1="${x}" x2="${x}" y1="${ya}" y2="${yb}"/>`;
@@ -661,19 +661,19 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
         // homes, as the control room draws them, and priority customers in a ring
         const hx=x+16,hY=hy+(bf?26:12);for(let k=0;k<Math.min(4,Math.ceil(sec[1]/400));k++)s+=`<path class="home${ow<0?' dark':''}" d="M${hx+k*15} ${hY+8}v-6l5.5-5 5.5 5v6z"/>`;
         if(pr)s+=`<g class="pri"><circle cx="${hx+Math.min(4,Math.ceil(sec[1]/400))*15+9}" cy="${hY+3}" r="8"/><text x="${hx+Math.min(4,Math.ceil(sec[1]/400))*15+9}" y="${hY+7.5}">${pr.ch}</text></g>`;}
-      if(fx){const by=(a+b)/2;s+=`<g class="flt${fx==='r'?' fix':''}" transform="translate(${x-(C?9:20)} ${by}) scale(${C?.7:1.2})"><path d="M2 -9 l-7 9 h4.5 l-3 7.5 l8.5 -10 h-4.5 l3 -6.5z"/></g>`;}
-      (v.cr||[]).forEach((k,ci)=>{if(k[1]!==id||k[0]==='free')return;const cx=C?x+14+ci*6:x+30+ci*8,cy=C?(a+b)/2:a+104;
-        s+=`<g class="van ${k[0]}" transform="translate(${cx} ${cy}) scale(${C?.6:1})"><path d="M-12 2.5V-6q0-2.5 2.5-2.5H3.5L8-3.2h2.4q1.6 0 1.6 1.6V2.5Z"/><circle cx="-6.5" cy="3" r="2.4"/><circle cx="6.5" cy="3" r="2.4"/></g>`;
+      if(fx){const by=(a+b)/2;s+=`<g class="flt${fx==='r'?' fix':''}" transform="translate(${x-(C?30:20)} ${by}) scale(${C?2.2:1.2})"><path d="M2 -9 l-7 9 h4.5 l-3 7.5 l8.5 -10 h-4.5 l3 -6.5z"/></g>`;}
+      (v.cr||[]).forEach((k,ci)=>{if(k[1]!==id||k[0]==='free')return;const cx=C?x+40+ci*10:x+30+ci*8,cy=C?(a+b)/2:a+104;
+        s+=`<g class="van ${k[0]}" transform="translate(${cx} ${cy}) scale(${C?1.6:1})"><path d="M-12 2.5V-6q0-2.5 2.5-2.5H3.5L8-3.2h2.4q1.6 0 1.6 1.6V2.5Z"/><circle cx="-6.5" cy="3" r="2.4"/><circle cx="6.5" cy="3" r="2.4"/></g>`;
         if(!C)s+=`<text class="vt" x="${cx+18}" y="${cy+4}">${k[0]==='go'?'on the way':k[0]==='patrol'?'patrolling':k[0]==='wait'?'waiting':'repairing'}${k[0]!=='wait'?' · '+k[2]+'m':''}</text>`;});
       s+='</g>';}}
   // breakers, switches and NOPs on top
   SWL.forEach((w,j)=>{const on=sw[j]==='1',flag=fl[j]==='1',pend=o.pend&&o.pend[w.k],mine=!o.mine||o.mine(w),[x,y]=swXY(w);
-    const tr=w.type==='cb'&&!on&&(v.lock||[]).includes(w.f),arp=w.type==='cb'&&(v.ar||[]).includes(w.f),z=C?(w.type==='cb'?10:8):(w.type==='cb'?20:17);
+    const tr=w.type==='cb'&&!on&&(v.lock||[]).includes(w.f),arp=w.type==='cb'&&(v.ar||[]).includes(w.f),z=C?(w.type==='cb'?22:18):(w.type==='cb'?20:17);
     s+=`<g class="swg ${w.type}${on?' closed':' open'}${flag?' flag':''}${pend?' pend':''}${mine?'':' locked'}${tr?' trip':''}" data-k="${w.k}" transform="translate(${x} ${y})">`;
     if(!C)s+=`<rect class="hit" x="-28" y="-28" width="56" height="56" rx="10"/>`;
     s+=w.type==='nop'?`<circle class="sym" r="${z*.55}"/>`:`<rect class="sym" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}"/>`;
     if(w.type==='nop'&&!C)s+=`<text class="nopl" y="${-z*.55-7}">${on?'closed':'open'}</text>`;
-    if(flag)s+=`<g class="fpi" transform="translate(${C?-11:-22} 0)"><path d="M0 ${C?-6:-9}L${C?5:8} ${C?4:6}H${C?-5:-8}Z"/></g>`;
+    if(flag)s+=`<g class="fpi" transform="translate(${C?-30:-22} 0)"><path d="M0 ${C?-13:-9}L${C?11:8} ${C?9:6}H${C?-11:-8}Z"/></g>`;
     s+='</g>';});
   let vb=`0 0 ${G.W} ${Y.H}`;if(o.cols){const a=Math.max(0,o.cols[0]),b=Math.min(n-1,o.cols[1]),x0=G.M+G.cw*a,x1=G.M+G.cw*(b+1);vb=`${x0} ${Y.bus-40} ${x1-x0} ${Y.H-Y.bus+40}`;}
   return`<svg viewBox="${vb}" class="netsvg${C?' compact':''}" role="img" aria-label="Canyon Primary's 11 kV network">${s}</svg>`;}
@@ -725,8 +725,8 @@ const CSS=`.netsvg{display:block;width:100%;height:100%;font-family:var(--f-body
 .netsvg .van path{fill:#0B1F3A}.netsvg .van circle{fill:#1a1730;stroke:#fff;stroke-width:1.5}.netsvg .van.fix path{fill:#2c8a57}.netsvg .van.wait path{fill:var(--warn)}
 .netsvg .vt{font:600 12px var(--f-body,sans-serif)}
 .netsvg .patch{opacity:.14}
-.netsvg.compact .cond{stroke-width:3}.netsvg.compact .cond.on{stroke-width:4}.netsvg.compact .bus11{stroke-width:5}.netsvg.compact .rung.on{stroke-width:3.5}.netsvg.compact .swg .sym{stroke-width:1.5}
-.netsvg.compact .flow{stroke-width:1.8;stroke-dasharray:2 10}
+.netsvg.compact .cond{stroke-width:6}.netsvg.compact .cond.on{stroke-width:9}.netsvg.compact .bus11{stroke-width:11}.netsvg.compact .rung{stroke-width:5}.netsvg.compact .rung.on{stroke-width:8}.netsvg.compact .swg .sym{stroke-width:3}
+.netsvg.compact .flow{stroke-width:3;stroke-dasharray:3 16}
 @media (prefers-reduced-motion:reduce){.netsvg .flow{animation:none}}`;
 
 return{FEEDERS,PRIO,COLS,make,step,act,view,draw,hint,bot,score,grade,supPct,fmtT,nf,swName,swList,isolated,hashStr,rngFrom,CSS,df,

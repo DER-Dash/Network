@@ -122,7 +122,13 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .menu button:hover{background:#2a3d5e}
 .qg{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--zap);background:none;border:1px solid var(--navy-line);border-radius:6px;padding:3px 8px;margin-top:4px}
 /* tiles for Power Cut and the generation shifts */
-.chart.netc{height:clamp(150px,22vh,280px)}
+.chart.netc{height:auto;aspect-ratio:1000/752;min-height:0}
+/* Power Cut tiles: squarer, so the network drawing fills them */
+.tile.pcg{width:100%;max-width:clamp(360px,46vh,600px);justify-self:center}
+.tile.pcg .clk{white-space:nowrap}
+.grid.n1 .tile.pcg{max-width:min(78vh,760px)}.grid.n2 .tile.pcg{max-width:min(70vh,700px)}
+/* more players: sized so two rows (or three, past six players) fit on the screen */
+.grid.n4 .tile.pcg,.grid.n6 .tile.pcg{max-width:max(300px,calc(((100vh - 150px)/2 - 141px)/.752))}.grid.n9 .tile.pcg,.grid.n12 .tile.pcg{max-width:max(240px,calc(((100vh - 150px)/3 - 141px)/.752))}
 %%NETCSS%%
 /* co-op: the team's shared network */
 .coop{display:grid;grid-template-columns:1fr 430px;gap:18px;padding:16px 24px 24px;min-height:0}
@@ -302,13 +308,13 @@ function render(){setQR();if(HOST)return;
     if(!t){t=document.createElement('article');t.className='tile';t.dataset.id=p.id;t.innerHTML='<span class="rank"></span><span class="nm"></span><span class="sc"><b class="num"></b><small>score</small></span><span class="meta"><span class="pill"></span><span class="clk"></span></span><div class="chart"></div><div class="ev"></div><div class="prog"><i></i></div><div class="big" hidden><b></b></div>';}
     if(g.children[i]!==t)g.insertBefore(t,g.children[i]||null);
     const[pc,pt]=pillOf(p),cls=p.stale?'stale':p.state==='play'?p.zone:p.state;
-    t.className='tile '+cls+(p.stale?' stale':'');
+    t.className='tile '+cls+(p.stale?' stale':'')+(p.g==='pc'?' pcg':'');
     const was=lastZone[p.id];if(was&&was!==cls&&(cls==='alarm'||cls==='over'||cls==='dark')){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}lastZone[p.id]=cls;
     const rk=t.querySelector('.rank');rk.textContent=racing?String(i+1):'';rk.className='rank'+(racing&&i===0?' r1':'');rk.hidden=!racing;
     t.querySelector('.nm').textContent=p.name;t.querySelector('.sc b').textContent=p.state==='ready'?'–':nf(p.score);
     const pe=t.querySelector('.pill');pe.className='pill '+pc;pe.textContent=pt;
     const[s0,s1]=span(p);
-    t.querySelector('.clk').textContent=p.state==='ready'?'waiting':fmtT(p.t||s0)+(p.g==='pc'&&p.nw?(p.nw.off?` · ${nf(p.nw.off)} homes off`:' · all on'):p.g==='gn'&&p.day?` · ${p.day}`:p.n<3&&p.state==='play'?` · ${p.n} of 3 transformers`:'');
+    t.querySelector('.clk').textContent=p.state==='ready'?'waiting':fmtT(p.t||s0)+(p.g==='pc'&&p.nw?(p.nw.off?` · ${nf(p.nw.off)} off`:' · all on'):p.g==='gn'&&p.day?` · ${p.day}`:p.n<3&&p.state==='play'?` · ${p.n} of 3 transformers`:'');
     const ch=t.querySelector('.chart');ch.classList.toggle('netc',p.g==='pc');
     const key=p.g==='pc'?JSON.stringify(p.nw||{}):(p.h||[]).length+'|'+p.t+'|'+p.state+'|'+(p.fc||[]).length;if(t.dataset.k!==key){t.dataset.k=key;ch.innerHTML=chart(p);}
     t.querySelector('.ev').textContent=p.state==='ready'?'Ready for the start…':p.msg||'';
