@@ -1,0 +1,263 @@
+<!doctype html>
+<!-- © 2026 Steve Backhouse. All rights reserved. Not open source: see https://github.com/DER-Dash/Network/blob/main/LICENSE -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Losing Control · Storm Day · Live wall</title>
+<meta name="theme-color" content="#0B1F3A">
+<meta name="robots" content="noindex">
+%%META%%<style>
+%%FONTS%%
+/* The live wall: the big screen at a stand. A tile for every Storm Day game linked to this wall's room code, and race
+   mode: open a race, players join on their devices, then everyone starts on the same countdown. */
+:root{
+  --bg:#0e1a2e;--tile:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
+  --navy:#0B1F3A;--navy-2:#1d3150;--navy-line:#475a75;--navy-muted:#c3c9d3;--zap:#ffc928;
+  --ok:#2c8a57;--warn:#b5730a;--alarm:#c4352b;--ok-bg:#d8ede0;--warn-bg:#f5e6c6;--alarm-bg:#f6d6d1;--ok-on-navy:#5fe0a0;--alarm-on-navy:#ff9384;
+  --c-storm:#6a48d6;--c-solar:#d48c00;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#22385a 0%,var(--bg) 70%);color:#fff;font-family:var(--f-body);overflow:hidden}
+button{font:inherit;cursor:pointer}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wall{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr;}
+.bar{background:var(--navy);border-bottom:4px solid var(--zap);padding:12px 24px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand svg{width:56px;height:56px;flex:none}
+.co{margin:0;font:700 13px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--zap)}
+.brand h1{margin:2px 0 0;font:700 32px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.brand h1 span{color:var(--zap)}
+.live{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font:700 15px var(--f-display);letter-spacing:.14em;color:var(--alarm-on-navy);vertical-align:middle}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--alarm-on-navy);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.join{margin-left:auto;display:flex;align-items:center;gap:14px}
+.join .qr{width:84px;height:84px;background:#fff;border-radius:8px;padding:5px;flex:none}
+.join .qr svg{display:block;width:100%;height:100%}
+.join p{margin:0;font-size:15px;line-height:1.3;color:var(--navy-muted);max-width:17em}
+.join p b{display:block;color:#fff;font-size:17px}
+.room{text-align:center;line-height:1;padding:6px 14px;border:2px solid var(--navy-line);border-radius:10px}
+.room small{display:block;font:700 12px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--navy-muted)}
+.room b{font:700 40px var(--f-mono);letter-spacing:.12em;color:var(--zap)}
+.ctl{display:flex;gap:10px;align-items:center}
+.btn{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:12px 20px;border:2px solid var(--navy-line);background:var(--navy-2);color:#fff;white-space:nowrap}
+.btn.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
+.btn.go{background:var(--ok-on-navy);border-color:var(--ok-on-navy);color:var(--navy);font-size:24px;padding:12px 28px}
+.btn[hidden]{display:none}
+
+/* race strip */
+.strip{display:flex;align-items:center;gap:18px;padding:12px 24px;background:rgba(255,201,40,.12);border-bottom:2px solid rgba(255,201,40,.4)}
+.strip[hidden]{display:none}
+.strip .k{font:700 22px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--zap);white-space:nowrap}
+.strip .m{font-size:20px;font-weight:600;flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;color:var(--navy);border-radius:999px;padding:4px 14px;font:700 18px var(--f-body)}
+
+/* tiles */
+.grid{padding:18px 24px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(var(--tw,440px),1fr));align-content:start;overflow:auto;min-height:0}
+.grid.n1{--tw:900px}.grid.n2{--tw:700px}.grid.n4{--tw:640px}.grid.n6{--tw:520px}.grid.n9{--tw:420px}.grid.n12{--tw:340px}
+.tile{background:var(--tile);color:var(--ink);border-radius:14px;border-top:8px solid var(--ok);padding:12px 14px 12px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto 1fr auto;gap:4px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:border-color .4s,opacity .4s;position:relative}
+.tile.warn{border-top-color:var(--warn)}.tile.alarm,.tile.dark,.tile.over{border-top-color:var(--alarm)}.tile.done{border-top-color:var(--zap)}.tile.ready{border-top-color:var(--navy-line)}
+.tile.stale{opacity:.55}
+.tile.flash{animation:tflash .9s ease-out}
+@keyframes tflash{0%{box-shadow:0 0 0 10px var(--alarm)}100%{box-shadow:0 10px 30px rgba(0,0,0,.25)}}
+.rank{grid-row:span 2;align-self:center;font:700 34px var(--f-display);color:var(--muted);min-width:1.4em;text-align:center}
+.rank.r1{color:#c99700}
+.nm{font:700 28px/1.05 var(--f-display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sc{grid-row:span 2;text-align:right;line-height:1}
+.sc b{display:block;font:700 34px var(--f-mono)}
+.sc small{font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.meta{display:flex;align-items:center;gap:10px;min-width:0}
+.pill{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;padding:2px 10px;border-radius:999px;border:2px solid;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-bg)}.pill.warn{color:#8a5600;background:var(--warn-bg)}.pill.alarm,.pill.dark,.pill.over{color:#fff;background:var(--alarm);border-color:var(--alarm)}
+.pill.done{color:var(--navy);background:var(--zap);border-color:var(--zap)}.pill.ready,.pill.quit,.pill.stale{color:var(--muted);background:var(--sunk)}
+.clk{font:600 15px var(--f-mono);color:var(--muted)}
+.chart{grid-column:1/-1;position:relative;min-height:150px;height:clamp(130px,18vh,240px)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ev{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
+.prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--sunk);border-radius:0 0 14px 14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--zap)}
+.big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.big[hidden]{display:none}
+.big b{font:700 64px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--alarm);background:rgba(255,255,255,.88);padding:4px 18px;border-radius:10px;transform:rotate(-4deg)}
+.big.done b{color:var(--navy);background:rgba(255,201,40,.92)}
+.empty{grid-column:1/-1;text-align:center;padding:9vh 20px;color:var(--navy-muted)}
+.empty h2{margin:0 0 10px;font:700 64px var(--f-display);text-transform:uppercase;color:#fff;letter-spacing:.03em}
+.empty p{font-size:24px;margin:6px 0}
+.empty code{font:700 26px var(--f-mono);color:var(--zap)}
+
+/* countdown and race results */
+.over{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,14,26,.82)}
+.over[hidden]{display:none}
+.cd{text-align:center}
+.cd small{display:block;font:700 40px var(--f-display);letter-spacing:.24em;text-transform:uppercase}
+.cd b{font:700 320px/1 var(--f-display);color:var(--zap);animation:pop .9s ease-out}
+@keyframes pop{from{transform:scale(1.5);opacity:0}30%{opacity:1}}
+.res{width:min(1100px,94vw);text-align:center}
+.res h2{margin:0 0 20px;font:700 84px/1 var(--f-display);text-transform:uppercase;color:var(--zap);letter-spacing:.04em}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin-bottom:22px}
+.pod div{width:280px;background:var(--navy-2);border:2px solid var(--navy-line);border-radius:14px 14px 0 0;padding:16px 12px;display:flex;flex-direction:column;justify-content:flex-end}
+.pod div:nth-child(1){height:230px}.pod div:nth-child(2){height:300px;border-color:var(--zap);background:#2a3d5e}.pod div:nth-child(3){height:190px}
+.pod .p{font:700 54px var(--f-display);color:var(--zap)}
+.pod .n{font:700 34px/1.1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .s{font:700 28px var(--f-mono)}
+.pod .f{font-size:16px;color:var(--navy-muted)}
+.rest{list-style:none;margin:0 auto;padding:0;max-width:640px;text-align:left}
+.rest li{display:flex;gap:16px;padding:6px 10px;border-top:1px solid var(--navy-line);font-size:24px}
+.rest li span:last-child{margin-left:auto;font-family:var(--f-mono)}
+.res .btn{margin-top:22px}
+.foot{position:fixed;right:14px;bottom:8px;font-size:12px;color:var(--navy-muted)}
+.net{position:fixed;left:14px;bottom:8px;font-size:13px;color:var(--alarm-on-navy)}
+@media (max-width:1300px){.join p{display:none}.brand h1{font-size:24px}.btn{font-size:16px;padding:10px 14px}}
+</style>
+</head>
+<body>
+<div class="wall">
+  <header class="bar">
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
+      <div><p class="co">Watts Up Electricity Distribution</p><h1>Storm Day · <span>Live</span><span class="live"><i></i>On air</span></h1></div></div>
+    <div class="join"><div class="qr" id="qr"></div><p><b>Play on your phone</b>Scan, and your game appears up here.</p>
+      <div class="room"><small>Wall code</small><b id="roomCode">----</b></div></div>
+    <div class="ctl">
+      <button class="btn pri" id="openBtn" type="button">Start a race</button>
+      <button class="btn go" id="goBtn" type="button" hidden>Go!</button>
+      <button class="btn" id="endBtn" type="button" hidden>End race</button>
+      <button class="btn" id="clearBtn" type="button" title="Clear finished games off the wall">Clear</button>
+    </div>
+  </header>
+  <div class="strip" id="strip" hidden><span class="k" id="stripK">Race open</span><span class="m" id="stripM"></span><div class="chips" id="chips"></div></div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+</div>
+<div class="over" id="cdOv" hidden><div class="cd"><small>Race starts in</small><b id="cdN">9</b></div></div>
+<div class="over" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
+<p class="net" id="net" hidden>Can't reach the scoreboard: check the connection.</p>
+<p class="foot">© 2026 Steve Backhouse · Blackout Canyon is made up</p>
+<script>%%QRLIB%%</script>
+<script>
+/*! Losing Control · Storm Day live wall. © 2026 Steve Backhouse. All rights reserved. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
+const GAME_URL='https://www.wattsupelectricity.co.uk/storm/';
+const START=420,END=1320,R=60,Y=200,STALE=20000,KEEP=120000;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const nf=n=>Math.round(n).toLocaleString('en-GB');
+const firmOf=n=>Math.max(0,n-1)*R;
+const Q=new URLSearchParams(location.search);
+// the wall's room: from the address, or a new one (kept, so a reload keeps the same code)
+let ROOM=(Q.get('room')||'').toUpperCase();
+if(!/^[A-Z]{4}$/.test(ROOM)){try{ROOM=localStorage.getItem('lc-storm-wall')||'';}catch(e){}}
+if(!/^[A-Z]{4}$/.test(ROOM)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';ROOM=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');}
+try{localStorage.setItem('lc-storm-wall',ROOM);}catch(e){}
+try{history.replaceState(null,'',location.pathname+'?room='+ROOM);}catch(e){}
+$('roomCode').textContent=ROOM;
+const joinUrl=GAME_URL+'?room='+ROOM;
+try{const q=qrcode(0,'M');q.addData(joinUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('qr').title=joinUrl;}catch(e){}
+
+let race={state:'idle',seq:0},players=[],srvOff=0,netOk=true,seenRes=0,firstSeen={},lastZone={},polling=false;
+async function fetchJ(url,opt){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(url,{...(opt||{}),signal:ctl.signal});return await r.json();}finally{clearTimeout(t);}}
+const OLD=40*60000,raceOn=()=>race.state==='go'&&!(race.at&&Date.now()+srvOff-race.at>OLD);
+async function poll(){if(polling)return;polling=true;const t0=Date.now();
+  try{const j=await fetchJ(SCORE_URL+'?game=se&live='+ROOM);if(j&&j.ok){srvOff=j.now-(t0+Date.now())/2;race=j.race||race;players=j.players||[];netOk=true;render();}else netOk=false;}
+  catch(e){netOk=false;}finally{polling=false;$('net').hidden=netOk;}}
+async function raceDo(action){try{const j=await fetchJ(SCORE_URL,{method:'POST',body:JSON.stringify({game:'se',type:'race',room:ROOM,action})});if(j&&j.ok){race=j.race;render();}}catch(e){netOk=false;$('net').hidden=false;}setTimeout(poll,300);}
+
+// which players to show: this race's (while a race is on), otherwise everyone recent
+function shown(){const now=Date.now()+srvOff,racing=raceOn();
+  let ps=players.filter(p=>{const age=now-p.seen;
+    if(racing)return p.race===race.seq&&(p.state!=='ready'||age<20000);
+    if(p.state==='ready')return race.state==='open'&&p.race===race.seq&&age<20000;
+    return age<KEEP;});
+  ps.forEach(p=>{if(!firstSeen[p.id])firstSeen[p.id]=Date.now();p.stale=p.state==='play'&&now-p.seen>STALE;});
+  return ps.sort(racing?(a,b)=>(b.state==='ready'?-1e9:b.score)-(a.state==='ready'?-1e9:a.score):(a,b)=>firstSeen[a.id]-firstSeen[b.id]);}
+const raceDone=ps=>ps.length>0&&ps.every(p=>p.state!=='play'||p.stale);
+
+const ZC={o:'ok',w:'warn',a:'alarm',d:'dark'},ZCOL={ok:'var(--ok)',warn:'var(--warn)',alarm:'var(--alarm)',dark:'#555'};
+function chart(p){const W=600,H=200,X=m=>(Math.max(START,Math.min(END,m))-START)/(END-START)*W,Yv=v=>(Y-Math.max(-Y,Math.min(Y,v)))/(2*Y)*H;
+  // zone bands: past at 5-minute steps, the forecast at 10-minute steps
+  const pts=[];const hn=p.hn||'',fn=p.fn||'';
+  for(let i=0;i<hn.length;i++)pts.push({m:i===hn.length-1&&p.t?p.t:START+i*5,n:+hn[i]});
+  for(let i=0;i<fn.length;i++)pts.push({m:p.t+i*10,n:+fn[i]});
+  if(!pts.length)pts.push({m:START,n:3});
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#f6d6d1"/>`,runs=[];
+  pts.forEach(q=>{const r=runs[runs.length-1];if(r&&r.n===q.n)return;runs.push({a:q.m,n:q.n});});
+  runs.forEach((r,i)=>{const a=X(r.a),b=i+1<runs.length?X(runs[i+1].a):W,w=Math.max(0,b-a)+.5;
+    if(r.n)s+=`<rect x="${a}" y="${Yv(r.n*R)}" width="${w}" height="${Yv(-r.n*R)-Yv(r.n*R)}" fill="#f7ead0"/>`;
+    if(r.n>1)s+=`<rect x="${a}" y="${Yv(firmOf(r.n))}" width="${w}" height="${Yv(-firmOf(r.n))-Yv(firmOf(r.n))}" fill="#c6e8d0"/>`;});
+  for(let h=540;h<END;h+=120)s+=`<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`;
+  s+=`<line x1="0" x2="${W}" y1="${Yv(0)}" y2="${Yv(0)}" stroke="#5f5b78" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  (p.marks||[]).forEach(k=>{if(/fault|trip/i.test(k[1]))s+=`<line x1="${X(k[0])}" x2="${X(k[0])}" y1="0" y2="${H}" stroke="#1a1730" stroke-dasharray="3 4" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;});
+  if((p.fc||[]).length>1)s+=`<path d="${p.fc.map((v,i)=>(i?'L':'M')+X(p.t+i*10).toFixed(1)+' '+Yv(v).toFixed(1)).join(' ')}" fill="none" stroke="#1a1730" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`;
+  const h=p.h||[],hz=p.hz||'';let seg=null;const segs=[];
+  h.forEach((v,i)=>{const z=ZC[hz[i]]||'ok',pt=[X(i===h.length-1&&p.t?p.t:START+i*5),Yv(v)];if(!seg||seg.z!==z){const prev=seg&&seg.p[seg.p.length-1];seg={z,p:prev?[prev]:[]};segs.push(seg);}seg.p.push(pt);});
+  segs.forEach(g=>{if(g.p.length>1)s+=`<path d="${g.p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${ZCOL[g.z]}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;});
+  if(h.length&&p.state==='play')s+=`<line x1="${X(p.t)}" x2="${X(p.t)}" y1="0" y2="${H}" stroke="#1a1730" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;}
+
+const STATE={ok:['ok','In the green'],warn:['warn','At risk'],alarm:['alarm','Overload!'],dark:['dark','Blackout']};
+function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='ready')return['ready','Ready'];if(p.state==='over')return['over','Game over'];
+  if(p.state==='done')return['done',`Finished · ${p.firm}% firm`];if(p.state==='quit')return['quit','Stopped'];return STATE[p.zone]||STATE.ok;}
+function render(){
+  const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
+  g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12');
+  // race controls and strip
+  $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race':'Start a race';
+  $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';
+  const st=$('strip');
+  if(race.state==='open'){const rd=players.filter(p=>p.state==='ready'&&p.race===race.seq&&Date.now()+srvOff-p.seen<20000);st.hidden=false;
+    $('stripK').textContent='Race open';$('stripM').textContent=rd.length?`${rd.length} ready. Press Go! when everyone's in.`:'Join on any linked device or phone: tap the start screen and type your name.';
+    $('chips').innerHTML=rd.map(p=>`<span>${esc(p.name)}</span>`).join('');}
+  else if(raceOn()){const left=race.at-srvOff-Date.now();st.hidden=false;$('chips').innerHTML='';
+    const lead=ps.find(p=>p.state!=='ready');$('stripK').textContent=left>0?'Race starting':'Race on';
+    $('stripM').textContent=left>0?'Get ready…':raceDone(ps)?'Everyone has finished.':lead?`Leader: ${lead.name} with ${nf(lead.score)}`:'';}
+  else st.hidden=true;
+  if(!n){g.innerHTML=race.state==='open'?`<div class="empty"><h2>Race open</h2><p>Waiting for players to join…</p></div>`:
+    `<div class="empty"><h2>Who's playing?</h2><p>Scan the code above to play on your phone,</p><p>or open the game on a stand device with <code>?room=${ROOM}</code> on the end of its address.</p></div>`;return;}
+  // keep tiles in place and update them, so the charts don't flicker
+  const keep=new Set(ps.map(p=>p.id));[...g.querySelectorAll('.tile')].forEach(t=>{if(!keep.has(t.dataset.id))t.remove();});
+  const em=g.querySelector('.empty');if(em)em.remove();
+  ps.forEach((p,i)=>{let t=g.querySelector(`.tile[data-id="${p.id}"]`);
+    if(!t){t=document.createElement('article');t.className='tile';t.dataset.id=p.id;t.innerHTML='<span class="rank"></span><span class="nm"></span><span class="sc"><b class="num"></b><small>score</small></span><span class="meta"><span class="pill"></span><span class="clk"></span></span><div class="chart"></div><div class="ev"></div><div class="prog"><i></i></div><div class="big" hidden><b></b></div>';}
+    if(g.children[i]!==t)g.insertBefore(t,g.children[i]||null);
+    const[pc,pt]=pillOf(p),cls=p.stale?'stale':p.state==='play'?p.zone:p.state;
+    t.className='tile '+cls+(p.stale?' stale':'');
+    const was=lastZone[p.id];if(was&&was!==cls&&(cls==='alarm'||cls==='over'||cls==='dark')){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}lastZone[p.id]=cls;
+    const rk=t.querySelector('.rank');rk.textContent=racing?String(i+1):'';rk.className='rank'+(racing&&i===0?' r1':'');rk.hidden=!racing;
+    t.querySelector('.nm').textContent=p.name;t.querySelector('.sc b').textContent=p.state==='ready'?'–':nf(p.score);
+    const pe=t.querySelector('.pill');pe.className='pill '+pc;pe.textContent=pt;
+    t.querySelector('.clk').textContent=p.state==='ready'?'waiting':fmtT(p.t||START)+(p.n<3&&p.state==='play'?` · ${p.n} of 3 transformers`:'');
+    const key=(p.h||[]).length+'|'+p.t+'|'+p.state+'|'+(p.fc||[]).length;if(t.dataset.k!==key){t.dataset.k=key;t.querySelector('.chart').innerHTML=chart(p);}
+    t.querySelector('.ev').textContent=p.state==='ready'?'Ready for the start…':p.msg||'';
+    t.querySelector('.prog i').style.width=(p.state==='ready'?0:Math.min(100,((p.t||START)-START)/(END-START)*100))+'%';
+    const bg=t.querySelector('.big');bg.hidden=!(p.state==='over'||p.state==='done');bg.className='big'+(p.state==='done'?' done':'');bg.querySelector('b').textContent=p.state==='over'?'Game over':'Finished';});
+  // race results once everyone in the race has finished
+  if(racing&&raceDone(ps.filter(p=>p.state!=='ready'))&&ps.some(p=>p.state!=='ready')&&seenRes!==race.seq&&race.at-srvOff<Date.now()-5000)showResults(ps);
+}
+function showResults(ps){seenRes=race.seq;const r=ps.slice().sort((a,b)=>b.score-a.score),top=r.slice(0,3),order=[top[1],top[0],top[2]];
+  $('pod').innerHTML=order.map((p,i)=>p?`<div><span class="p">${['2nd','1st','3rd'][i]}</span><span class="n">${esc(p.name)}</span><span class="s">${nf(p.score)}</span><span class="f">${p.state==='over'?'game over':p.firm+'% firm'}</span></div>`:'<div style="visibility:hidden"></div>').join('');
+  $('rest').innerHTML=r.slice(3).map((p,i)=>`<li><span>${i+4}.</span><span>${esc(p.name)}</span><span>${nf(p.score)}</span></li>`).join('');
+  $('resOv').hidden=false;clearTimeout(resT);resT=setTimeout(()=>{$('resOv').hidden=true;},90000);}
+let resT=null;
+$('resOv').addEventListener('click',()=>{$('resOv').hidden=true;});
+
+// countdown on the wall, in step with the devices
+function tick(){if(raceOn()&&race.at){const left=race.at-srvOff-Date.now();
+    if(left>0&&left<15000){$('cdOv').hidden=false;const n=String(Math.ceil(left/1000));if($('cdN').textContent!==n){$('cdN').textContent=n;const b=$('cdN');b.style.animation='none';void b.offsetWidth;b.style.animation='';}}
+    else $('cdOv').hidden=true;}else $('cdOv').hidden=true;
+  requestAnimationFrame(tick);}
+
+$('openBtn').addEventListener('click',()=>{$('resOv').hidden=true;raceDo('open');});
+$('goBtn').addEventListener('click',()=>raceDo('go'));
+$('endBtn').addEventListener('click',()=>{if(race.state==='go'&&!confirm('End this race? Games in progress carry on, but drop off the race.'))return;raceDo('end');});
+$('clearBtn').addEventListener('click',()=>{if(confirm('Clear the wall? Games in progress come back at their next update.')){players=[];$('grid').innerHTML='';raceDo('clear');}});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='r')$('openBtn').click();else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
+poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);
+window.__wall={get race(){return race;},get players(){return players;},room:ROOM};
+})();
+</script>
+</body>
+</html>

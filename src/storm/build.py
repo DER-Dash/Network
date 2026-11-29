@@ -3,8 +3,9 @@
 
     python3 src/storm/build.py
 
-Writes storm/index.html (published at /storm/) and build/storm-day-exhibition.html (the standalone copy to run
-at a stand, offline included). Both are one self-contained file: the fonts (SIL Open Font License, see fonts/)
+Writes storm/index.html (published at /storm/), build/storm-day-exhibition.html (the standalone copy to run
+at a stand, offline included), and the live wall for the stand's big screen: storm/wall/index.html (/storm/wall/)
+and build/storm-wall.html. Both are one self-contained file: the fonts (SIL Open Font License, see fonts/)
 and the QR code are built in.
 """
 import os,base64
@@ -38,3 +39,8 @@ def wr(p,s):
     p=os.path.join(ROOT,p);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w',encoding='utf-8').write(s);print('built',os.path.relpath(p,ROOT),len(s))
 wr('storm/index.html',page(True))
 wr('build/storm-day-exhibition.html',page(False))
+WALL_META=f'<link rel="canonical" href="{URL}wall/">\n<link rel="icon" href="../../icons/cr-192.png">\n'
+def wall(live):
+    return rd('wall.html').replace('%%META%%',WALL_META if live else '').replace('%%FONTS%%',fonts()).replace('%%QRLIB%%',rd('lib/qrcode.js'))
+wr('storm/wall/index.html',wall(True))
+wr('build/storm-wall.html',wall(False))

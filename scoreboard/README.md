@@ -229,3 +229,19 @@ Storm Day (`/storm/` and the stand's file) players now type their name, up to 16
 initials. Names get the same filter as the other games, and a refused name is dropped from the stand's board. Replace
 the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version → Deploy**
 (same URL). Until then, scores with names wait on the device and are sent once version 28 is live.
+
+## Updating to version 29 (Storm Day live wall and races)
+
+Version 29 adds the live wall for Storm Day: a big screen at the stand (`/storm/wall/`, or `build/storm-wall.html` from
+a build) that shows a tile for every game linked to it, with each player's demand line, status and score, plus race
+mode. Live games are kept in the script's cache for 15 minutes, not in the sheet, so nothing is stored.
+
+- **Linking devices:** the wall shows a four-letter code. Open Storm Day on a stand device with `?room=CODE` on the
+  end of its address (it stays linked for the day), or scan the wall's QR code to play on a phone. Linked games ask
+  who's playing first, so the tile has a name.
+- **Races:** press **Start a race** on the wall. Every linked device on its start screen asks players to join with
+  their name. Press **Go!** and all joined devices count down together and start the same storm. The wall ranks them
+  live and shows a podium when everyone's finished. Keyboard on the wall: R starts a race, G is Go, E ends it.
+
+Replace the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version →
+Deploy** (same URL). It includes versions 24 and 28.

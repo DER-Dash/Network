@@ -218,6 +218,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lesson{font-size:19px;line-height:1.35;background:rgba(255,255,255,.06);border-left:6px solid var(--zap);border-radius:8px;padding:12px 16px;margin:0}
 .name-in{display:block;width:100%;max-width:560px;margin:10px auto 6px;font:700 44px/1.1 var(--f-body);color:var(--navy);background:#fff;border:4px solid var(--zap);border-radius:14px;padding:16px 20px;text-align:center;
   -webkit-user-select:text;user-select:text;outline:none}
+.name-in[hidden]{display:none}
 .name-in::placeholder{color:#9aa3b2;font-weight:600}
 .name-msg{min-height:26px;margin:0 0 10px;text-align:center;font-size:18px;font-weight:600;color:var(--alarm-on-navy)}
 .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -243,6 +244,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .adj.demo-press{transform:scale(.94);filter:brightness(.9);box-shadow:0 0 0 6px var(--zap)}
 html.demo .app{padding-bottom:78px}
 @media (max-height:780px){.demo-cap{font-size:17px}.demo-bar{padding:8px 14px}html.demo .app{padding-bottom:58px}}
+/* Linked to a wall: who's playing, and races */
+.room-chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;font:700 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-on-navy);border:1px solid var(--navy-line);border-radius:999px;padding:5px 14px}
+.room-chip.race{color:var(--navy);background:var(--zap);border-color:var(--zap);animation:pulse 2s infinite}
+.who{z-index:22}
+.who-box{width:min(720px,100%);text-align:center}
+.who-k{margin:0;font:700 18px var(--f-display);letter-spacing:.24em;text-transform:uppercase;color:var(--zap)}
+.who-box h2{margin:6px 0 8px;font:700 clamp(48px,6vw,84px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.who-p{margin:0 0 8px;font-size:21px;color:var(--navy-muted)}
+.who.race .who-box h2{color:var(--zap)}
+.count small{display:block;text-align:center;font:700 34px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:10px}
 /* Game over: a banner right across the screen */
 .gameover{position:fixed;inset:0;z-index:30;display:flex;align-items:center;background:rgba(8,10,20,.72)}
 .gameover[hidden]{display:none}
@@ -333,6 +344,7 @@ html.demo .app{padding-bottom:78px}
       <div class="ho"><small>Handover from Sam, night shift</small>Two bands of severe gale are on the way, the first within the hour, with a sunny, gusty break around midday. Spinney Windy Things may cut out in the gusts, so don't count on the wind farm. The evening peak will be well over firm capacity.</div>
       <div class="board"><h2>Today's top 10 <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
       <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Storm Day yourself, and get on today's board. More Watts Up games at wattsupelectricity.co.uk</span></div>
+      <p class="room-chip" id="roomChip" hidden></p>
       <p class="fine">© 2026 Steve Backhouse. Blackout Canyon and every site in this game are made up.</p>
     </div>
   </div>
@@ -365,7 +377,17 @@ html.demo .app{padding-bottom:78px}
 </div>
 <div class="gameover" id="gameover" hidden role="alert"><div class="go-band"><p class="go-k">All three transformers have tripped</p><h2>Game over</h2><p class="go-s" id="goSub"></p></div></div>
 <div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap">Tap anywhere to play</span></div>
-<div class="count" id="count" hidden><b id="countN">3</b></div>
+<div class="screen who" id="who" hidden>
+  <div class="who-box">
+    <p class="who-k" id="whoK">On the big screen</p>
+    <h2 id="whoH">Who's playing?</h2>
+    <p class="who-p" id="whoP">Your name goes on your tile on the big screen.</p>
+    <input class="name-in" id="whoIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type your name" aria-label="Your name">
+    <p class="name-msg" id="whoMsg" aria-live="polite"></p>
+    <div class="row"><button class="bbtn pri" id="whoGo" type="button">Start</button><button class="bbtn" id="whoNo" type="button">Back</button></div>
+  </div>
+</div>
+<div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
 
 <script>
 /*! Losing Control · Storm Day (exhibition edition)
@@ -725,18 +747,18 @@ function click(){tone(1400,.03,0,'square',.03);}
 
 /* ---------- Game flow ---------- */
 function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});}
-function toAttract(){stopDemo();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();}
-function startGame(){if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();audio();newGame();clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);
-  let n=3;const c=$('count'),b=$('countN');c.hidden=false;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();speedAcc=0;play('start');
-      toast(`07:00 Monday 2 November. Two bands of severe gale today (${S.risk.map(r=>fmtT(r.start)+'–'+fmtT(r.end)).join(' and ')}), with a sunny break in between.`,'warn');return;}
+function toAttract(){stopDemo();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();if(typeof roomChip==='function')roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
+function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();newGame();S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);setTxt('countK','');
+  let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();speedAcc=0;play('start');liveSend();
+      toast(`${S.race?'Race on! ':''}07:00 Monday 2 November. Two bands of severe gale today (${S.risk.map(r=>fmtT(r.start)+'–'+fmtT(r.end)).join(' and ')}), with a sunny break in between.`,'warn');return;}
     b.textContent=n;b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');n--;setTimeout(tick,800);};tick();}
 // All three transformers out: game over. A banner across the whole screen, then the results.
-function gameOver(m,i){if(S.ended)return;S.ended=true;S.over={m,tx:i};S.pts-=2000;// losing the whole site costs 2,000 points
+function gameOver(m,i){if(S.ended)return;S.ended=true;S.over={m,tx:i};setTimeout(()=>liveSend('over'),0);S.pts-=2000;// losing the whole site costs 2,000 points
   mode='ending';strike();play('trip');setTimeout(()=>play('over'),450);
   setTxt('goSub',`T${i+1} was the last to trip at ${fmtT(m)}. All three transformers are out and Blackout Canyon is in the dark: ${nf(CUST_TOTAL)} customers off.`);
   const g=$('gameover');g.hidden=false;g.classList.remove('in');void g.offsetWidth;g.classList.add('in');render(true);
   setTimeout(()=>{g.hidden=true;showResults();},5500);}
-function endGame(){if(S.ended)return;S.ended=true;mode='ending';play('end');if(S.demo)demoCap('hold');setTimeout(showResults,600);}
+function endGame(){if(S.ended)return;S.ended=true;mode='ending';liveSend('done');play('end');if(S.demo)demoCap('hold');setTimeout(showResults,600);}
 /* ---------- Demo: the game plays itself, explaining each move ---------- */
 // Cheapest first: battery, then the gas engine, then demand response for too much demand; charging the battery, then
 // solar, then wind curtailment for too much generation. It looks 15 minutes ahead with the forecast and charges the
@@ -781,7 +803,7 @@ function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame();S
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCap('start');mode='play';lastFrame=performance.now();speedAcc=0;demoTick=0;render(true);
   toast(`Demo · 07:00 Monday 2 November. Two bands of severe gale today, with a sunny break in between.`,'warn');}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
-function quit(){if(mode!=='play'||!S)return;if(S.hist.length<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
+function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.hist.length<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
 
 const GR=[[97,'A','Rock solid','Inside the firm zone almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the storm.'],
   [80,'C','Weathered it','The storm pushed you out of the firm zone for a while. Plan ahead with the dotted forecast.'],[65,'D','Blown about','Too long outside the firm zone. One more trip and customers would have gone off.'],[0,'E','Losing control','The storm won this one. Try getting flexibility in before the line leaves the green.']];
@@ -796,7 +818,7 @@ function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length)
     used.length?`Your biggest spend was <b>${esc(used[0].name)}</b> (${money(S.spend[used[0].id])}). Flexibility you can call on in minutes is what keeps a network firm through a storm without building new transformers.`:
     'You used no flexibility at all. Without it, the evening peak runs well past firm capacity, and one more fault would overload the network.';
   // name: starts empty for each player (it's a shared screen)
-  $('nameIn').value='';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
+  $('nameIn').value=S.pName||'';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
   setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','That\'s how it\'s done: act early, cheapest flexibility first, and turn it off when you don\'t need it.');stopDemo();}
   setTxt('saveP',`Score ${nf(sc)} · ${fp}% in the firm zone`);show('results');mode='results';resTimer=60;idleT=0;
@@ -814,7 +836,7 @@ const cleanName=n=>String(n||'').replace(/[^\p{L}\p{N} '_.-]/gu,'').replace(/\s+
 $('nameIn').addEventListener('input',()=>{idleT=0;resTimer=Math.max(resTimer,45);setTxt('nameMsg','');});
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveScore();}});
 document.addEventListener('keydown',e=>{if(mode==='results'){idleT=0;return;}
-  if(mode==='attract'&&(e.key===' '||e.key==='Enter')){e.preventDefault();startGame();}
+  if(mode==='attract'&&!whoOpen&&(e.key===' '||e.key==='Enter')){e.preventDefault();tapStart();}
   if(mode==='play'&&e.key==='Escape')quit();});
 
 /* ---------- Leaderboard: shared online through the Losing Control scoreboard, kept on this device too ---------- */
@@ -868,19 +890,82 @@ if(Q.has('reset')){try{localStorage.removeItem(BK);const c=JSON.parse(localStora
 setInterval(()=>{if(mode==='attract')sendPending().then(()=>{if(!board().some(r=>r.d===todayUK()))fetchBoard();});},60000);
 window.addEventListener('online',()=>sendPending());
 
+/* ---------- Linked to a wall: live progress, who's playing, races ---------- */
+// A stand's devices are linked to a wall (the big screen at /storm/wall/) by its four-letter room code: open the game
+// once with ?room=ABCD and it remembers (?room=off forgets). Linked, the game asks who's playing before each shift,
+// sends its progress every three seconds, and takes part in races the wall opens: players join on the start screen,
+// and every joined device starts together on the wall's countdown.
+// The link lasts a day (a phone that scanned the wall's code isn't linked for ever); a stand device re-links each morning
+// by opening its bookmarked ?room= address.
+let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
+  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
+let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
+const raceOpen=()=>!!ROOM&&race.state==='open';
+function roomChip(){const c=$('roomChip');if(!ROOM){c.hidden=true;return;}c.hidden=false;
+  c.className='room-chip'+(raceOpen()?' race':'');c.textContent=raceOpen()?`● Race starting soon on wall ${ROOM}: tap to join`:`● Linked to the big screen · wall ${ROOM}`;}
+function liveBody(state){const h=[],hn=[],hz=[],ZC={ok:'o',warn:'w',alarm:'a',dark:'d'};
+  S.hist.forEach((x,i)=>{if(i%5===0||i===S.hist.length-1){h.push(Math.round(x.net));hn.push(x.n);hz.push(ZC[x.z]||'o');}});
+  const fc=[],fn=[];if(!S.ended)forecast().forEach((p,i)=>{if(i%2===0){fc.push(Math.round(p.net));fn.push(p.n);}});
+  const tot=Math.max(1,S.hist.length);
+  return{game:'se',type:'live',room:ROOM,id:liveId,name:S.pName||'',state:state||(S.ended?'done':'play'),race:S.race||0,t:S.t,score:scoreNow(),firm:Math.round(S.min.firm/tot*100),
+    net:Math.round(S.n?S.net:0),n:S.n,zone:zoneOf(S.net,S.n),h,hn:hn.join(''),hz:hz.join(''),fc,fn:fn.join(''),marks:S.marks.map(k=>[k.m,k.label.replace('⚡ ','')]),msg:$('newsM').textContent};}
+function post(body){return withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),8000).then(r=>r.json()).then(j=>{if(j&&j.race)takeRace(j);return j;}).catch(()=>null);}
+function liveSend(state){if(!ROOM||!S||S.demo||!liveId)return;lastLive=performance.now();post(liveBody(state));}
+function sendReady(){if(!ROOM||!joined)return;post({game:'se',type:'live',room:ROOM,id:joined.id,name:joined.name,state:'ready',race:joined.seq,t:START,score:0,firm:0,n:3,zone:'ok',h:[],hn:'',hz:''});}
+function takeRace(j,t0,t1){const old=race;race=j.race||race;if(j.now)srvOff=j.now-(t0&&t1?(t0+t1)/2:Date.now());
+  if(Array.isArray(j.players))readyN=j.players.filter(x=>x.state==='ready'&&x.race===race.seq).length;
+  if(joined&&(race.seq!==joined.seq||race.state==='done'||race.state==='idle')){joined=null;if(whoOpen&&whoMode==='race')closeWho();}
+  if(old.state!==race.state||old.seq!==race.seq){roomChip();
+    if(raceOpen()&&!joined&&dismissed!==race.seq){if(mode==='play'&&S&&S.demo)toAttract();if(mode==='attract')openWho('race');if(mode==='results')resTimer=Math.min(resTimer,8);}
+    if(race.state!=='open'&&whoOpen&&whoMode==='race'&&!joined)closeWho();}
+  if(whoOpen&&whoMode==='race')drawWho();}
+async function pollRoom(){if(polling)return;polling=true;const t0=Date.now();
+  try{const r=await withTimeout(fetch(SCORE_URL+'?game=se&live='+ROOM+(joined?'':'&lite=1')),8000);const j=await r.json();if(j&&j.ok)takeRace(j,t0,Date.now());}catch(e){}finally{polling=false;}}
+function liveTick(){if(!ROOM)return;const now=performance.now();
+  if(mode==='play'&&S&&!S.demo&&!S.ended&&now-lastLive>3000)liveSend();
+  if(mode!=='play'||(S&&S.demo)){if(now-lastPoll>3000){lastPoll=now;pollRoom();if(joined&&race.state==='open')sendReady();}}
+  // the race start: every joined device counts down to the same moment
+  if(joined&&race.state==='go'&&race.seq===joined.seq&&race.at){const left=race.at-srvOff-Date.now(),c=$('count');
+    if(left<=0){const o={name:joined.name,race:joined.seq,id:joined.id,instant:true};joined=null;closeWho();startGame(o);}
+    else if(left<15000){if(whoOpen)closeWho();c.hidden=false;setTxt('countK','Race starts in');const n=String(Math.ceil(left/1000));if($('countN').textContent!==n){$('countN').textContent=n;const b=$('countN');b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');}}}}
+function openWho(kind){whoMode=kind;whoOpen=true;idleT=0;$('whoIn').value=joined?joined.name:'';setTxt('whoMsg','');$('who').hidden=false;drawWho();
+  if(!joined)setTimeout(()=>{try{$('whoIn').focus({preventScroll:true});}catch(e){}},200);}
+function drawWho(){const r=whoMode==='race',w=$('who');w.classList.toggle('race',r);
+  if(r&&joined){setTxt('whoK','Race · wall '+ROOM);setTxt('whoH',`You're in, ${joined.name}!`);setTxt('whoP',`Waiting for the start on the big screen${readyN>1?` · ${readyN} players ready`:''}. Watch for the countdown.`);
+    $('whoIn').hidden=true;setTxt('whoGo','Leave the race');$('whoNo').hidden=true;return;}
+  $('whoIn').hidden=false;$('whoNo').hidden=false;
+  if(r){setTxt('whoK','Race · wall '+ROOM);setTxt('whoH','Race starting soon!');setTxt('whoP','Everyone plays the same storm at the same time. Type your name and join.');setTxt('whoGo','Join the race');setTxt('whoNo','Not now');}
+  else{setTxt('whoK','On the big screen');setTxt('whoH',"Who's playing?");setTxt('whoP','Your name goes on your tile on the big screen.');setTxt('whoGo','Start');setTxt('whoNo','Back');}}
+function closeWho(){whoOpen=false;$('who').hidden=true;try{$('whoIn').blur();}catch(e){}}
+function whoGo(){if(whoMode==='race'&&joined){joined=null;dismissed=race.seq;closeWho();roomChip();return;}
+  const nm=cleanName($('whoIn').value);
+  if(nm&&rude(nm)){setTxt('whoMsg','Please choose a different name.');return;}
+  if(whoMode==='race'){if(nm.length<2){setTxt('whoMsg','Type your name to join (at least 2 letters).');return;}
+    if(!raceOpen()){setTxt('whoMsg','The race has already started. Catch the next one!');return;}
+    joined={seq:race.seq,name:nm,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};sendReady();play('ok');drawWho();try{$('whoIn').blur();}catch(e){}return;}
+  startGame({name:nm});}
+function tapStart(){if(!ROOM){startGame();return;}if(raceOpen()&&!joined){openWho('race');return;}if(joined){openWho('race');return;}openWho('play');}
+$('whoGo').addEventListener('click',whoGo);
+$('whoIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whoGo();}});
+$('whoIn').addEventListener('input',()=>{idleT=0;setTxt('whoMsg','');});
+$('whoNo').addEventListener('click',()=>{if(whoMode==='race')dismissed=race.seq;closeWho();});
+$('who').addEventListener('pointerdown',()=>{idleT=0;});
+roomChip();
+
 /* ---------- Main loop ---------- */
-function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;
+function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;liveTick();
   if(mode==='play'&&S&&!S.ended){speedAcc+=dt*RATE;let k=0;while(speedAcc>=1&&k<12&&!S.ended){if(S.demo)demoAct();step();speedAcc-=1;k++;}render(false);}
   // idle timers: results screen returns to the start screen on its own
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
-    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo'))startDemo();
+    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
+    if(whoOpen&&idleT>=45&&!joined)closeWho();
     if(mode==='results'){resTimer--;setTxt('autoTxt',resTimer>0?`Back to the start screen in ${resTimer}s`:'');if(resTimer<=0)toAttract();}}
   requestAnimationFrame(frame);}
 
-$('goBtn').addEventListener('click',startGame);
+$('goBtn').addEventListener('click',e=>{e.stopPropagation();tapStart();});
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
-document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();startGame();}},true);
-$('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))startGame();});
+document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
+$('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))tapStart();});
 $('saveBtn').addEventListener('click',saveScore);
 $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox').hidden=false;myRow=null;renderBoard('boardR');fetchBoard();resTimer=20;});
 $('againBtn').addEventListener('click',()=>{if(S&&S.demo){S=null;mode='results-x';startGame();}else toAttract();});
@@ -891,7 +976,7 @@ window.addEventListener('resize',()=>{lastChart='';if(S)drawChart(true);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 bindHold();toAttract();sendPending();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 // test hook
-window.__expo={startDemo,demoAct,get S(){return S;},newGame:()=>{newGame();mode='play';render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode};
+window.__expo={get race(){return race;},get joined(){return joined;},room:()=>ROOM,startDemo,demoAct,get S(){return S;},newGame:()=>{newGame();mode='play';render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode};
 })();
 </script>
 </body>

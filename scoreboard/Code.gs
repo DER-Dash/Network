@@ -1,5 +1,8 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 29: Storm Day live wall ('se', type 'live' and 'race'). Games linked to a wall (a 4-letter room) send their
+ *   progress every few seconds; the wall page shows a tile for each. Race mode: the wall opens a race, players join,
+ *   and everyone starts on the same countdown. Kept in the script cache only (nothing in the sheet). See seLive_.
  * Version 28: Storm Day ('se') takes players' names (up to 16 characters) instead of three initials.
  * Version 27: thirteen more generation shift days (bank, fog, match, eclipse, xmas, hpump, noshow, price, budget, dc,
  *   corrie1, corrie2, mystery) on the 'gn' boards and in generation careers.
@@ -62,7 +65,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 28;
+const VERSION = 29;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -403,8 +406,65 @@ function gnPost_(d, name) {
   return json_({ ok: true, version: VERSION, name: name, score: score, rank: rank, total: board.length, repeat: !!dup });
 }
 
+/* ---------- Storm Day live wall and races (version 29) ----------
+ * Live games live in the script cache, not the sheet: a key per player ('sel:ROOM:id', kept 15 minutes) and a list of
+ * the room's player ids ('sel:ROOM'). The race is one key per room ('ser:ROOM'): idle, open (taking players), go (with
+ * the start time, a few seconds ahead so every device can count down together) or done. Each new race has a number
+ * (seq), so a device only starts the race it joined. Rooms are four letters; anyone with the code can use the wall.
+ */
+const SE_LIVE_TTL = 900;
+const seRoomOk_ = r => /^[A-Z]{4}$/.test(r);
+function seCache_() { return CacheService.getScriptCache(); }
+function seRace_(room) { try { return JSON.parse(seCache_().get('ser:' + room) || 'null') || { state: 'idle', seq: 0 }; } catch (e) { return { state: 'idle', seq: 0 }; } }
+function seLivePlayers_(room) {
+  const c = seCache_(); let ids = [];
+  try { ids = JSON.parse(c.get('sel:' + room) || '[]'); } catch (e) { ids = []; }
+  if (!ids.length) return [];
+  const got = c.getAll(ids.map(id => 'sel:' + room + ':' + id)), now = Date.now();
+  return ids.map(id => { try { return JSON.parse(got['sel:' + room + ':' + id] || 'null'); } catch (e) { return null; } })
+    .filter(x => x && now - x.seen < SE_LIVE_TTL * 1000);
+}
+function seLive_(d) {
+  const room = String(d.room || ''), id = String(d.id || '');
+  if (!seRoomOk_(room) || !/^[a-z0-9]{6,20}$/.test(id)) return json_({ ok: false, error: 'room' });
+  let name = String(d.name || '').replace(/[^\p{L}\p{N} '_.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (!name || rude_(name)) name = 'Player';
+  const num = (v, lo, hi) => { const n = Math.round(Number(v)); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0; };
+  const arr = (a, n, lo, hi) => (Array.isArray(a) ? a : []).slice(0, n).map(v => num(v, lo, hi));
+  const state = ['ready', 'play', 'over', 'done', 'quit'].indexOf(d.state) >= 0 ? d.state : 'play';
+  const x = { id, name, state, race: num(d.race, 0, 1e6), t: num(d.t, 0, 1440), score: num(d.score, -100000, 100000), firm: num(d.firm, 0, 100),
+    net: num(d.net, -400, 400), n: num(d.n, 0, 3), zone: ['ok', 'warn', 'alarm', 'dark'].indexOf(d.zone) >= 0 ? d.zone : 'ok',
+    h: arr(d.h, 200, -250, 250), hn: String(d.hn || '').replace(/[^0-3]/g, '').slice(0, 200), hz: String(d.hz || '').replace(/[^owad]/g, '').slice(0, 200),
+    fc: arr(d.fc, 200, -250, 250), fn: String(d.fn || '').replace(/[^0-3]/g, '').slice(0, 200),
+    marks: (Array.isArray(d.marks) ? d.marks : []).slice(-12).map(m => [num(m && m[0], 0, 1440), String((m && m[1]) || '').replace(/[<>&"]/g, '').slice(0, 24)]),
+    msg: String(d.msg || '').replace(/[<>&"]/g, '').slice(0, 160), seen: Date.now() };
+  const c = seCache_();
+  c.put('sel:' + room + ':' + id, JSON.stringify(x), SE_LIVE_TTL);
+  let ids = [];
+  try { ids = JSON.parse(c.get('sel:' + room) || '[]'); } catch (e) { ids = []; }
+  if (ids.indexOf(id) < 0) { ids.push(id); ids = ids.slice(-40); c.put('sel:' + room, JSON.stringify(ids), SE_LIVE_TTL); }
+  return json_({ ok: true, now: Date.now(), race: seRace_(room) });
+}
+function seRaceSet_(d) {
+  const room = String(d.room || '');
+  if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
+  const r = seRace_(room), now = Date.now();
+  if (d.action === 'open') { r.state = 'open'; r.seq = (r.seq || 0) + 1; r.at = 0; r.opened = now; }
+  else if (d.action === 'go' && r.state === 'open') { r.state = 'go'; r.at = now + 9000; }
+  else if (d.action === 'end') { r.state = 'done'; r.ended = now; }
+  else if (d.action === 'clear') {// clear the wall: forget the room's live games
+    seCache_().remove('sel:' + room); r.state = 'idle'; }
+  seCache_().put('ser:' + room, JSON.stringify(r), 21600);
+  return json_({ ok: true, now: now, race: r });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.game === 'se' && p.live) {
+    const room = String(p.live);
+    if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
+    return json_({ ok: true, version: VERSION, now: Date.now(), race: seRace_(room), players: p.lite ? undefined : seLivePlayers_(room) });
+  }
   if (p.game === 'se') {
     const mode = String(p.mode || '');
     if (!/^se-daily-\d{4}-\d{2}-\d{2}$/.test(mode)) return json_({ ok: false, error: 'mode' });
@@ -612,6 +672,8 @@ function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.type === 'feedback') return feedback_(d);
+    if (d.game === 'se' && d.type === 'live') return seLive_(d);
+    if (d.game === 'se' && d.type === 'race') return seRaceSet_(d);
     if (d.game === 'se') return sePost_(d);
     if (HOME_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
     if (d.type === 'career') return careerSync_(d);
