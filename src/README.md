@@ -13,6 +13,7 @@ built pages are overwritten by every build.
 | `pwa.html` | Install-as-an-app button and service worker registration. |
 | `gen/` | The generation shifts at `/generation/`: `gen.html` (one file: page and code), built by `gen/build.py` with the Storm Day styles and fonts from `storm/`, so the two always look the same. |
 | `storm/` | Storm Day, the exhibition edition at `/storm/`. |
+| `powercut/` | Power Cut, the switching exhibition edition at `/powercut/`: `powercut.html` (the page) and `sim.js` (the switching engine and network drawing, also built into the live wall for Power Cut tiles and team games). See below. |
 | `build.py` | Builds everything. |
 | `tests/` | Headless checks (jsdom). |
 
@@ -91,3 +92,19 @@ feedback. After changing it, paste it into Apps Script and deploy a **New
 version** of the existing deployment (same URL).
 
 © 2026 Steve Backhouse. All rights reserved — see `../LICENSE`.
+
+## Power Cut (`powercut/`)
+
+A stormy evening (16:00–21:00, about four minutes) on Canyon Primary's 11 kV network: four feeders of three sections,
+with a breaker, two remote switches and normally open points (NOPs) to the next feeder in the middle and at the far end.
+Faults trip the breaker (overhead feeders auto-reclose once); fault passage indicators light up to the fault; players
+isolate it, restore the rest from the breaker and NOPs (watching each feeder's rating as demand peaks), and send a crew,
+who can only repair an isolated section and lock its switches while they work. Interruptions under 3 minutes don't
+count. Score: customer minutes supplied / 100, less penalties (300 for closing onto a fault or an overload trip; the
+hospital and care home after their grace time), plus 500 for finishing back to normal. Everything is in `sim.js`
+(`PC.make`, `step`, `act`, `view`, `draw`, `hint`, and `bot`, which plays the demo and the tests).
+
+Same flow as Storm Day: attract screen, demo, today's board (scoreboard game `pc`, version 30), and wall linking with
+`?room=`. The live wall (`storm/wall.html`) also runs **team games**: six feeders, three crews, each player a patch,
+the wall as the host (see `scoreboard/README.md`, version 30). `node tests/powercut.test.js` checks the engine and the
+page; `node tests/powercut-scoreboard.test.js` the scoreboard.

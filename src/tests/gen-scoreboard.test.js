@@ -5,7 +5,7 @@ const A=makeAppsScript(),site='www.wattsupelectricity.co.uk';
 const d=new Date().toISOString().slice(0,10),daily='gn-daily-'+d;
 const post=o=>A.post({game:'gn',site,id:Math.random().toString(36).slice(2,10),day:'storm',mode:'gn-free',firm:1000,risk:60,over:20,dark:0,spend:20000,t:Date.now(),...o});
 let r=post({name:'Sparky Sue'});
-ok(r.ok&&r.version===27&&r.score===1000*10-600-400-800&&r.rank===1,'score saved and worked out on the server');
+ok(r.ok&&r.version>=27&&r.score===1000*10-600-400-800&&r.rank===1,'score saved and worked out on the server');
 r=post({name:'Sparky Sue',firm:1080,risk:0,over:0});ok(r.ok&&r.score===10800-800,'a better score');
 r=post({name:'Volt Val',firm:900,risk:180,over:0});ok(r.ok&&r.rank===2,'second player ranked');
 r=post({name:'Short',firm:500,risk:0,over:0});ok(!r.ok,'a shift that is too short is refused');

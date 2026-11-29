@@ -171,3 +171,6 @@ exec(compile(open(os.path.join(HERE,'gatekeeper','build.py'),encoding='utf-8').r
 
 # ---- Storm Day, exhibition edition: its own page at /storm/ (sources in src/storm) ----
 exec(compile(open(os.path.join(HERE,'storm','build.py'),encoding='utf-8').read(),os.path.join(HERE,'storm','build.py'),'exec'),{'__file__':os.path.join(HERE,'storm','build.py'),'__name__':'storm_build'})
+
+# ---- Power Cut, the switching exhibition edition: its own page at /powercut/ (sources in src/powercut) ----
+exec(compile(open(os.path.join(HERE,'powercut','build.py'),encoding='utf-8').read(),os.path.join(HERE,'powercut','build.py'),'exec'),{'__file__':os.path.join(HERE,'powercut','build.py'),'__name__':'pc_build'})

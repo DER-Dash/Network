@@ -1,5 +1,9 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 30: Power Cut, the switching exhibition game ('pc'): scores on a 'Power Cut exhibition scores' tab, one board
+ *   a day (mode 'pc-daily-YYYY-MM-DD'). The live wall shows Power Cut and generation-shift games too (a 'g' on each
+ *   live game), races say which game they're for, and co-op games: the wall runs a shared network and posts its state;
+ *   phones read it and post switching commands. Co-op lives in the script cache only, and skips the script lock. See coPost_.
  * Version 29: Storm Day live wall ('se', type 'live' and 'race'). Games linked to a wall (a 4-letter room) send their
  *   progress every few seconds; the wall page shows a tile for each. Race mode: the wall opens a race, players join,
  *   and everyone starts on the same countdown. Kept in the script cache only (nothing in the sheet). See seLive_.
@@ -65,7 +69,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 29;
+const VERSION = 30;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -438,6 +442,16 @@ function seLive_(d) {
     fc: arr(d.fc, 200, -250, 250), fn: String(d.fn || '').replace(/[^0-3]/g, '').slice(0, 200),
     marks: (Array.isArray(d.marks) ? d.marks : []).slice(-12).map(m => [num(m && m[0], 0, 1440), String((m && m[1]) || '').replace(/[<>&"]/g, '').slice(0, 24)]),
     msg: String(d.msg || '').replace(/[<>&"]/g, '').slice(0, 160), seen: Date.now() };
+  // version 30: which game (Storm Day 'se', Power Cut 'pc', a generation shift 'gn', or a co-op player 'coop')
+  x.g = ['se', 'pc', 'gn', 'coop'].indexOf(d.g) >= 0 ? d.g : 'se';
+  if (x.g === 'pc' && d.nw && typeof d.nw === 'object') {
+    const N = d.nw;
+    x.nw = { live: String(N.live || '').replace(/[^0-9,-]/g, '').slice(0, 80), sw: String(N.sw || '').replace(/[^01]/g, '').slice(0, 40),
+      fl: String(N.fl || '').replace(/[^01]/g, '').slice(0, 40), ld: arr(N.ld, 6, 0, 400), ff: String(N.ff || '').replace(/[^frf-]/g, '').slice(0, 18),
+      off: num(N.off, 0, 100000), cml: num(N.cml, 0, 10000000) };
+  }
+  if (x.g === 'gn') { x.t0 = num(d.t0, 0, 1440); x.t1 = num(d.t1, 0, 1440); x.R = num(d.R, 10, 200);
+    x.day = String(d.day || '').replace(/[^\p{L}\p{N} '’.-]/gu, '').slice(0, 24); }
   const c = seCache_();
   c.put('sel:' + room + ':' + id, JSON.stringify(x), SE_LIVE_TTL);
   let ids = [];
@@ -449,7 +463,8 @@ function seRaceSet_(d) {
   const room = String(d.room || '');
   if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
   const r = seRace_(room), now = Date.now();
-  if (d.action === 'open') { r.state = 'open'; r.seq = (r.seq || 0) + 1; r.at = 0; r.opened = now; }
+  if (d.action === 'open') { r.state = 'open'; r.seq = (r.seq || 0) + 1; r.at = 0; r.opened = now;
+    r.g = ['se', 'pc', 'coop'].indexOf(d.g) >= 0 ? d.g : 'se'; }
   else if (d.action === 'go' && r.state === 'open') { r.state = 'go'; r.at = now + 9000; }
   else if (d.action === 'end') { r.state = 'done'; r.ended = now; }
   else if (d.action === 'clear') {// clear the wall: forget the room's live games
@@ -458,8 +473,92 @@ function seRaceSet_(d) {
   return json_({ ok: true, now: now, race: r });
 }
 
+/* ---------- Co-op games (version 30) ----------
+ * The wall runs the game. Every second or so it posts the state ('cos:ROOM') with the ids of the team, and gets back
+ * each player's commands. A phone posts its own list of commands ('coc:ROOM:id', numbered, the last 20) and reads the
+ * state with GET ?game=se&coop=ROOM. Each key has one writer, so none of this needs the script lock.
+ */
+const CO_TTL = 900, coIdOk_ = id => /^[a-z0-9]{6,20}$/.test(String(id || ''));
+function coPost_(d) {
+  const room = String(d.room || '');
+  if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
+  const c = seCache_();
+  if (d.action === 'state') {
+    const st = JSON.stringify(d.st || null);
+    if (st.length > 90000) return json_({ ok: false, error: 'size' });
+    c.put('cos:' + room, st, CO_TTL);
+    const ids = (Array.isArray(d.ids) ? d.ids : []).filter(coIdOk_).slice(0, 8);
+    const got = ids.length ? c.getAll(ids.map(id => 'coc:' + room + ':' + id)) : {}, cmds = {};
+    ids.forEach(id => { try { const v = JSON.parse(got['coc:' + room + ':' + id] || 'null'); if (v) cmds[id] = v; } catch (e) { } });
+    return json_({ ok: true, now: Date.now(), cmds: cmds });
+  }
+  if (d.action === 'cmd') {
+    if (!coIdOk_(d.id)) return json_({ ok: false, error: 'id' });
+    const n = (v, lo, hi) => { const x = Math.round(Number(v)); return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : lo; };
+    const cmds = (Array.isArray(d.cmds) ? d.cmds : []).slice(-20).map(x => x && x.op === 'crew' ? { n: n(x.n, 0, 1e6), op: 'crew', s: n(x.s, 0, 30) } :
+      x && x.op === 'tog' && /^(cb\d|s\d[12]|m\d|e\d)$/.test(String(x.k)) ? { n: n(x.n, 0, 1e6), op: 'tog', k: String(x.k) } : null).filter(Boolean);
+    const name = String(d.name || '').replace(/[^\p{L}\p{N} '_.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    c.put('coc:' + room + ':' + d.id, JSON.stringify({ seq: n(d.seq, 0, 1e6), name: name, cmds: cmds, seen: Date.now() }), CO_TTL);
+    return json_({ ok: true, now: Date.now() });
+  }
+  return json_({ ok: false, error: 'action' });
+}
+
+/* ---------- Power Cut, the switching exhibition game (version 30) ----------
+ * A stormy evening, 16:00 to 21:00 (300 minutes), on twelve sections with 11,300 homes. The game sends the customer
+ * minutes supplied and lost, the penalty points (closing onto faults, overload trips, priority customers left off) and
+ * whether the network was back to normal at the end. The score is worked out here: customer minutes supplied / 100,
+ * less the penalties, plus 500 for finishing back to normal. Every score counts, each with an id (sent once).
+ */
+const PC_SHEET_NAME = 'Power Cut exhibition scores';
+const PC_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'Homes kept on %', 'Customer minutes supplied', 'Penalty points',
+  'Back to normal', 'Customers interrupted', 'Customer minutes lost', 'Id', 'Played at', 'Site'];
+const PC_MAX = 11300 * 300;
+const pcGrade_ = pct => pct >= 91 ? 'A' : pct >= 87 ? 'B' : pct >= 80 ? 'C' : 'D';
+function pcSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(PC_SHEET_NAME);
+  if (!sh) { sh = ss.insertSheet(PC_SHEET_NAME); sh.appendRow(PC_HEADERS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, PC_HEADERS.length).setFontWeight('bold'); }
+  return sh;
+}
+function pcRows_(mode) {
+  const sh = pcSheet_();
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, PC_HEADERS.length).getValues().filter(r => String(r[2]) === mode)
+    .map(r => ({ id: String(r[11]), name: String(r[1]), score: Number(r[3]), grade: String(r[4]), pct: Number(r[5]),
+      t: Number(r[12]) || (r[0] instanceof Date ? r[0].getTime() : 0) }));
+}
+function pcPost_(d) {
+  if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
+  const name = String(d.name || '').replace(/[^\p{L}\p{N} '_.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (name.length >= 2 && rude_(name)) return json_({ ok: false, error: 'name' });
+  const mode = String(d.mode || ''), id = String(d.id || '');
+  if (name.length < 2 || !/^pc-daily-\d{4}-\d{2}-\d{2}$/.test(mode) || !modeOk_(mode.slice(3), 'fc') || !/^[a-z0-9]{6,20}$/.test(id)) return json_({ ok: false, error: 'Invalid score' });
+  const int = v => { const n = Math.round(Number(v)); return isFinite(n) && n >= 0 ? n : -1; };
+  const sup = int(d.sup), pen = int(d.pen), ci = int(d.ci), cml = int(d.cml), norm = d.norm ? 1 : 0;
+  const valid = [sup, pen, ci, cml].every(n => n >= 0) && sup <= PC_MAX && pen < 1000000 && Math.abs(sup + cml - PC_MAX) <= 100;
+  if (!valid) return json_({ ok: false, error: 'Invalid score' });
+  const rows = pcRows_(mode), dup = rows.find(r => r.id === id);
+  const score = dup ? dup.score : Math.max(0, Math.round(sup / 100 - pen + norm * 500)), pct = Math.round(sup / PC_MAX * 1000) / 10;
+  const t = Math.round(Number(d.t)) || Date.now();
+  if (!dup) pcSheet_().appendRow([new Date(), name, mode, score, pcGrade_(pct), pct, sup, pen, norm ? 'yes' : 'no', ci, cml, id, t, String(d.site || '').toLowerCase()]);
+  const board = seBoard_(dup ? rows : rows.concat([{ id, score, t }])), rank = board.findIndex(r => r.id === id) + 1;
+  return json_({ ok: true, version: VERSION, name: name, score: score, rank: rank, total: board.length, repeat: !!dup });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.game === 'se' && p.coop) {
+    const room = String(p.coop);
+    if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
+    let st = null; try { st = JSON.parse(seCache_().get('cos:' + room) || 'null'); } catch (err) { st = null; }
+    return json_({ ok: true, version: VERSION, now: Date.now(), st: st });
+  }
+  if (p.game === 'pc') {
+    const mode = String(p.mode || '');
+    if (!/^pc-daily-\d{4}-\d{2}-\d{2}$/.test(mode)) return json_({ ok: false, error: 'mode' });
+    return json_({ ok: true, version: VERSION, scores: seBoard_(pcRows_(mode)).slice(0, 50) });
+  }
   if (p.game === 'se' && p.live) {
     const room = String(p.live);
     if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
@@ -667,6 +766,10 @@ function sendTestFeedbackEmail() {
 }
 
 function doPost(e) {
+  // co-op traffic is frequent and only touches keys with one writer each: no lock, so it never queues behind the sheet
+  let d0 = null;
+  try { d0 = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { d0 = null; }
+  if (d0 && d0.game === 'se' && d0.type === 'coop') return coPost_(d0);
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -675,6 +778,7 @@ function doPost(e) {
     if (d.game === 'se' && d.type === 'live') return seLive_(d);
     if (d.game === 'se' && d.type === 'race') return seRaceSet_(d);
     if (d.game === 'se') return sePost_(d);
+    if (d.game === 'pc') return pcPost_(d);
     if (HOME_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
     if (d.type === 'career') return careerSync_(d);
     // Letters, numbers, spaces and a little punctuation only. This also stops

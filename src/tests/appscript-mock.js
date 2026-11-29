@@ -14,7 +14,7 @@ function makeAppsScript(){
   const G={
     SpreadsheetApp:{getActiveSpreadsheet:()=>ss},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({text:t,setMimeType(){return this;}})},
-    CacheService:{getScriptCache:()=>({get:k=>k in cache?cache[k]:null,put:(k,v)=>{cache[k]=String(v);},remove:k=>{delete cache[k];}})},
+    CacheService:{getScriptCache:()=>({get:k=>k in cache?cache[k]:null,getAll:ks=>{const o={};ks.forEach(k=>{if(k in cache)o[k]=cache[k];});return o;},put:(k,v)=>{cache[k]=String(v);},remove:k=>{delete cache[k];}})},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
     PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in props?props[k]:null,setProperty:(k,v)=>{props[k]=v;}})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},getUuid:()=>crypto.randomUUID(),

@@ -1,0 +1,628 @@
+<!doctype html>
+<!-- © 2026 Steve Backhouse. All rights reserved. Not open source: see https://github.com/DER-Dash/Network/blob/main/LICENSE -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Losing Control · Power Cut</title>
+<meta name="theme-color" content="#0B1F3A">
+%%META%%<style>
+%%FONTS%%
+/* Losing Control · Power Cut, exhibition edition. A stormy evening on Canyon Primary's 11 kV network: find the fault,
+   isolate it, get everyone else back on, send a crew. Also the phone screen for co-op games run from the live wall. */
+:root{
+  --bg:#ecebf3;--panel:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
+  --navy:#0B1F3A;--navy-2:#1d3150;--navy-line:#475a75;--navy-muted:#c3c9d3;--zap:#ffc928;
+  --ok:#2c8a57;--warn:#b5730a;--alarm:#c4352b;--ok-bg:#d8ede0;--warn-bg:#f5e6c6;--alarm-bg:#f6d6d1;
+  --ok-on-navy:#5fe0a0;--alarm-on-navy:#ff9384;--c-storm:#6a48d6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- Game screen ---------- */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:12px;padding:0 0 12px}
+.bar{background:var(--navy);color:#fff;border-bottom:4px solid var(--zap);padding:10px 20px;display:flex;align-items:center;gap:22px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{width:52px;height:52px;flex:none}
+.co{margin:0;font:700 12px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--zap)}
+.brand h1{margin:2px 0 0;font:700 28px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.brand h1 span{color:var(--zap)}
+.clock{display:flex;flex-direction:column;line-height:1}
+.clock b{font:700 40px var(--f-mono);color:var(--zap);letter-spacing:-.02em}
+.clock small{font-size:13px;color:var(--navy-muted);margin-top:4px}
+.prog{width:120px;height:6px;background:var(--navy-2);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;width:0;background:var(--zap)}
+.kpis{display:flex;gap:16px;margin-left:auto;align-items:stretch}
+.kpi{display:flex;flex-direction:column;justify-content:center;line-height:1.1;padding:4px 12px;border-left:4px solid var(--navy-line);background:var(--navy-2);border-radius:0 6px 6px 0;min-width:120px}
+.kpi .k{font:600 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
+.kpi .v{font:700 28px var(--f-mono);color:#fff}
+.kpi.score{border-left-color:var(--zap)}.kpi.score .v{color:var(--zap)}
+.kpi.bad{border-left-color:var(--alarm-on-navy)}.kpi.bad .v{color:var(--alarm-on-navy)}
+.kpi.good{border-left-color:var(--ok-on-navy)}
+.tools{display:flex;gap:8px}
+.ibtn{width:48px;height:48px;border-radius:6px;border:1px solid var(--navy-line);background:var(--navy-2);color:#fff;display:grid;place-items:center}
+.ibtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn[aria-pressed="false"]{opacity:.55}
+
+.main{display:grid;grid-template-columns:1fr 320px;gap:12px;padding:0 16px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 1px 2px rgba(20,14,48,.05)}
+.p-net{position:relative;display:grid;grid-template-rows:auto auto 1fr;min-height:0;overflow:hidden}
+.status{display:flex;align-items:center;gap:8px 14px;padding:12px 16px 4px;flex-wrap:wrap}
+.pill{font:700 22px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:999px;border:2px solid;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok)}
+.pill.warn{color:#8a5600;background:var(--warn-bg);border-color:var(--warn)}
+.pill.alarm{color:#fff;background:var(--alarm);border-color:var(--alarm);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.advice{flex:1;min-width:0;font-size:19px;font-weight:600;line-height:1.25;margin:0}
+.advice small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+.news{margin:6px 16px 4px;display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 14px;border:2px solid var(--rule);border-left-width:10px;border-radius:8px;background:var(--sunk);font-size:18px;font-weight:600;line-height:1.25}
+.news-t{font-size:15px;font-weight:700;color:var(--muted);flex:none}
+.news-m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news.alarm{border-color:var(--alarm);background:#fff1ee}.news.alarm .news-t{color:var(--alarm)}
+.news.warn{border-color:var(--warn);background:#fff7e6}.news.warn .news-t{color:var(--warn)}
+.news.ok{border-color:var(--ok);background:#eef9f2}.news.ok .news-t{color:var(--ok)}
+.news.fresh{animation:newsin .5s ease-out}
+@keyframes newsin{0%{transform:translateX(-14px);opacity:.2}60%{transform:translateX(3px)}100%{transform:none;opacity:1}}
+.netbox{position:relative;min-height:0;padding:4px 10px 10px}
+.netbox>svg{position:absolute;inset:4px 10px 10px;width:calc(100% - 20px);height:calc(100% - 14px)}
+.flash{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0}
+.flash.zap{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.85}15%{opacity:.1}25%{opacity:.6}100%{opacity:0}}
+%%NETCSS%%
+.netsvg .swg.demo-press .sym{stroke:#ffc928;stroke-width:8}
+
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.side .panel{padding:12px 14px}
+.ph{margin:0 0 8px;font:700 15px var(--f-display);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.ph::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--pc,var(--navy));transform:rotate(45deg)}
+.secname{font:700 24px/1.1 var(--f-display);margin:0}
+.secsub{margin:4px 0 10px;color:var(--muted);font-size:15px;font-weight:600}
+.secst{display:inline-block;font:700 14px var(--f-display);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.secst.on{background:var(--ok-bg);color:var(--ok)}.secst.off{background:var(--alarm-bg);color:var(--alarm)}
+.bigbtn{display:block;width:100%;min-height:64px;border-radius:10px;border:0;background:var(--navy);color:#fff;font:700 22px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.bigbtn:disabled{opacity:.35;cursor:not-allowed}
+.bigbtn:active:not(:disabled){transform:scale(.98)}
+.tip{font-size:15px;color:var(--muted);margin:0}
+.crew{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule)}
+.crew:first-of-type{border-top:0}
+.crew b{grid-row:span 2;font:700 18px var(--f-display);border-radius:6px;padding:6px 10px;background:var(--ok-bg);color:var(--ok)}
+.crew.busy b{background:var(--warn-bg);color:#8a5600}
+.crew .st{font-size:15px;font-weight:600}.crew small{color:var(--muted);font-size:13px}
+.key{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:center;font-size:14px;margin:0}
+.key svg{width:34px;height:26px}
+.key dd{margin:0}
+
+/* ---------- Attract, results and overlays (as Storm Day) ---------- */
+.screen{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#2a3d5e 0%,var(--navy) 60%);color:#fff;display:flex;align-items:center;justify-content:center;padding:32px 48px;overflow:auto}
+.screen[hidden]{display:none}
+.att{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;max-width:1500px;width:100%;align-items:center}
+.att-logo{display:flex;align-items:center;gap:18px}
+.att-logo svg{width:92px;height:92px;flex:none;filter:drop-shadow(0 0 24px rgba(255,201,40,.45))}
+.att-logo .wu{font:700 64px/1 var(--f-body);letter-spacing:-.01em}
+.att-logo .wu span{color:var(--zap)}
+.eyebrow{margin:26px 0 4px;font:600 20px var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--navy-muted)}
+.att h1{margin:0;font:700 clamp(60px,7.5vw,112px)/.9 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.att h1 span{color:var(--zap)}
+.lede{font-size:24px;line-height:1.3;margin:18px 0 22px;max-width:30em}
+.how{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px}
+.how li{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;font-size:20px;line-height:1.3}
+.how li i{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font:700 26px var(--f-display);font-style:normal;background:var(--navy-2);border:1px solid var(--navy-line);color:var(--zap)}
+.how li b{color:var(--zap)}
+.go{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);letter-spacing:.08em;text-transform:uppercase;background:var(--zap);color:var(--navy);border:0;border-radius:16px;padding:20px 40px;box-shadow:0 0 0 0 rgba(255,201,40,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(255,201,40,0)}100%{box-shadow:0 0 0 0 rgba(255,201,40,0)}}
+.go-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px 22px}
+.demo-btn{display:inline-flex;align-items:center;gap:10px;font:700 24px var(--f-display);letter-spacing:.08em;text-transform:uppercase;background:transparent;color:#fff;border:2px solid var(--navy-line);border-radius:14px;padding:16px 24px}
+.ho{background:var(--navy-2);border:1px solid var(--navy-line);border-left:6px solid var(--c-storm);border-radius:10px;padding:14px 18px;margin:0 0 18px;font-size:18px;line-height:1.35}
+.ho small{display:block;font:700 13px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--navy-muted);margin-bottom:4px}
+.board{background:rgba(255,255,255,.06);border:1px solid var(--navy-line);border-radius:14px;padding:18px 22px}
+.board h2{margin:0 0 10px;font:700 24px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--zap);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.board h2 small{font:500 15px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
+.board ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.board li{counter-increment:r;display:grid;grid-template-columns:44px 1fr auto auto;gap:14px;align-items:center;padding:7px 4px;border-top:1px solid rgba(255,255,255,.1)}
+.board li::before{content:counter(r);font:700 22px var(--f-mono);color:var(--navy-muted);text-align:center}
+.board li:first-child{border-top:0}
+.board li:nth-child(1)::before{color:var(--zap)}
+.board .nm{font:700 24px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.board .fz{font:600 16px var(--f-mono);color:var(--navy-muted)}
+.board .sc{font:700 26px var(--f-mono);color:#fff;text-align:right;min-width:4ch}
+.board li.me{background:rgba(255,201,40,.16);border-radius:8px}
+.board li.empty{display:block;color:var(--navy-muted);font-size:18px;padding:8px 0}.board li.empty::before{content:none}
+.qr{display:flex;gap:16px;align-items:center;margin-top:18px;font-size:17px;line-height:1.3;color:var(--navy-muted)}
+.qr svg{width:112px;height:112px;flex:none;border-radius:8px;background:#fff;padding:6px}
+.qr b{color:#fff;display:block;font-size:20px}
+.site-link{display:table;margin-top:12px;font:700 22px var(--f-display);letter-spacing:.04em;color:var(--navy);background:var(--zap);border-radius:10px;padding:10px 18px;text-decoration:none}
+.qr-res{margin-top:28px;justify-content:center;max-width:560px;margin-left:auto;margin-right:auto}
+.fine{font-size:13px;color:var(--navy-muted);margin-top:18px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1400px;width:100%;align-items:start}
+.grade{display:flex;align-items:center;gap:24px}
+.grade b{width:140px;height:140px;border-radius:24px;display:grid;place-items:center;font:700 110px/1 var(--f-display);background:var(--zap);color:var(--navy);flex:none}
+.grade h2{margin:0;font:700 56px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.grade p{margin:8px 0 0;font-size:22px;color:var(--navy-muted)}
+.bigscore{margin:26px 0 8px;font:600 20px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--navy-muted)}
+.bigscore b{display:block;font:700 92px/1 var(--f-mono);color:var(--zap);letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.stats div{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:10px;padding:10px 14px}
+.stats dt{font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
+.stats dd{margin:2px 0 0;font:700 28px var(--f-mono)}
+.lesson{font-size:19px;line-height:1.35;background:rgba(255,255,255,.06);border-left:6px solid var(--zap);border-radius:8px;padding:12px 16px;margin:0}
+.name-in{display:block;width:100%;max-width:560px;margin:10px auto 6px;font:700 44px/1.1 var(--f-body);color:var(--navy);background:#fff;border:4px solid var(--zap);border-radius:14px;padding:16px 20px;text-align:center;-webkit-user-select:text;user-select:text;outline:none}
+.name-in[hidden]{display:none}
+.name-in::placeholder{color:#9aa3b2;font-weight:600}
+.name-msg{min-height:26px;margin:0 0 10px;text-align:center;font-size:18px;font-weight:600;color:var(--alarm-on-navy)}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.bbtn{font:700 26px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:12px;padding:18px 34px;border:2px solid var(--navy-line);background:var(--navy-2);color:#fff}
+.bbtn.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
+.bbtn[hidden]{display:none}
+.save-h{margin:0 0 4px;text-align:center;font:700 26px var(--f-display);letter-spacing:.12em;text-transform:uppercase}
+.save-p{margin:0 0 8px;text-align:center;color:var(--navy-muted);font-size:17px}
+.auto{text-align:center;color:var(--navy-muted);font-size:15px;margin-top:14px}
+.count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(11,31,58,.55);pointer-events:none}
+.count[hidden]{display:none}
+.count b{font:700 220px/1 var(--f-display);color:var(--zap);text-shadow:0 8px 40px rgba(0,0,0,.4);animation:pop .9s ease-out}
+.count small{display:block;text-align:center;font:700 34px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-bottom:10px}
+@keyframes pop{from{transform:scale(1.6);opacity:0}30%{opacity:1}}
+.demo-bar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:center;gap:16px;padding:12px 20px;background:rgba(11,31,58,.94);color:#fff;border-top:4px solid var(--zap);pointer-events:none}
+.demo-bar[hidden]{display:none}
+.demo-tag{flex:none;font:700 20px var(--f-display);letter-spacing:.18em;text-transform:uppercase;background:var(--zap);color:var(--navy);border-radius:6px;padding:4px 12px;animation:blink 1.6s steps(2) infinite}
+.demo-cap{flex:1;min-width:0;font-size:22px;font-weight:600;line-height:1.25}
+.demo-cap.fresh{animation:newsin .5s ease-out}
+.demo-tap{flex:none;font:700 18px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--zap)}
+html.demo .app{padding-bottom:78px}
+.room-chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;font:700 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-on-navy);border:1px solid var(--navy-line);border-radius:999px;padding:6px 14px}
+.room-chip[hidden]{display:none}
+.room-chip.race{color:var(--navy);background:var(--zap);border-color:var(--zap);animation:pulse 2s infinite}
+.who{z-index:22}
+.who-box{width:min(720px,100%);text-align:center}
+.who-k{margin:0;font:700 18px var(--f-display);letter-spacing:.24em;text-transform:uppercase;color:var(--zap)}
+.who-box h2{margin:6px 0 8px;font:700 clamp(44px,6vw,84px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.who-p{margin:0 0 8px;font-size:21px;color:var(--navy-muted)}
+.who.race .who-box h2{color:var(--zap)}
+.turn{position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;padding:30px;background:var(--navy);color:#fff;font:700 30px/1.2 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.turn svg{width:90px;height:90px;display:block;margin:0 auto 18px;fill:none;stroke:var(--zap);stroke-width:2}
+@media (orientation:portrait) and (max-width:760px){html.playing .turn{display:grid}}
+
+/* Co-op on a phone or tablet: your patch, your teammates, the team score */
+.team{display:flex;flex-wrap:wrap;gap:6px}
+.team span{font:700 15px var(--f-body);border-radius:999px;padding:3px 12px;color:#fff}
+.team span.me{outline:3px solid var(--zap)}
+html.coop .kpi.hide-c{display:none}
+.mine-h{margin:0 0 6px;font-size:15px;color:var(--muted)}
+
+@media (max-width:1400px){.brand h1{font-size:22px}.kpi{min-width:96px;padding:3px 9px}.kpi .v{font-size:22px}.clock b{font-size:32px}}
+@media (max-height:900px){.news{min-height:42px;font-size:16px;margin:4px 14px 2px;padding:5px 12px}.app{gap:8px;padding-bottom:8px}.bar{padding:6px 16px}.brand svg{width:44px;height:44px}.status{padding:8px 14px 2px}.advice{font-size:17px}.pill{font-size:18px}}
+@media (max-width:1320px){.bar{gap:14px;padding-left:12px;padding-right:12px}.co{display:none}.brand h1{font-size:20px}.brand svg{width:40px;height:40px}.kpis{gap:8px}.kpi{min-width:0}.kpi .k{font-size:11px;letter-spacing:.06em}}
+@media (max-width:1150px){.main{grid-template-columns:1fr 260px}.kpi.hide-s{display:none}}
+@media (max-width:900px),(max-height:620px){
+  .main{grid-template-columns:1fr;grid-template-rows:1fr auto}.side{flex-direction:row;overflow:auto}.side .panel{min-width:260px}.side .p-key{display:none}
+  .att,.res{grid-template-columns:1fr;gap:24px}.advice{font-size:15px}.advice small{display:none}.pill{font-size:15px;padding:4px 10px}.news{font-size:14px;min-height:34px}
+  .bar{gap:8px;padding:4px 10px}.brand h1{font-size:17px}.brand svg{width:32px;height:32px}.clock b{font-size:24px}.clock small,.prog{display:none}.kpi .v{font-size:18px}.ibtn{width:38px;height:38px}
+}
+/* short screens (a phone on its side): the network gets the room; tapping a section pops its card up in the corner */
+@media (max-height:620px){.main{grid-template-columns:1fr;grid-template-rows:1fr}.side{position:fixed;right:8px;bottom:8px;z-index:12;width:min(300px,45vw);display:block;overflow:visible;pointer-events:none}
+  .side .panel{display:none}.side #secPanel.show{display:block;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:8px 12px}
+  .secsub{margin:2px 0 6px;font-size:13px}.secname{font-size:19px}.bigbtn{min-height:48px;font-size:18px}.status{padding:4px 10px 0}.news{margin:2px 10px;min-height:30px;padding:3px 10px}.netbox{padding:0 4px 4px}.app{gap:4px;padding-bottom:4px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="bar">
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
+      <div><p class="co">Watts Up Electricity Distribution</p><h1>Losing Control · <span id="hTitle">Power Cut</span></h1></div></div>
+    <div class="clock"><b id="clock" class="num">16:00</b><small id="clockSub">Stormy evening</small><div class="prog"><i id="prog"></i></div></div>
+    <div class="kpis">
+      <div class="kpi" id="kOffBox"><span class="k">Homes off</span><span class="v" id="kOff">0</span></div>
+      <div class="kpi hide-s" id="kCmlBox"><span class="k">Customer minutes lost</span><span class="v" id="kCml">0</span></div>
+      <div class="kpi hide-s"><span class="k">Kept on</span><span class="v" id="kPct">100%</span></div>
+      <div class="kpi score"><span class="k" id="kScoreK">Score</span><span class="v" id="kScore">0</span></div>
+    </div>
+    <div class="tools">
+      <button class="ibtn" id="muteBtn" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button class="ibtn" id="fsBtn" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ibtn" id="quitBtn" type="button" aria-label="End this game"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="panel p-net" aria-label="Canyon Primary's 11 kV network">
+      <div class="status">
+        <span class="pill ok" id="pill">All on</span>
+        <p class="advice" id="advice"></p>
+      </div>
+      <div class="news" id="news" aria-live="polite"><span class="news-t num" id="newsT"></span><span class="news-m" id="newsM">Shift starting.</span></div>
+      <div class="netbox" id="netbox"><div class="flash" id="flash"></div></div>
+    </section>
+    <aside class="side">
+      <section class="panel" style="--pc:var(--zap)" id="secPanel"><h2 class="ph">Section</h2><div id="secBox"></div></section>
+      <section class="panel" style="--pc:var(--navy)"><h2 class="ph" id="crewH">Field crews</h2><div id="crewList"></div></section>
+      <section class="panel p-key" style="--pc:var(--c-storm)" id="keyPanel"><h2 class="ph" id="keyH">Key</h2><div id="keyBox"></div></section>
+    </aside>
+  </div>
+</div>
+
+<div class="screen" id="attract">
+  <div class="att">
+    <div>
+      <div class="att-logo" id="logoTap"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span class="wu">Watts <span>Up</span></span></div>
+      <p class="eyebrow">Losing Control · Power Cut</p>
+      <h1>Get the lights<br><span>back on</span></h1>
+      <p class="lede">You're the control engineer on a stormy evening. When a fault cuts the power, find it, cut it out, and get everyone else back on fast.</p>
+      <ul class="how">
+        <li><i>1</i><span>A fault trips a <b>breaker</b> and every home on that feeder goes off. The orange <b>fault indicators</b> light up to the fault.</span></li>
+        <li><i>2</i><span><b>Isolate</b> it: tap the switches either side of the faulty section to open them.</span></li>
+        <li><i>3</i><span>Close the breaker, and a <b>normally open point</b> to a neighbour, to get the rest back on. Then send a <b>crew</b> to fix it.</span></li>
+      </ul>
+      <div class="go-row"><button class="go" id="goBtn" type="button">Tap to start <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="demo-btn" id="demoBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch how it's done</button></div>
+    </div>
+    <div>
+      <div class="ho"><small>Handover from Sam, day shift</small>Storm's coming in this evening. Kings Hill and Watt Way are overhead lines, so they'll take a battering. The hospital on Ohm Street has a standby generator, but the care home on Watt Way doesn't. Two crews on tonight.</div>
+      <div class="board"><h2>Today's top 10 <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
+      <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Power Cut yourself, and get on today's board. Best with your phone sideways.</span></div>
+      <p class="room-chip" id="roomChip" hidden></p>
+      <p class="fine">© 2026 Steve Backhouse. Canyon Primary and every place in this game are made up.</p>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="results" hidden>
+  <div class="res">
+    <div>
+      <div class="grade"><b id="rGrade">A</b><div><h2 id="rHead">Lights on</h2><p id="rSub"></p></div></div>
+      <p class="bigscore" id="rScoreK">Score<b id="rScore">0</b></p>
+      <dl class="stats" id="rStats"></dl>
+      <p class="lesson" id="rLesson"></p>
+    </div>
+    <div>
+      <div id="saveBox">
+        <p class="save-h">Put your name on the board</p>
+        <p class="save-p" id="saveP"></p>
+        <input class="name-in" id="nameIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name" aria-label="Your name">
+        <p class="name-msg" id="nameMsg" aria-live="polite"></p>
+        <div class="row"><button class="bbtn pri" id="saveBtn" type="button">Save score</button><button class="bbtn" id="skipBtn" type="button">Skip</button></div>
+      </div>
+      <div id="boardBox" hidden>
+        <div class="board"><h2 id="bdH2">Today's top 10 <small id="bdDate2"></small></h2><ol id="boardR"></ol></div>
+        <div class="row" style="margin-top:18px"><button class="bbtn pri" id="againBtn" type="button">Next player</button></div>
+      </div>
+      <p class="auto" id="autoTxt"></p>
+      <div class="qr qr-res">%%QRHOME%%<span><b>More from Watts Up</b>Scan for all our games: Losing Control, Storm Day, Fault Lines and Gatekeeper.<a class="site-link" href="https://www.wattsupelectricity.co.uk/" target="_blank" rel="noopener">wattsupelectricity.co.uk</a></span></div>
+    </div>
+  </div>
+</div>
+<div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap"></span><span class="demo-tap">Tap anywhere to play</span></div>
+<div class="screen who" id="who" hidden>
+  <div class="who-box">
+    <p class="who-k" id="whoK">On the big screen</p>
+    <h2 id="whoH">Who's playing?</h2>
+    <p class="who-p" id="whoP">Your name goes on your tile on the big screen.</p>
+    <input class="name-in" id="whoIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type your name" aria-label="Your name">
+    <p class="name-msg" id="whoMsg" aria-live="polite"></p>
+    <div class="row"><button class="bbtn pri" id="whoGo" type="button">Start</button><button class="bbtn" id="whoNo" type="button">Back</button></div>
+  </div>
+</div>
+<div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
+<div class="turn" id="turn"><div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 4a8 8 0 0 1 9 1M17 2v3h-3"/></svg>Turn your phone sideways to play</div></div>
+
+<script>%%SIM%%</script>
+<script>
+/*! Losing Control · Power Cut (exhibition edition)
+ * © 2026 Steve Backhouse. All rights reserved.
+ * Not open source: copying, re-hosting or reuse of this code or content without
+ * written permission is prohibited. See https://github.com/DER-Dash/Network/blob/main/LICENSE */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=PC.fmtT,nf=PC.nf;
+function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+const setTxt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
+const Q=new URLSearchParams(location.search);
+const RATE=+Q.get('rate')||1.25,STEP=.125,DEMO_SEED=7;
+let mode='attract',S=null,V=null,sel=-1,lastEvN=0,idleT=0,lastSecond=0,lastFrame=0,acc=0,botAcc=0,lastDraw='',demoCapK='';
+// co-op (the wall runs the game; this device is a pair of hands on it)
+let CO=null;
+
+/* ---------- Drawing ---------- */
+function curView(){return CO?CO.v:S?PC.view(S):null;}
+function mineFn(){if(!CO||!CO.me)return null;const p=CO.patch||{},mine=p[CO.me]||[],free=CO.free||[];
+  return w=>mine.includes(w.f)||(w.g!=null&&mine.includes(w.g))||free.includes(w.f)||(w.g!=null&&free.includes(w.g));}
+function patchCols(){if(!CO)return null;const o={};Object.keys(CO.patch||{}).forEach((id,i)=>{(CO.patch[id]||[]).forEach(f=>{o[f]={col:CO.cols[id]||'#888'};});});return o;}
+function drawNet(force){const v=curView();if(!v)return;const pend=CO?CO.pend:null;
+  const rows=CO&&CO.rows&&innerWidth<1100?CO.rows:null;
+  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,sel,pend&&Object.keys(pend),rows,CO&&CO.patch]);
+  if(!force&&key===lastDraw)return;lastDraw=key;
+  const box=$('netbox'),fl=$('flash');box.innerHTML=PC.draw(v,{sel,mine:mineFn(),pend,patch:patchCols(),rows});box.appendChild(fl);}
+function strike(){const f=$('flash');f.classList.remove('zap');void f.offsetWidth;f.classList.add('zap');clearTimeout(strike.t);strike.t=setTimeout(()=>f.classList.remove('zap'),800);}
+
+function render(force){const v=curView();if(!v)return;
+  setTxt('clock',fmtT(v.t));$('prog').style.width=Math.min(100,(v.t-960)/300*100)+'%';
+  setTxt('kOff',nf(v.off));$('kOffBox').className='kpi'+(v.off?' bad':' good');setTxt('kCml',nf(v.cml));setTxt('kPct',(v.pct>=99.95?100:v.pct.toFixed(1))+'%');setTxt('kScore',nf(v.score));
+  const h=CO?CO.hint:PC.hint(S);if(h){const pl=$('pill');pl.className='pill '+h.lvl;setTxt('pill',h.lvl==='alarm'?'Act now':h.lvl==='warn'?(v.off?'Homes off':'Heads up'):'All on');
+    const ah=`${esc(h.text)}<small>${esc(h.sub||'')}</small>`;if($('advice').innerHTML!==ah)$('advice').innerHTML=ah;}
+  drawNet(force);drawSide();}
+const CREW_ST={free:'At the depot',go:'On the way',patrol:'Patrolling',wait:'Waiting for isolation',fix:'Repairing'};
+function drawSide(){const v=curView();if(!v)return;const F=PC.FEEDERS;
+  // crews
+  const ch=(v.cr||[]).map((k,i)=>{const nm=['Crew A','Crew B','Crew C'][i],at=k[1]>=0?F[Math.floor(k[1]/3)].secs[k[1]%3][0]:'';
+    return`<div class="crew${k[0]==='free'?'':' busy'}"><b>${nm.slice(-1)}</b><span class="st">${CREW_ST[k[0]]}${at?': '+esc(at):''}</span><small>${k[0]==='free'?'Ready for a job':k[0]==='wait'?'Open the switches either side':k[2]+' min'}</small></div>`;}).join('');
+  if($('crewList').innerHTML!==ch)$('crewList').innerHTML=ch;
+  // the selected section
+  let sh='';
+  if(sel<0)sh='<p class="tip">Tap a section of line to see who it supplies and to send a crew.</p><p class="tip" style="margin-top:8px">Tap a switch to open or close it.</p>';
+  else{const f=Math.floor(sel/3),sec=F[f].secs[sel%3],own=+String(v.live).split(',')[sel],ff=(v.ff||'')[sel],free=(v.cr||[]).some(k=>k[0]==='free'),here=(v.cr||[]).some(k=>k[1]===sel&&k[0]!=='free');
+    const pr=sec[3]?PC.PRIO[sec[3]]:null;
+    sh=`<p class="secname">${esc(sec[0])}</p><p class="secsub">${nf(sec[1])} homes${pr?' · '+pr.label:''} · ${esc(F[f].name)} feeder${F[f].oh?' (overhead line)':' (underground cable)'}</p>`+
+      `<span class="secst ${own>=0?'on':'off'}">${own>=0?'On · from '+esc(F[own].name):'Off'}</span>`+
+      (ff==='f'?'<p class="tip"><b>Fault found here.</b> Isolate it so the crew can work.</p>':ff==='r'?'<p class="tip"><b>Being repaired.</b> Its switches are locked off.</p>':'')+
+      `<button class="bigbtn" id="crewBtn" type="button"${!free||here?' disabled':''}>${here?'Crew on the job':free?'Send a crew here':'No crews free'}</button>`;}
+  $('secPanel').classList.toggle('show',sel>=0);
+  if($('secBox').dataset.h!==sh){$('secBox').innerHTML=sh;$('secBox').dataset.h=sh;const b=$('crewBtn');if(b)b.addEventListener('click',()=>doCmd({op:'crew',s:sel}));}}
+function drawKey(){const sym=(cls,rot)=>`<svg viewBox="0 0 34 26" class="netsvg"><line x1="0" x2="34" y1="13" y2="13" style="stroke:#2f6fd6;stroke-width:5"/><g class="swg ${cls}" transform="translate(17 13)"><rect class="sym" x="-8" y="-8" width="16" height="16" rx="3"${rot?' transform="rotate(45)"':''}/></g></svg>`;
+  $('keyBox').innerHTML=`<dl class="key"><dt>${sym('cb closed')}</dt><dd><b>Breaker</b>, closed. Trips on a fault.</dd><dt>${sym('sw closed',1)}</dt><dd><b>Switch</b>, closed. Can't break a fault.</dd>`+
+    `<dt>${sym('nop open',1)}</dt><dd><b>Open</b> switch or NOP (normally open point)</dd><dt><svg viewBox="0 0 34 26" class="netsvg"><g class="fpi" transform="translate(17 15)"><path d="M0 -10L10 8H-10Z"/></g></svg></dt><dd><b>Fault indicator</b>: fault current went through here</dd>`+
+    `<dt><svg viewBox="0 0 34 26"><line x1="0" x2="34" y1="13" y2="13" stroke="#b9b5cc" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round"/></svg></dt><dd>Off: no power</dd></dl><p class="tip" style="margin-top:8px">Line colours show which feeder is supplying each section.</p>`;}
+
+/* ---------- Taps on the network ---------- */
+$('netbox').addEventListener('pointerdown',e=>{if(mode!=='play'&&mode!=='coop')return;if(S&&S.demo)return;
+  const k=e.target.closest('[data-k]');if(k){e.preventDefault();const w=PC.swList(curView().n).find(x=>x.k===k.dataset.k),mf=mineFn();
+    if(mf&&!mf(w)){toastMsg('That switch is in a teammate’s patch. Ask them!','warn');return;}
+    doCmd({op:'tog',k:k.dataset.k});return;}
+  const s=e.target.closest('[data-sec]');if(s){sel=+s.dataset.sec===sel?-1:+s.dataset.sec;click();render(true);}});
+function doCmd(c){if(CO){coopCmd(c);return;}if(!S||S.ended)return;const r=PC.act(S,c);if(r&&r.m&&r.m!=='locked')toastMsg(r.m,'warn');click();pullEvents();render(true);}
+
+/* ---------- Messages and sound ---------- */
+let newsTimer=null;
+function toastMsg(text,lvl,t){const n=$('news');n.className='news '+(lvl||'');void n.offsetWidth;n.classList.add('fresh');
+  $('newsT').textContent=t!=null?fmtT(t):curView()?fmtT(curView().t):'';$('newsM').textContent=text;clearTimeout(newsTimer);newsTimer=setTimeout(()=>{n.className='news';},lvl==='alarm'?9000:6000);}
+function takeEvent(e){const lvl=e.lvl==='act'?'':e.lvl;toastMsg(e.m,lvl,e.t);
+  if(e.trip){strike();play('trip');}else if(e.onto)play('fault');else if(e.lvl==='ok')play('ok');else if(e.lvl==='warn')play('warn');else if(e.lvl==='alarm')play('emerg');}
+function pullEvents(){if(!S)return;S.ev.filter(e=>e.n>lastEvN).forEach(e=>{if(!(e.lvl==='act'&&!S.demo))takeEvent(e);});lastEvN=S.evN;}
+const SND={on:true,ctx:null};
+function audio(){if(!SND.on)return null;try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;}catch(e){return null;}}
+function tone(f,dur,when,type,vol,f2){const a=audio();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
+const sfx={warn:()=>{tone(660,.14,0,'square',.07);tone(520,.2,.16,'square',.07);},fault:()=>{tone(180,.5,0,'sawtooth',.14,60);tone(880,.12,.05,'square',.06);},
+  trip:()=>{for(let i=0;i<3;i++)tone(980,.12,i*.18,'square',.09);},emerg:()=>{tone(760,.18,0,'triangle',.12);tone(760,.18,.25,'triangle',.12);},ok:()=>{tone(523,.12,0,'sine',.12);tone(784,.2,.12,'sine',.12);},
+  start:()=>{tone(392,.12,0,'triangle',.12);tone(523,.12,.12,'triangle',.12);tone(784,.25,.24,'triangle',.14);},count:()=>tone(440,.15,0,'triangle',.12),
+  end:()=>{tone(523,.15,0,'triangle',.12);tone(659,.15,.16,'triangle',.12);tone(784,.15,.32,'triangle',.12);tone(1047,.4,.48,'triangle',.14);}};
+function play(k){try{sfx[k]&&sfx[k]();}catch(e){}}
+function click(){tone(1400,.03,0,'square',.03);}
+
+/* ---------- Game flow ---------- */
+function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});document.documentElement.classList.toggle('playing',!id);}
+function newGame(seed){S=PC.make({seed,n:4,rate:RATE});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
+const daySeed=()=>PC.hashStr('pc-'+todayUK());
+function toAttract(){stopDemo();endCoop();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
+function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();
+  newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed());S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
+  clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting.';show(null);mode='count';render(true);setTxt('countK','');
+  let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();play('start');liveSend();
+      toastMsg(`${S.race?'Race on! ':''}16:00. Storm coming in. Watch for breakers tripping.`,'warn',S.t);return;}
+    b.textContent=n;b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');n--;setTimeout(tick,800);};tick();}
+function endGame(){mode='ending';liveSend('done');play('end');if(S.demo)demoCaption('end');setTimeout(showResults,900);}
+
+/* ---------- Demo: the game plays itself, explaining each move ---------- */
+const DEMO_CAP={start:'Watch how a control engineer handles a stormy evening on Canyon Primary’s network.',
+  wait:'An overhead line tripped. Auto-reclose tries the breaker again after a moment: most overhead faults pass.',
+  iso:'A fault! The breaker tripped. The fault is just past the last lit indicator, so open the switches either side to isolate it.',
+  crew:'Fault isolated. Sending a crew to repair it.',cb:'Closing the breaker gets the sections before the fault back on.',
+  nop:'Closing a normally open point backfeeds the sections beyond the fault from the next feeder.',sw:'Closing a switch to get another section back on.',
+  split:'Too much for one neighbour: opening a switch to split the load between two feeders.',move:'A feeder’s overloaded as demand peaks: moving a section onto a feeder with room.',
+  home:'Repaired: giving the section back to its own feeder, freeing up the neighbour.',normal:'All repaired: putting the network back to normal running.',
+  hold:'Everyone’s on. Watching the feeder loads and waiting for the next fault.',end:'Shift over. Every minute a home was off counts as customer minutes lost.'};
+function demoCaption(k){if(k===demoCapK)return;demoCapK=k;const c=$('demoCap');c.textContent=DEMO_CAP[k]||'';c.classList.remove('fresh');void c.offsetWidth;c.classList.add('fresh');}
+function demoAct(){if(!S||S.ended)return;if(Object.keys(S.ar).length){demoCaption('wait');return;}
+  const cmds=PC.bot(S);if(!cmds.length){if(!S.secs.some(x=>!S.live[x.id]))demoCaption('hold');return;}
+  demoCaption(cmds[0].why||'hold');cmds.forEach(c=>{PC.act(S,c);if(c.k)setTimeout(()=>{const g=document.querySelector(`[data-k="${c.k}"]`);if(g){g.classList.add('demo-press');}},30);});pullEvents();render(true);}
+function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame(DEMO_SEED);S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
+  show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCaption('start');mode='play';lastFrame=performance.now();render(true);}
+function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
+function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.t-S.start<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
+
+const GR={A:['Lights on','Fast, safe switching. Most homes were back on within minutes of every fault.'],B:['Steady hands','A good shift: faults found and the healthy sections back on quickly.'],
+  C:['Kept going','You got there, but homes were off for a while. Read the fault indicators and backfeed sooner.'],D:['Losing control','The storm won this one. Isolate the fault first, then get everyone else back on.']};
+function showResults(early){const sc=PC.score(S),g=PC.grade(S),pct=Math.round(S.sup/S.maxSup*1000)/10;
+  S.final={score:sc,pct,grade:g};
+  setTxt('rGrade',early?'–':g);setTxt('rHead',early?'Shift ended':GR[g][0]);setTxt('rSub',early?'Shift ended early.':GR[g][1]);setTxt('rScore',nf(sc));
+  $('rStats').innerHTML=[['Homes kept on',pct+'%'],['Customers interrupted',nf(S.ci)],['Customer minutes lost',nf(S.cml)],['Faults repaired',`${S.stats.fixed} of ${S.stats.perm}`],
+    ['Closed onto a fault',String(S.stats.onto)],[S.normalBonus?'Back to normal':'Overload trips',S.normalBonus?'+500':String(S.stats.ovTrips)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('rLesson').innerHTML=S.stats.onto?'Closing onto a fault hits the network with fault current again. Real control engineers find the fault first, using the indicators, so they only switch healthy sections back on.':
+    S.stats.ovTrips?'Backfeeding puts extra load on the neighbouring feeder. As demand rises into the evening peak it can overload, so split the load between two neighbours.':
+    S.stats.short?`You got <b>${S.stats.short}</b> section${S.stats.short>1?'s':''} back on within 3 minutes. Interruptions that short don't count against the network operator, which is why fast remote switching matters so much.`:
+    'Every customer off for a minute is a <b>customer minute lost</b>. Network operators are measured on these, which is why they switch the healthy sections back on before the repair starts.';
+  $('nameIn').value=S.pName||'';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
+  setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
+  if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','Find it, isolate it, backfeed, send a crew, then back to normal.');stopDemo();}
+  setTxt('saveP',`Score ${nf(sc)} · ${pct}% of homes kept on`);show('results');mode='results';resTimer=60;idleT=0;
+  if(!noSave)setTimeout(()=>{try{$('nameIn').focus({preventScroll:true});}catch(e){}},300);}
+let resTimer=0,myRow=null;
+const r13=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+const BAD_SUB=r13('shpx,fuvg,phag,jnax,gjng,obyybpx,onfgneq,ovgpu,avtt,snttbg,ergneq,juber,fyhg,chffl,anmv,uvgyre,zbgures,nffubyr,nefrubyr,qvyqb,wvmm,fcnfgvp,oryyraq,abapr,cnrqb,crqb').split(',');
+const BAD_TOK=r13('qvpx,pbpx,cevpx,nefr,nff,gvgf,gvg,cvff,penc,xabo,abo,encr,snt,cnxv,pbba,puvax,xvxr,genaal,fcnm,phz,cbea,frk,nany,cbb,gheq').split(',');
+function rude(n){const t=n.toLowerCase().replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const flat=t.replace(/[^a-z]/g,'').replace(/scunthorpe|snigger|shiitake|shitake|penistone/g,'');
+  return BAD_SUB.some(w=>flat.indexOf(w)>=0)||t.split(/[^a-z]+/).some(k=>BAD_TOK.indexOf(k)>=0);}
+const cleanName=n=>String(n||'').replace(/[^\p{L}\p{N} '_.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+$('nameIn').addEventListener('input',()=>{idleT=0;resTimer=Math.max(resTimer,45);setTxt('nameMsg','');});
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveScore();}});
+document.addEventListener('keydown',e=>{if(mode==='results'){idleT=0;return;}
+  if(mode==='attract'&&!whoOpen&&(e.key===' '||e.key==='Enter')){e.preventDefault();tapStart();}
+  if(mode==='play'&&e.key==='Escape')quit();});
+
+/* ---------- Leaderboard: today's board, shared online through the scoreboard (game 'pc'), kept on this device too ---------- */
+const SCORE_URL=Q.get('sb')||'https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
+const BK='lc-pc-expo-board',CK='lc-pc-expo-cleared',pcMode=d=>'pc-daily-'+d;
+let remote={d:null,rows:null,at:0},netState='';
+function board(){try{return JSON.parse(localStorage.getItem(BK)||'[]');}catch(e){return[];}}
+function setBoard(b){try{localStorage.setItem(BK,JSON.stringify(b.slice(-500)));}catch(e){}}
+function clearedAt(d){try{const c=JSON.parse(localStorage.getItem(CK)||'{}');return c[d]||0;}catch(e){return 0;}}
+async function withTimeout(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms);})]).finally(()=>clearTimeout(t));}
+async function sendScore(r){
+  const body={game:'pc',site:location.hostname||'file',id:r.id,name:r.n,mode:pcMode(r.d),sup:r.sup,pen:r.pen,norm:r.norm,ci:r.ci,cml:r.cml,t:r.t};
+  try{const res=await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),10000);const j=await res.json();
+    if(j&&j.ok){const b=board(),x=b.find(y=>y.id===r.id);if(x){x.sent=true;setBoard(b);}netState='online';return true;}
+    if(j&&j.error==='name'){setBoard(board().filter(y=>y.id!==r.id));return true;}
+  }catch(e){netState='offline';}return false;}
+let sending=false;
+async function sendPending(){if(sending)return;sending=true;try{const today=todayUK();
+  for(const r of board().filter(r=>!r.sent&&r.id&&(Date.now()-r.t)<2*86400000)){if(!await sendScore(r))break;}
+  if(board().some(r=>r.d===today))await fetchBoard();}finally{sending=false;}}
+async function fetchBoard(){const d=todayUK();
+  try{const res=await withTimeout(fetch(SCORE_URL+'?game=pc&mode='+encodeURIComponent(pcMode(d))),10000);const j=await res.json();
+    if(j&&j.ok&&Array.isArray(j.scores)){remote={d,rows:j.scores,at:Date.now()};netState='online';}else netState='offline';}
+  catch(e){netState='offline';}
+  ['boardA','boardR'].forEach(id=>{const el=$(id);if(el&&el.offsetParent)renderBoard(id);});}
+function saveScore(){const nm=cleanName($('nameIn').value);
+  if(nm.length<2){setTxt('nameMsg','Type your name first (at least 2 letters).');$('nameIn').focus();return;}
+  if(rude(nm)){setTxt('nameMsg','Please choose a different name.');$('nameIn').focus();return;}
+  try{$('nameIn').blur();}catch(e){}
+  const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:nm,s:F.score,f:F.pct,d:todayUK(),t:Date.now(),
+    sup:Math.round(S.sup),pen:Math.round(S.pen),norm:S.normalBonus?1:0,ci:S.ci,cml:Math.round(S.cml),sent:false};
+  const b=board();b.push(row);setBoard(b);
+  myRow=row.id;$('saveBox').hidden=true;$('boardBox').hidden=false;renderBoard('boardR');resTimer=30;play('ok');sendPending();}
+function renderBoard(id){const d=todayUK(),cut=clearedAt(d);
+  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t}));
+  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.pct,t:r.t||0})):[];
+  const seen=new Set(online.map(r=>r.id)),rows=online.concat(mine.filter(r=>!seen.has(r.id))).sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,10);
+  const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const st=netState==='online'&&remote.rows?' · shared online':netState==='offline'?' · this device (offline)':'';setTxt('bdDate',dt+st);setTxt('bdDate2',dt+st);
+  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}</span><span class="fz">${r.f}% on</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
+if(Q.has('reset')){try{localStorage.removeItem(BK);const c=JSON.parse(localStorage.getItem(CK)||'{}');c[todayUK()]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}history.replaceState(null,'',location.pathname);}
+{let taps=0,tt=null;$('logoTap').addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);
+  if(taps>=5){taps=0;if(confirm("Clear today's board on this screen?")){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}}});}
+setInterval(()=>{if(mode==='attract')sendPending().then(()=>{if(!board().some(r=>r.d===todayUK()))fetchBoard();});},60000);
+window.addEventListener('online',()=>sendPending());
+
+/* ---------- Linked to a wall: live tiles, races and co-op ----------
+ * As Storm Day: open once with ?room=ABCD (the wall's code) and it stays linked for the day (?room=off forgets).
+ * The wall can open a race (everyone plays the same storm from the same moment) or a co-op game: the team shares one
+ * bigger network that the wall runs; each player gets a patch of feeders to switch. */
+let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
+  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
+let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
+const myRace=r=>r.g==='pc'||r.g==='coop';
+const raceOpen=()=>!!ROOM&&race.state==='open'&&myRace(race);
+const isCoop=()=>race.g==='coop';
+function roomChip(){const c=$('roomChip');if(!ROOM){c.hidden=true;return;}c.hidden=false;
+  c.className='room-chip'+(raceOpen()?' race':'');c.textContent=raceOpen()?(isCoop()?`● Team game starting on wall ${ROOM}: tap to join`:`● Race starting soon on wall ${ROOM}: tap to join`):`● Linked to the big screen · wall ${ROOM}`;}
+function zoneNow(v){if(v.ld.some(x=>x>100))return'alarm';return v.off?'warn':'ok';}
+function liveBody(state){const v=PC.view(S);
+  return{game:'se',type:'live',g:'pc',room:ROOM,id:liveId,name:S.pName||'',state:state||(S.ended?'done':'play'),race:S.race||0,t:Math.round(v.t),score:v.score,firm:Math.round(v.pct),
+    n:3,zone:zoneNow(v),msg:$('newsM').textContent,nw:{live:v.live,sw:v.sw,fl:v.fl,ld:v.ld,ff:v.ff,off:v.off,cml:v.cml}};}
+function post(body){return withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),8000).then(r=>r.json()).then(j=>{if(j&&j.race)takeRace(j);return j;}).catch(()=>null);}
+function liveSend(state){if(!ROOM||!S||S.demo||!liveId)return;lastLive=performance.now();post(liveBody(state));}
+function sendReady(){if(!ROOM||!joined)return;post({game:'se',type:'live',g:isCoop()?'coop':'pc',room:ROOM,id:joined.id,name:joined.name,state:'ready',race:joined.seq,t:960,score:0,firm:0,n:3,zone:'ok'});}
+function takeRace(j,t0,t1){const old=race;race=j.race||race;if(j.now)srvOff=j.now-(t0&&t1?(t0+t1)/2:Date.now());
+  if(Array.isArray(j.players))readyN=j.players.filter(x=>x.state==='ready'&&x.race===race.seq).length;
+  if(joined&&(race.seq!==joined.seq||race.state==='done'||race.state==='idle')){joined=null;if(whoOpen&&whoMode==='race')closeWho();}
+  if(old.state!==race.state||old.seq!==race.seq){roomChip();
+    if(raceOpen()&&!joined&&dismissed!==race.seq){if(mode==='play'&&S&&S.demo)toAttract();if(mode==='attract')openWho('race');if(mode==='results')resTimer=Math.min(resTimer,8);}
+    if(race.state!=='open'&&whoOpen&&whoMode==='race'&&!joined)closeWho();}
+  if(whoOpen&&whoMode==='race')drawWho();}
+async function pollRoom(){if(polling)return;polling=true;const t0=Date.now();
+  try{const r=await withTimeout(fetch(SCORE_URL+'?game=se&live='+ROOM+(joined?'':'&lite=1')),8000);const j=await r.json();if(j&&j.ok)takeRace(j,t0,Date.now());}catch(e){}finally{polling=false;}}
+function liveTick(){if(!ROOM)return;const now=performance.now();
+  if(mode==='play'&&S&&!S.demo&&!S.ended&&now-lastLive>3000)liveSend();
+  if(mode==='coop')return;
+  if(mode!=='play'||(S&&S.demo)){if(now-lastPoll>3000){lastPoll=now;pollRoom();if(joined&&race.state==='open')sendReady();}}
+  if(joined&&race.state==='go'&&race.seq===joined.seq&&race.at){const left=race.at-srvOff-Date.now(),c=$('count');
+    if(left<=0){const o={name:joined.name,race:joined.seq,id:joined.id,instant:true},co=isCoop();joined=null;closeWho();c.hidden=true;if(co)startCoop(o);else startGame(o);}
+    else if(left<15000){if(whoOpen)closeWho();c.hidden=false;setTxt('countK',isCoop()?'Team game starts in':'Race starts in');const n=String(Math.ceil(left/1000));if($('countN').textContent!==n){$('countN').textContent=n;const b=$('countN');b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');}}}}
+function openWho(kind){whoMode=kind;whoOpen=true;idleT=0;$('whoIn').value=joined?joined.name:'';setTxt('whoMsg','');$('who').hidden=false;drawWho();
+  if(!joined)setTimeout(()=>{try{$('whoIn').focus({preventScroll:true});}catch(e){}},200);}
+function drawWho(){const r=whoMode==='race',w=$('who'),co=isCoop();w.classList.toggle('race',r);
+  if(r&&joined){setTxt('whoK',(co?'Team game':'Race')+' · wall '+ROOM);setTxt('whoH',`You're in, ${joined.name}!`);setTxt('whoP',`Waiting for the start on the big screen${readyN>1?` · ${readyN} players ready`:''}. Watch for the countdown.`);
+    $('whoIn').hidden=true;setTxt('whoGo',co?'Leave the team':'Leave the race');$('whoNo').hidden=true;return;}
+  $('whoIn').hidden=false;$('whoNo').hidden=false;
+  if(r&&co){setTxt('whoK','Team game · wall '+ROOM);setTxt('whoH','Join the control room!');setTxt('whoP','Run a bigger network together. Each of you looks after a patch of feeders, and you’ll need each other to backfeed.');setTxt('whoGo','Join the team');setTxt('whoNo','Not now');}
+  else if(r){setTxt('whoK','Race · wall '+ROOM);setTxt('whoH','Race starting soon!');setTxt('whoP','Everyone plays the same storm at the same time. Type your name and join.');setTxt('whoGo','Join the race');setTxt('whoNo','Not now');}
+  else{setTxt('whoK','On the big screen');setTxt('whoH',"Who's playing?");setTxt('whoP','Your name goes on your tile on the big screen.');setTxt('whoGo','Start');setTxt('whoNo','Back');}}
+function closeWho(){whoOpen=false;$('who').hidden=true;try{$('whoIn').blur();}catch(e){}}
+function whoGo(){if(whoMode==='race'&&joined){joined=null;dismissed=race.seq;closeWho();roomChip();return;}
+  const nm=cleanName($('whoIn').value);
+  if(nm&&rude(nm)){setTxt('whoMsg','Please choose a different name.');return;}
+  if(whoMode==='race'){if(nm.length<2){setTxt('whoMsg','Type your name to join (at least 2 letters).');return;}
+    if(!raceOpen()){setTxt('whoMsg','It has already started. Catch the next one!');return;}
+    joined={seq:race.seq,name:nm,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};sendReady();play('ok');drawWho();try{$('whoIn').blur();}catch(e){}return;}
+  startGame({name:nm});}
+function tapStart(){if(!ROOM){startGame();return;}if(raceOpen()&&!joined){openWho('race');return;}if(joined){openWho('race');return;}openWho('play');}
+$('whoGo').addEventListener('click',whoGo);
+$('whoIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whoGo();}});
+$('whoIn').addEventListener('input',()=>{idleT=0;setTxt('whoMsg','');});
+$('whoNo').addEventListener('click',()=>{if(whoMode==='race')dismissed=race.seq;closeWho();});
+$('who').addEventListener('pointerdown',()=>{idleT=0;});
+
+/* ---------- Co-op: this device sends switching commands to the wall and draws what the wall sends back ----------
+ * The wall posts the game's state to the scoreboard every second or so; this device reads it, and posts its own commands
+ * (numbered, so the wall applies each one once). A switch you've tapped flashes yellow until the wall has done it. */
+function startCoop(o){S=null;CO={me:o.id,name:o.name,seq:o.race,v:null,patch:{},cols:{},names:{},free:[],hint:null,pend:{},cmds:[],n:0,lastGet:0,lastPost:0,lastEv:0,getting:false,posting:false,gone:0,ended:false};
+  mode='coop';document.documentElement.classList.add('coop');show(null);setTxt('hTitle','Team game');setTxt('kScoreK','Team score');setTxt('crewH','Field crews (shared)');
+  $('newsM').textContent='Connecting to the wall…';$('quitBtn').hidden=true;play('start');coopGet();coopSend();}
+function endCoop(){if(!CO)return;CO=null;document.documentElement.classList.remove('coop');setTxt('hTitle','Power Cut');setTxt('kScoreK','Score');setTxt('crewH','Field crews');$('quitBtn').hidden=false;}
+function coopCmd(c){if(!CO||CO.ended)return;c.n=++CO.n;if(c.op==='tog')CO.pend[c.k]=Date.now();CO.cmds.push(c);CO.cmds=CO.cmds.slice(-20);click();drawNet(true);coopSend();}
+async function coopSend(){if(!CO||CO.posting)return;CO.posting=true;CO.lastPost=performance.now();
+  try{await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify({game:'se',type:'coop',action:'cmd',room:ROOM,id:CO.me,seq:CO.seq,name:CO.name,cmds:CO.cmds})}),8000);}catch(e){}finally{if(CO)CO.posting=false;}}
+async function coopGet(){if(!CO||CO.getting)return;CO.getting=true;CO.lastGet=performance.now();
+  try{const r=await withTimeout(fetch(SCORE_URL+'?game=se&coop='+ROOM),8000);const j=await r.json();if(CO&&j&&j.ok&&j.st)coopTake(j.st);}catch(e){}finally{if(CO)CO.getting=false;}}
+function coopTake(st){if(!CO||st.seq!==CO.seq)return;CO.v=st.v;CO.patch=st.patch||{};CO.cols=st.cols||{};CO.names=st.names||{};CO.free=st.free||[];CO.hint=st.hint;CO.got=Date.now();
+  const mine=CO.patch[CO.me]||[];CO.rows=mine.length?[Math.min(...mine)-1,Math.max(...mine)+1]:null;
+  // commands the wall has done: stop flashing them, and drop them from what we resend
+  const done=(st.done||{})[CO.me]||0;CO.cmds=CO.cmds.filter(c=>c.n>done);Object.keys(CO.pend).forEach(k=>{if(!CO.cmds.some(c=>c.k===k))delete CO.pend[k];});
+  (st.ev||[]).forEach(e=>{if(e.n>CO.lastEv){CO.lastEv=e.n;if(e.lvl!=='act'||e.who===CO.me)takeEvent(e);}});
+  if(!CO.rendered){CO.rendered=true;const nm=mine.map(f=>PC.FEEDERS[f].name).join(', ');toastMsg(`You're looking after ${nm||'the whole network'}. Your patch is shaded in your colour.`,'ok',st.v.t);}
+  render(true);drawTeam();
+  if(st.v.end&&!CO.ended){CO.ended=true;setTimeout(()=>coopResults(st),1200);play('end');}}
+function drawTeam(){if(!CO)return;const ids=Object.keys(CO.patch||{});const h=`<p class="mine-h">Your team (colours show each patch)</p><div class="team">${ids.map(id=>`<span class="${id===CO.me?'me':''}" style="background:${CO.cols[id]||'#555'}">${esc(CO.names[id]||'Player')}</span>`).join('')}</div>`;
+  if($('keyH').textContent!=='Team'){setTxt('keyH','Team');$('keyPanel').classList.remove('p-key');}if($('keyBox').dataset.h!==h){$('keyBox').innerHTML=h;$('keyBox').dataset.h=h;}}
+function coopResults(st){const r=st.res||{};$('results').hidden=false;
+  setTxt('rGrade',r.grade||'–');setTxt('rHead',(GR[r.grade]||GR.D)[0]);setTxt('rSub','Team game · '+Object.values(CO.names).join(', '));setTxt('rScore',nf(st.v.score));
+  $('rStats').innerHTML=[['Homes kept on',st.v.pct+'%'],['Customers interrupted',nf(st.v.ci||0)],['Customer minutes lost',nf(st.v.cml)],['Faults repaired',String(r.fixed||0)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('rLesson').innerHTML='Real control rooms work like this: each engineer has their own area, and they agree backfeeds with each other before closing a NOP onto a neighbour’s feeder.';
+  $('saveBox').hidden=true;$('boardBox').hidden=false;setTxt('bdH2','Team result on the big screen');$('boardR').innerHTML='';setTxt('againBtn','Done');mode='results';resTimer=40;
+  $('againBtn').onclick=()=>{$('againBtn').onclick=null;setTxt('bdH2',"Today's top 10");toAttract();};}
+function coopTick(){if(!CO)return;const now=performance.now();
+  if(now-CO.lastGet>1100)coopGet();
+  if(CO.cmds.length&&now-CO.lastPost>1500)coopSend();else if(now-CO.lastPost>6000)coopSend();// a heartbeat, so the wall knows we're here
+  Object.keys(CO.pend).forEach(k=>{if(Date.now()-CO.pend[k]>9000){delete CO.pend[k];drawNet(true);}});
+  if(CO.got&&Date.now()-CO.got>8000&&!CO.ended){setTxt('newsM','Waiting for the wall… (check the connection)');}
+  if(!CO.got&&Date.now()-(CO.t0||(CO.t0=Date.now()))>30000)toAttract();}
+
+/* ---------- Main loop ---------- */
+function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;liveTick();coopTick();
+  if(mode==='play'&&S&&!S.ended){acc+=dt*RATE;let k=0;while(acc>=STEP&&k<40&&!S.ended){PC.step(S,STEP);acc-=STEP;k++;}
+    if(S.demo){botAcc+=dt;if(botAcc>=1.6){botAcc=0;demoAct();}}
+    pullEvents();render(false);if(S.ended)endGame();}
+  const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
+    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
+    if(whoOpen&&idleT>=45&&!joined)closeWho();
+    if(mode==='results'){resTimer--;setTxt('autoTxt',resTimer>0?`Back to the start screen in ${resTimer}s`:'');if(resTimer<=0){setTxt('bdH2',"Today's top 10");$('againBtn').onclick=null;toAttract();}}}
+  requestAnimationFrame(frame);}
+
+$('goBtn').addEventListener('click',e=>{e.stopPropagation();tapStart();});
+$('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
+document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
+$('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))tapStart();});
+$('saveBtn').addEventListener('click',saveScore);
+$('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox').hidden=false;myRow=null;renderBoard('boardR');fetchBoard();resTimer=20;});
+$('againBtn').addEventListener('click',()=>{if(CO)return;if(S&&S.demo){S=null;mode='results-x';startGame();}else toAttract();});
+$('quitBtn').addEventListener('click',()=>{if(confirm('End this game?'))quit();});
+$('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
+$('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+drawKey();toAttract();sendPending();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
+// test hook
+window.__pc={get race(){return race;},get joined(){return joined;},room:()=>ROOM,startDemo,demoAct,get S(){return S;},get CO(){return CO;},mode:()=>mode,
+  newGame:(seed)=>{newGame(seed||daySeed());mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)PC.step(S,STEP);pullEvents();render(true);},act:c=>doCmd(c),bot:()=>PC.bot(S),
+  end:()=>{while(S&&!S.ended)PC.step(S,1);endGame();}};
+})();
+</script>
+</body>
+</html>

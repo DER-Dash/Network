@@ -25,7 +25,7 @@ function playCareer(G){for(let y=1;y<=10;y++){G.S.queue.forEach(a=>{const L=G.of
   ok(!A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-2020-01-06',seed:G0.weekSeed('2020-01-06'),years:yrs}).ok,'an old week refused');
   ok(A.post({game:'gk',site:'copy.example',name:'Amp',mode:'gk-free',seed:1,years:yrs}).error==='site','copies on other sites refused');
   A.post({game:'gk',site:SITE,name:'volt',mode:'gk-free',seed:5,years:yrs.map(y=>({...y,conn:20}))});
-  let b=A.get({game:'gk',mode:'gk-free'});ok(b.ok&&b.version===23&&b.scores.length===1&&b.scores[0].name==='Volt','board: each player once, their best career');
+  let b=A.get({game:'gk',mode:'gk-free'});ok(b.ok&&b.version>=23&&b.scores.length===1&&b.scores[0].name==='Volt','board: each player once, their best career');
   ok(A.get({day:'may',mode:'free'}).ok&&A.get({game:'fl',mode:'fl-daily-'+mon}).ok,'Losing Control and Fault Lines boards still work');
   // ---- the game: week's canyon by default, play a career, submit ----
   const w=boot(),d=w.document,G=w.__gk;await wait(80);

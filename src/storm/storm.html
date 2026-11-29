@@ -843,7 +843,7 @@ document.addEventListener('keydown',e=>{if(mode==='results'){idleT=0;return;}
 // Every score saves on this device first, then goes to the scoreboard (game 'se', one board a day). Scores that couldn't
 // be sent (no connection at the stand) wait here and are sent when the connection comes back. The board shows the
 // online scores plus anything from this device that hasn't gone yet, so it works the same offline.
-const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
+const SCORE_URL=Q.get('sb')||'https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
 const BK='lc-storm-expo-board',CK='lc-storm-expo-cleared',seMode=d=>'se-daily-'+d;
 let remote={d:null,rows:null,at:0},netState='';
 function board(){try{return JSON.parse(localStorage.getItem(BK)||'[]');}catch(e){return[];}}
@@ -900,7 +900,7 @@ window.addEventListener('online',()=>sendPending());
 let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
   const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
 let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
-const raceOpen=()=>!!ROOM&&race.state==='open';
+const raceOpen=()=>!!ROOM&&race.state==='open'&&(race.g||'se')==='se';// the wall can also open Power Cut races and team games
 function roomChip(){const c=$('roomChip');if(!ROOM){c.hidden=true;return;}c.hidden=false;
   c.className='room-chip'+(raceOpen()?' race':'');c.textContent=raceOpen()?`● Race starting soon on wall ${ROOM}: tap to join`:`● Linked to the big screen · wall ${ROOM}`;}
 function liveBody(state){const h=[],hn=[],hz=[],ZC={ok:'o',warn:'w',alarm:'a',dark:'d'};

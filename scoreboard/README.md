@@ -245,3 +245,26 @@ mode. Live games are kept in the script's cache for 15 minutes, not in the sheet
 
 Replace the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version →
 Deploy** (same URL). It includes versions 24 and 28.
+
+## Updating to version 30 (Power Cut, mixed walls and team games)
+
+Version 30 adds **Power Cut**, the switching exhibition game (`/powercut/`, or `build/power-cut-exhibition.html` from a
+build), and widens the live wall:
+
+- **Power Cut scores** go on a new **Power Cut exhibition scores** tab, one board a day (`pc-daily-YYYY-MM-DD`). The
+  game sends the customer minutes supplied and lost, the penalty points and whether the network finished back to
+  normal; the score is worked out here (customer minutes supplied / 100 − penalties, + 500 for back to normal), and
+  refused if the minutes don't add up to the whole shift.
+- **The wall shows every game:** Storm Day, Power Cut (a small drawing of the player's network) and the generation
+  shifts (`/generation/?room=CODE`). The button under the wall's QR code swaps which game the code opens.
+- **Races for a game:** **Start a race ▾** offers a Storm Day race, a Power Cut race or a Power Cut **team game**.
+  Devices only join races for the game they're running. Keyboard on the wall: R Storm Day race, P Power Cut race,
+  T team game, G Go, E end.
+- **Team games:** up to six players join on linked devices or phones. At **Go!** the wall runs one six-feeder network
+  and gives each player a patch; they can only switch their own patch, so backfeeding means asking a teammate. About
+  once a second the wall posts the game to the script cache and collects each player's commands. This traffic skips
+  the script lock (each cache key has one writer), so it doesn't queue behind score saves. The wall itself must stay
+  open and online for the whole game; its team results are kept on the wall's screen ("Today's best teams").
+
+Replace the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version →
+Deploy** (same URL). Older Storm Day games and walls carry on working as before.

@@ -4,13 +4,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Losing Control · Storm Day · Live wall</title>
+<title>Losing Control · Live wall</title>
 <meta name="theme-color" content="#0B1F3A">
 <meta name="robots" content="noindex">
 %%META%%<style>
 %%FONTS%%
-/* The live wall: the big screen at a stand. A tile for every Storm Day game linked to this wall's room code, and race
-   mode: open a race, players join on their devices, then everyone starts on the same countdown. */
+/* The live wall: the big screen at a stand. A tile for every game linked to this wall's room code (Storm Day, Power Cut
+   and the generation shifts), race mode (open a race, players join on their devices, then everyone starts on the same
+   countdown), and Power Cut team games: the wall runs one bigger network and each player switches their own patch. */
 :root{
   --bg:#0e1a2e;--tile:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
   --navy:#0B1F3A;--navy-2:#1d3150;--navy-line:#475a75;--navy-muted:#c3c9d3;--zap:#ffc928;
@@ -112,6 +113,49 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .res .btn{margin-top:22px}
 .foot{position:fixed;right:14px;bottom:8px;font-size:12px;color:var(--navy-muted)}
 .net{position:fixed;left:14px;bottom:8px;font-size:16px;font-weight:600;color:var(--alarm-on-navy)}
+/* race picker */
+.pick{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;background:var(--navy);border:2px solid var(--navy-line);border-radius:12px;padding:8px;display:grid;gap:6px;min-width:300px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.menu[hidden]{display:none}
+.menu button{text-align:left;font:700 20px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:12px 14px;border:0;background:var(--navy-2);color:#fff}
+.menu button small{display:block;font:500 14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
+.menu button:hover{background:#2a3d5e}
+.qg{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--zap);background:none;border:1px solid var(--navy-line);border-radius:6px;padding:3px 8px;margin-top:4px}
+/* tiles for Power Cut and the generation shifts */
+.chart.netc{height:clamp(150px,22vh,280px)}
+%%NETCSS%%
+/* co-op: the team's shared network */
+.coop{display:grid;grid-template-columns:1fr 430px;gap:18px;padding:16px 24px 24px;min-height:0}
+.coop[hidden],.grid[hidden]{display:none}
+.lob{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:28px}
+.lob div{background:var(--navy-2);border:3px solid;border-radius:14px;padding:14px 22px;min-width:220px;text-align:left}
+.lob b{display:block;font:700 40px/1.1 var(--f-display);color:#fff}.lob span{font-size:18px;color:var(--navy-muted)}
+.co-net{background:var(--tile);color:var(--ink);border-radius:14px;display:grid;grid-template-rows:auto auto 1fr;min-height:0;overflow:hidden}
+.co-st{display:flex;align-items:center;gap:14px;padding:14px 18px 4px}
+.co-st .pill{font-size:20px;padding:5px 14px}
+.co-adv{margin:0;font-size:22px;font-weight:600;line-height:1.2}.co-adv small{display:block;font-size:16px;font-weight:500;color:var(--muted)}
+.co-news{margin:6px 18px 4px;padding:8px 14px;border-left:10px solid var(--rule);border-radius:8px;background:var(--sunk);font-size:20px;font-weight:600;min-height:46px}
+.co-news.alarm{border-color:var(--alarm);background:#fff1ee}.co-news.warn{border-color:var(--warn);background:#fff7e6}.co-news.ok{border-color:var(--ok);background:#eef9f2}
+.co-box{position:relative;min-height:0}.co-box>svg{position:absolute;inset:4px 12px 12px;width:calc(100% - 24px);height:calc(100% - 16px)}
+.co-side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+.co-card{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:14px;padding:14px 18px}
+.co-card h3{margin:0 0 8px;font:700 16px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--navy-muted)}
+.co-clock{font:700 64px/1 var(--f-mono);color:var(--zap)}
+.co-score{font:700 56px/1 var(--f-mono);color:#fff}
+.co-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.co-kpis div{background:rgba(255,255,255,.06);border-radius:8px;padding:6px 10px}.co-kpis dt{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--navy-muted)}.co-kpis dd{margin:0;font:700 24px var(--f-mono)}
+.co-kpis .bad dd{color:var(--alarm-on-navy)}
+.co-pl{display:grid;grid-template-columns:18px 1fr auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--navy-line);font-size:18px}
+.co-pl:first-of-type{border-top:0}
+.co-pl i{width:18px;height:18px;border-radius:5px}
+.co-pl b{font:700 22px var(--f-display)}.co-pl small{grid-column:2/-1;color:var(--navy-muted);font-size:15px}
+.co-pl .lost{color:var(--alarm-on-navy);font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.co-cr{font-size:17px;padding:4px 0;color:var(--navy-muted)}.co-cr b{color:#fff}
+.teams{list-style:none;margin:0;padding:0}.teams li{display:flex;gap:10px;padding:4px 0;font-size:17px;border-top:1px solid var(--navy-line)}.teams li:first-child{border-top:0}
+.teams li span:last-child{margin-left:auto;font-family:var(--f-mono);color:var(--zap)}
+.co-res .grade{display:inline-grid;place-items:center;width:130px;height:130px;border-radius:22px;background:var(--zap);color:var(--navy);font:700 100px/1 var(--f-display);margin-bottom:14px}
+.co-res p{font-size:24px;color:var(--navy-muted);margin:6px 0}
+.co-res .s{font:700 80px var(--f-mono);color:var(--zap)}
 @media (max-width:1300px){.join p{display:none}.brand h1{font-size:24px}.btn{font-size:16px;padding:10px 14px}}
 </style>
 </head>
@@ -119,11 +163,14 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 <div class="wall">
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
-      <div><p class="co">Watts Up Electricity Distribution</p><h1>Storm Day · <span>Live</span><span class="live"><i></i>On air</span></h1></div></div>
-    <div class="join"><div class="qr" id="qr"></div><p><b>Play on your phone</b>Scan, and your game appears up here.</p>
+      <div><p class="co">Watts Up Electricity Distribution</p><h1>Losing Control · <span>Live</span><span class="live"><i></i>On air</span></h1></div></div>
+    <div class="join"><div class="qr" id="qr"></div><p><b id="joinB">Play on your phone</b><span id="joinP">Scan, and your game appears up here.</span><br><button class="qg" id="qrBtn" type="button" title="Which game the code opens">Code opens: Storm Day</button></p>
       <div class="room"><small>Wall code</small><b id="roomCode">----</b></div></div>
     <div class="ctl">
-      <button class="btn pri" id="openBtn" type="button">Start a race</button>
+      <div class="pick"><button class="btn pri" id="openBtn" type="button" aria-haspopup="true">Start a race ▾</button>
+        <div class="menu" id="raceMenu" hidden><button type="button" data-g="se">Storm Day race<small>Same storm, same start: who keeps it greenest?</small></button>
+          <button type="button" data-g="pc">Power Cut race<small>Same faults, same start: who keeps most homes on?</small></button>
+          <button type="button" data-g="coop">Power Cut team game<small>Up to six players run one bigger network together</small></button></div></div>
       <button class="btn go" id="goBtn" type="button" hidden>Go!</button>
       <button class="btn" id="endBtn" type="button" hidden>End race</button>
       <button class="btn" id="clearBtn" type="button" title="Clear finished games off the wall">Clear</button>
@@ -132,19 +179,34 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
   </header>
   <div class="strip" id="strip" hidden><span class="k" id="stripK">Race open</span><span class="m" id="stripM"></span><div class="chips" id="chips"></div></div>
   <main class="grid" id="grid" aria-live="polite"></main>
+  <main class="coop" id="coop" hidden>
+    <section class="co-net"><div class="co-st"><span class="pill ok" id="coPill">All on</span><p class="co-adv" id="coAdv"></p></div>
+      <div class="co-news" id="coNews">Team game starting.</div><div class="co-box" id="coNet"></div></section>
+    <aside class="co-side">
+      <div class="co-card"><h3>Team game · Canyon Primary</h3><div class="co-clock num" id="coClock">16:00</div>
+        <h3 style="margin-top:12px">Team score</h3><div class="co-score num" id="coScore">0</div>
+        <dl class="co-kpis"><div id="coOffBox"><dt>Homes off</dt><dd class="num" id="coOff">0</dd></div><div><dt>Kept on</dt><dd class="num" id="coPct">100%</dd></div><div><dt>Cust. mins lost</dt><dd class="num" id="coCml">0</dd></div></dl></div>
+      <div class="co-card"><h3>Control room team</h3><div id="coTeam"></div></div>
+      <div class="co-card"><h3>Field crews (shared)</h3><div id="coCrews"></div></div>
+      <div class="co-card"><h3>Today's best teams</h3><ol class="teams" id="coBest"></ol></div>
+    </aside>
+  </main>
 </div>
 <div class="over" id="cdOv" hidden><div class="cd"><small>Race starts in</small><b id="cdN">9</b></div></div>
+<div class="over" id="coResOv" hidden><div class="res co-res"><h2>Team result</h2><div class="grade" id="coRG">A</div><div class="s num" id="coRS">0</div><p id="coRN"></p><p id="coRT"></p><button class="btn pri" id="coRClose" type="button">Close</button></div></div>
 <div class="over" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
 <p class="net" id="net" hidden>Can't reach the scoreboard: check the connection.</p>
-<p class="foot">© 2026 Steve Backhouse · Blackout Canyon is made up</p>
+<p class="foot">© 2026 Steve Backhouse · Blackout Canyon and Canyon Primary are made up</p>
 <script>%%QRLIB%%</script>
+<script>%%SIM%%</script>
 <script>
-/*! Losing Control · Storm Day live wall. © 2026 Steve Backhouse. All rights reserved. */
+/*! Losing Control live wall. © 2026 Steve Backhouse. All rights reserved. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
-const GAME_URL='https://www.wattsupelectricity.co.uk/storm/';
+const GAME_URL={se:'https://www.wattsupelectricity.co.uk/storm/',pc:'https://www.wattsupelectricity.co.uk/powercut/'};
+const SB=Q=>Q.get('sb')||SCORE_URL;
 const START=420,END=1320,R=60,Y=200,STALE=20000,KEEP=120000;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtT=m=>{m=Math.round(m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
@@ -158,21 +220,25 @@ if(!/^[A-Z]{4}$/.test(ROOM)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';ROOM=Array.from(
 try{localStorage.setItem('lc-storm-wall',ROOM);}catch(e){}
 try{history.replaceState(null,'',location.pathname+'?room='+ROOM);}catch(e){}
 $('roomCode').textContent=ROOM;
-const joinUrl=GAME_URL+'?room='+ROOM;
-try{const q=qrcode(0,'M');q.addData(joinUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('qr').title=joinUrl;}catch(e){}
+// the code on the wall opens Storm Day or Power Cut (the button under it swaps; a race or team game picks its own)
+let qrPick=(Q.get('game')==='pc'?'pc':'')||(()=>{try{return localStorage.getItem('lc-wall-qr')||'se';}catch(e){return'se';}})(),qrNow='';
+function setQR(){const g=(race.state==='open'||raceOn())&&race.g&&race.g!=='se'?'pc':(race.state==='open'||raceOn())?'se':qrPick;if(g===qrNow)return;qrNow=g;
+  const url=GAME_URL[g]+'?room='+ROOM;try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('qr').title=url;}catch(e){}
+  $('qrBtn').textContent='Code opens: '+(g==='pc'?'Power Cut':'Storm Day');$('joinP').textContent=race.g==='coop'&&race.state==='open'?'Scan to join the team game.':'Scan, and your game appears up here.';}
+$('qrBtn').addEventListener('click',()=>{qrPick=qrPick==='pc'?'se':'pc';try{localStorage.setItem('lc-wall-qr',qrPick);}catch(e){}qrNow='';setQR();});
 
 let race={state:'idle',seq:0},players=[],srvOff=0,netOk=true,seenRes=0,firstSeen={},lastZone={},polling=false;
 async function fetchJ(url,opt){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(url,{...(opt||{}),signal:ctl.signal});return await r.json();}finally{clearTimeout(t);}}
 const OLD=40*60000,raceOn=()=>race.state==='go'&&!(race.at&&Date.now()+srvOff-race.at>OLD);
 async function poll(){if(polling)return;polling=true;const t0=Date.now();
-  try{const j=await fetchJ(SCORE_URL+'?game=se&live='+ROOM);if(j&&j.ok&&Array.isArray(j.players)){srvOff=j.now-(t0+Date.now())/2;race=j.race||race;players=j.players;netOk=true;render();}
+  try{const j=await fetchJ(SB(Q)+'?game=se&live='+ROOM);if(j&&j.ok&&Array.isArray(j.players)){srvOff=j.now-(t0+Date.now())/2;race=j.race||race;players=j.players;netOk=true;render();}
     else{netOk=false;$('net').textContent="The scoreboard isn't set up for the live wall yet: deploy scoreboard version 29 (see scoreboard/README.md).";}}
   catch(e){netOk=false;$('net').textContent="Can't reach the scoreboard: check the connection.";}finally{polling=false;$('net').hidden=netOk;}}
-async function raceDo(action){try{const j=await fetchJ(SCORE_URL,{method:'POST',body:JSON.stringify({game:'se',type:'race',room:ROOM,action})});if(j&&j.ok){race=j.race;render();}}catch(e){netOk=false;$('net').hidden=false;}setTimeout(poll,300);}
+async function raceDo(action,g){try{const j=await fetchJ(SB(Q),{method:'POST',body:JSON.stringify({game:'se',type:'race',room:ROOM,action,g})});if(j&&j.ok){race=j.race;render();}}catch(e){netOk=false;$('net').hidden=false;}setTimeout(poll,300);}
 
 // which players to show: this race's (while a race is on), otherwise everyone recent
 function shown(){const now=Date.now()+srvOff,racing=raceOn();
-  let ps=players.filter(p=>{const age=now-p.seen;
+  let ps=players.filter(p=>{const age=now-p.seen;if(p.g==='coop')return false;
     if(racing)return p.race===race.seq&&(p.state!=='ready'||age<20000);
     if(p.state==='ready')return race.state==='open'&&p.race===race.seq&&age<20000;
     return age<KEEP;});
@@ -181,7 +247,8 @@ function shown(){const now=Date.now()+srvOff,racing=raceOn();
 const raceDone=ps=>ps.length>0&&ps.every(p=>p.state!=='play'||p.stale);
 
 const ZC={o:'ok',w:'warn',a:'alarm',d:'dark'},ZCOL={ok:'var(--ok)',warn:'var(--warn)',alarm:'var(--alarm)',dark:'#555'};
-function chart(p){const W=600,H=200,X=m=>(Math.max(START,Math.min(END,m))-START)/(END-START)*W,Yv=v=>(Y-Math.max(-Y,Math.min(Y,v)))/(2*Y)*H;
+function chart(p){if(p.g==='pc')return pcNet(p);const START=p.g==='gn'?p.t0||300:420,END=p.g==='gn'?p.t1||1380:1320,R=p.g==='gn'?p.R||60:60,Y=p.g==='gn'?Math.round(R*10/3):200,firmOf=n=>Math.max(0,n-1)*R;
+  const W=600,H=200,X=m=>(Math.max(START,Math.min(END,m))-START)/(END-START)*W,Yv=v=>(Y-Math.max(-Y,Math.min(Y,v)))/(2*Y)*H;
   // zone bands: past at 5-minute steps, the forecast at 10-minute steps
   const pts=[];const hn=p.hn||'',fn=p.fn||'';
   for(let i=0;i<hn.length;i++)pts.push({m:i===hn.length-1&&p.t?p.t:START+i*5,n:+hn[i]});
@@ -192,7 +259,7 @@ function chart(p){const W=600,H=200,X=m=>(Math.max(START,Math.min(END,m))-START)
   runs.forEach((r,i)=>{const a=X(r.a),b=i+1<runs.length?X(runs[i+1].a):W,w=Math.max(0,b-a)+.5;
     if(r.n)s+=`<rect x="${a}" y="${Yv(r.n*R)}" width="${w}" height="${Yv(-r.n*R)-Yv(r.n*R)}" fill="#f7ead0"/>`;
     if(r.n>1)s+=`<rect x="${a}" y="${Yv(firmOf(r.n))}" width="${w}" height="${Yv(-firmOf(r.n))-Yv(firmOf(r.n))}" fill="#c6e8d0"/>`;});
-  for(let h=540;h<END;h+=120)s+=`<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`;
+  for(let h=Math.ceil(START/120)*120;h<END;h+=120)s+=`<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`;
   s+=`<line x1="0" x2="${W}" y1="${Yv(0)}" y2="${Yv(0)}" stroke="#5f5b78" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   (p.marks||[]).forEach(k=>{if(/fault|trip/i.test(k[1]))s+=`<line x1="${X(k[0])}" x2="${X(k[0])}" y1="0" y2="${H}" stroke="#1a1730" stroke-dasharray="3 4" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;});
   if((p.fc||[]).length>1)s+=`<path d="${p.fc.map((v,i)=>(i?'L':'M')+X(p.t+i*10).toFixed(1)+' '+Yv(v).toFixed(1)).join(' ')}" fill="none" stroke="#1a1730" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`;
@@ -202,23 +269,30 @@ function chart(p){const W=600,H=200,X=m=>(Math.max(START,Math.min(END,m))-START)
   if(h.length&&p.state==='play')s+=`<line x1="${X(p.t)}" x2="${X(p.t)}" y1="0" y2="${H}" stroke="#1a1730" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;}
 
-const STATE={ok:['ok','In the green'],warn:['warn','At risk'],alarm:['alarm','Overload!'],dark:['dark','Blackout']};
+const STATE={ok:['ok','In the green'],warn:['warn','At risk'],alarm:['alarm','Overload!'],dark:['dark','Blackout']},PSTATE={ok:['ok','All on'],warn:['warn','Homes off'],alarm:['alarm','Overload!']};
+const span=p=>p.g==='pc'?[960,1260]:p.g==='gn'?[p.t0||300,p.t1||1380]:[START,END],unit=p=>p.g==='pc'?'% kept on':'% firm';
+function pcNet(p){const N=p.nw||{};const v={n:4,live:N.live||'0,0,0,1,1,1,2,2,2,3,3,3',sw:N.sw||'',fl:N.fl||'',ld:N.ld||[],ff:N.ff||'',cr:[]};return PC.draw(v,{compact:true});}
 function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='ready')return['ready','Ready'];if(p.state==='over')return['over','Game over'];
-  if(p.state==='done')return['done',`Finished · ${p.firm}% firm`];if(p.state==='quit')return['quit','Stopped'];return STATE[p.zone]||STATE.ok;}
-function render(){
+  if(p.state==='done')return['done',`Finished · ${p.firm}${unit(p)}`];if(p.state==='quit')return['quit','Stopped'];return(p.g==='pc'?PSTATE:STATE)[p.zone]||STATE.ok;}
+function render(){setQR();if(HOST)return;
   const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
   g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12');
   // race controls and strip
-  $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race':'Start a race';
+  $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race ▾':'Start a race ▾';const GN={se:'Storm Day',pc:'Power Cut',coop:'Team game'}[race.g||'se'];
   $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';
   const st=$('strip');
   if(race.state==='open'){const rd=players.filter(p=>p.state==='ready'&&p.race===race.seq&&Date.now()+srvOff-p.seen<20000);st.hidden=false;
-    $('stripK').textContent='Race open';$('stripM').textContent=rd.length?`${rd.length} ready. Press Go! when everyone's in.`:'Join on any linked device or phone: tap the start screen and type your name.';
+    $('stripK').textContent=race.g==='coop'?'Team game open':GN+' race open';$('stripM').textContent=rd.length?`${rd.length} ready${race.g==='coop'&&rd.length>6?' (the first 6 play)':''}. Press Go! when everyone's in.`:race.g==='coop'?'Join on a linked device or scan the code: tap the start screen and type your name. Up to 6 players.':'Join on any linked device or phone: tap the start screen and type your name.';
     $('chips').innerHTML=rd.map(p=>`<span>${esc(p.name)}</span>`).join('');}
   else if(raceOn()){const left=race.at-srvOff-Date.now();st.hidden=false;$('chips').innerHTML='';
     const lead=ps.find(p=>p.state!=='ready');$('stripK').textContent=left>0?'Race starting':'Race on';
-    $('stripM').textContent=left>0?'Get ready…':raceDone(ps)?'Everyone has finished.':lead?`Leader: ${lead.name} with ${nf(lead.score)}`:'';}
+    $('stripM').textContent=left>0?'Get ready…':raceDone(ps)?'Everyone has finished.':lead?`Leader: ${lead.name} with ${nf(lead.score)}`:'';if(race.g==='coop')$('stripK').textContent=left>0?'Team game starting':'Team game on';}
   else st.hidden=true;
+  if(race.g==='coop'&&race.state==='open'){const rd=players.filter(p=>p.g==='coop'&&p.state==='ready'&&p.race===race.seq&&Date.now()+srvOff-p.seen<20000).slice(0,6),P=PATCHES[rd.length]||[];
+    const h=`<div class="empty lobby"><h2>Power Cut · team game</h2><p>Run Canyon Primary's six feeders together through a stormy evening. Each of you looks after a patch,</p><p>and you can only switch your own. Backfeeding means closing a NOP onto a teammate's feeder, so talk to each other!</p>`+
+      `<div class="lob">${rd.length?rd.map((p,i)=>`<div style="border-color:${PCOL[i]}"><b>${esc(p.name)}</b><span>${P[i].map(f=>PC.FEEDERS[f].name).join(', ')}</span></div>`).join(''):'<p>Scan the code above to join. Up to 6 players.</p>'}</div></div>`;
+    if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h;}return;}
+  g.dataset.h='';
   if(!n){g.innerHTML=race.state==='open'?`<div class="empty"><h2>Race open</h2><p>Waiting for players to join…</p></div>`:
     `<div class="empty"><h2>Who's playing?</h2><p>Scan the code above to play on your phone,</p><p>or open the game on a stand device with <code>?room=${ROOM}</code> on the end of its address.</p></div>`;return;}
   // keep tiles in place and update them, so the charts don't flicker
@@ -233,20 +307,88 @@ function render(){
     const rk=t.querySelector('.rank');rk.textContent=racing?String(i+1):'';rk.className='rank'+(racing&&i===0?' r1':'');rk.hidden=!racing;
     t.querySelector('.nm').textContent=p.name;t.querySelector('.sc b').textContent=p.state==='ready'?'–':nf(p.score);
     const pe=t.querySelector('.pill');pe.className='pill '+pc;pe.textContent=pt;
-    t.querySelector('.clk').textContent=p.state==='ready'?'waiting':fmtT(p.t||START)+(p.n<3&&p.state==='play'?` · ${p.n} of 3 transformers`:'');
-    const key=(p.h||[]).length+'|'+p.t+'|'+p.state+'|'+(p.fc||[]).length;if(t.dataset.k!==key){t.dataset.k=key;t.querySelector('.chart').innerHTML=chart(p);}
+    const[s0,s1]=span(p);
+    t.querySelector('.clk').textContent=p.state==='ready'?'waiting':fmtT(p.t||s0)+(p.g==='pc'&&p.nw?(p.nw.off?` · ${nf(p.nw.off)} homes off`:' · all on'):p.g==='gn'&&p.day?` · ${p.day}`:p.n<3&&p.state==='play'?` · ${p.n} of 3 transformers`:'');
+    const ch=t.querySelector('.chart');ch.classList.toggle('netc',p.g==='pc');
+    const key=p.g==='pc'?JSON.stringify(p.nw||{}):(p.h||[]).length+'|'+p.t+'|'+p.state+'|'+(p.fc||[]).length;if(t.dataset.k!==key){t.dataset.k=key;ch.innerHTML=chart(p);}
     t.querySelector('.ev').textContent=p.state==='ready'?'Ready for the start…':p.msg||'';
-    t.querySelector('.prog i').style.width=(p.state==='ready'?0:Math.min(100,((p.t||START)-START)/(END-START)*100))+'%';
+    t.querySelector('.prog i').style.width=(p.state==='ready'?0:Math.min(100,((p.t||s0)-s0)/(s1-s0)*100))+'%';
     const bg=t.querySelector('.big');bg.hidden=!(p.state==='over'||p.state==='done');bg.className='big'+(p.state==='done'?' done':'');bg.querySelector('b').textContent=p.state==='over'?'Game over':'Finished';});
   // race results once everyone in the race has finished
   if(racing&&raceDone(ps.filter(p=>p.state!=='ready'))&&ps.some(p=>p.state!=='ready')&&seenRes!==race.seq&&race.at-srvOff<Date.now()-5000)showResults(ps);
 }
 function showResults(ps){seenRes=race.seq;const r=ps.slice().sort((a,b)=>b.score-a.score),top=r.slice(0,3),order=[top[1],top[0],top[2]];
-  $('pod').innerHTML=order.map((p,i)=>p?`<div><span class="p">${['2nd','1st','3rd'][i]}</span><span class="n">${esc(p.name)}</span><span class="s">${nf(p.score)}</span><span class="f">${p.state==='over'?'game over':p.firm+'% firm'}</span></div>`:'<div style="visibility:hidden"></div>').join('');
+  $('pod').innerHTML=order.map((p,i)=>p?`<div><span class="p">${['2nd','1st','3rd'][i]}</span><span class="n">${esc(p.name)}</span><span class="s">${nf(p.score)}</span><span class="f">${p.state==='over'?'game over':p.firm+unit(p)}</span></div>`:'<div style="visibility:hidden"></div>').join('');
   $('rest').innerHTML=r.slice(3).map((p,i)=>`<li><span>${i+4}.</span><span>${esc(p.name)}</span><span>${nf(p.score)}</span></li>`).join('');
   $('resOv').hidden=false;clearTimeout(resT);resT=setTimeout(()=>{$('resOv').hidden=true;},90000);}
 let resT=null;
 $('resOv').addEventListener('click',()=>{$('resOv').hidden=true;});
+
+/* ---------- Power Cut team games: the wall runs the game ----------
+ * When a team game's countdown ends, the wall makes one six-feeder network (the same storm for the same room and game
+ * number), gives each player a patch of feeders, and runs the clock. About once a second it posts the state to the
+ * scoreboard and gets each player's switching commands back; a command runs once (each is numbered). A player who drops
+ * out for 25 seconds leaves their patch open to anyone. */
+const PCOL=['#e63946','#1d9e8f','#d9a400','#8e44ad','#f07d1a','#3a86ff'],CO_RATE=+Q.get('corate')||1;
+const PATCHES={1:[[0,1,2,3,4,5]],2:[[0,1,2],[3,4,5]],3:[[0,1],[2,3],[4,5]],4:[[0,1],[2],[3],[4,5]],5:[[0],[1],[2,3],[4],[5]],6:[[0],[1],[2],[3],[4],[5]]};
+let HOST=null;
+function coopStart(){if(HOST)return;const seq=race.seq,now=Date.now()+srvOff;
+  const team=players.filter(p=>p.g==='coop'&&p.state==='ready'&&p.race===seq&&now-p.seen<30000).slice(0,6);
+  if(!team.length){$('net').hidden=false;$('net').textContent='Nobody joined the team game.';setTimeout(()=>{$('net').hidden=netOk;},5000);raceDo('end');return;}
+  const S=PC.make({n:6,seed:PC.hashStr('coop-'+ROOM+'-'+seq),coop:true,rate:CO_RATE,crews:3});
+  const P=PATCHES[team.length];S.patch={};S.patchFree={};const cols={},names={};
+  team.forEach((p,i)=>{S.patch[p.id]=P[i];cols[p.id]=PCOL[i];names[p.id]=p.name;});
+  HOST={S,seq,ids:team.map(p=>p.id),cols,names,done:{},seen:{},t0:Date.now(),lastPost:0,posting:false,lastEv:0,endAt:0,acc:0,saved:false};
+  team.forEach(p=>{HOST.seen[p.id]=Date.now();});
+  $('grid').hidden=true;$('coop').hidden=false;$('cdOv').hidden=true;$('strip').hidden=true;coopRender(true);coopPost();}
+function coopStop(){if(!HOST)return;HOST=null;$('coop').hidden=true;$('grid').hidden=false;render();}
+function coopState(){const S=HOST.S,v=PC.view(S);
+  return{seq:HOST.seq,v,patch:S.patch,cols:HOST.cols,names:HOST.names,free:Object.keys(S.patchFree).filter(f=>S.patchFree[f]).map(Number),hint:PC.hint(S),
+    ev:S.ev.slice(-8).map(e=>({n:e.n,t:e.t,m:e.m,lvl:e.lvl,who:e.who,trip:e.trip,onto:e.onto})),done:HOST.done,res:S.ended?{grade:PC.grade(S),fixed:S.stats.fixed}:null};}
+async function coopPost(){if(!HOST||HOST.posting)return;HOST.posting=true;HOST.lastPost=performance.now();const H=HOST;
+  try{const j=await fetchJ(SB(Q),{method:'POST',body:JSON.stringify({game:'se',type:'coop',action:'state',room:ROOM,ids:H.ids,st:coopState()})});
+    if(j&&j.ok&&HOST===H){netOk=true;$('net').hidden=true;const now=j.now||Date.now();
+      Object.keys(j.cmds||{}).forEach(id=>{const x=j.cmds[id];if(!x||x.seq!==H.seq)return;H.seen[id]=Date.now()-Math.max(0,now-(x.seen||now));
+        (x.cmds||[]).forEach(c=>{if(c.n<=(H.done[id]||0))return;H.done[id]=c.n;const r=PC.act(H.S,c,id);
+          if(r&&r.m&&r.m!=='locked')H.S.ev.push({n:++H.S.evN,t:H.S.t,m:r.m,lvl:'act',who:id});});});
+      coopRender(true);}
+    else if(j&&!j.ok){netOk=false;$('net').hidden=false;$('net').textContent="The scoreboard isn't set up for team games yet: deploy scoreboard version 30.";}}
+  catch(e){netOk=false;$('net').hidden=false;$('net').textContent="Can't reach the scoreboard: the team's phones can't switch until it's back.";}finally{H.posting=false;}}
+function coopTick(dt){const H=HOST;if(!H)return;const S=H.S;
+  if(!S.ended){H.acc+=dt*S.rate;while(H.acc>=.125&&!S.ended){PC.step(S,.125);H.acc-=.125;}
+    // players who've dropped out: their patch is open to everyone until they're back
+    H.ids.forEach(id=>{const gone=Date.now()-(H.seen[id]||0)>25000;(S.patch[id]||[]).forEach(f=>{if(!!S.patchFree[f]!==gone){S.patchFree[f]=gone;if(gone)S.ev.push({n:++S.evN,t:S.t,m:`${H.names[id]} has dropped out: anyone can switch ${PC.FEEDERS[f].name} for now.`,lvl:'warn'});}});});
+    if(S.ended)coopEnd();}
+  if(performance.now()-H.lastPost>(S.ended?2000:1000))coopPost();
+  if(S.ended&&Date.now()-H.endAt>30000){coopStop();raceDo('end');}}
+function coopEnd(){const H=HOST,S=H.S;H.endAt=Date.now();coopPost();
+  const best=bestTeams();best.push({d:todayKey(),names:Object.values(H.names),score:PC.score(S),grade:PC.grade(S),t:Date.now()});try{localStorage.setItem('lc-wall-teams',JSON.stringify(best.slice(-200)));}catch(e){}
+  $('coRG').textContent=PC.grade(S);$('coRS').textContent=nf(PC.score(S));$('coRN').textContent=Object.values(H.names).join(' · ');
+  $('coRT').textContent=`${(S.sup/S.maxSup*100).toFixed(1)}% of homes kept on · ${nf(S.cml)} customer minutes lost · ${S.stats.fixed} faults repaired`;
+  setTimeout(()=>{$('coResOv').hidden=false;},1500);}
+const todayKey=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
+function bestTeams(){try{return JSON.parse(localStorage.getItem('lc-wall-teams')||'[]');}catch(e){return[];}}
+let coLastEv=0,coKey='';
+const CR={free:'At the depot',go:'On the way to',patrol:'Patrolling',wait:'Waiting for isolation at',fix:'Repairing'};
+function coopRender(force){const H=HOST;if(!H)return;const S=H.S,v=PC.view(S),h=PC.hint(S);
+  $('coClock').textContent=PC.fmtT(v.t);$('coScore').textContent=nf(v.score);$('coOff').textContent=nf(v.off);$('coOffBox').className=v.off?'bad':'';$('coPct').textContent=(v.pct>=99.95?100:v.pct.toFixed(1))+'%';$('coCml').textContent=nf(v.cml);
+  const pl=$('coPill');pl.className='pill '+h.lvl;pl.textContent=h.lvl==='alarm'?'Act now':h.lvl==='warn'?(v.off?'Homes off':'Heads up'):'All on';
+  $('coAdv').innerHTML=`${esc(h.text)}<small>${esc(h.sub||'')}</small>`;
+  const ev=S.ev.filter(e=>e.n>coLastEv&&e.lvl!=='act');if(ev.length){const e=ev[ev.length-1];const n=$('coNews');n.className='co-news '+(e.lvl==='info'?'':e.lvl);n.textContent=PC.fmtT(e.t)+'  '+e.m;}coLastEv=S.evN;
+  const patch={};Object.keys(S.patch).forEach(id=>(S.patch[id]||[]).forEach(f=>{patch[f]={col:H.cols[id]};}));
+  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,S.patchFree]);if(force||key!==coKey){coKey=key;$('coNet').innerHTML=PC.draw(v,{patch});}
+  $('coTeam').innerHTML=H.ids.map(id=>{const gone=Date.now()-(H.seen[id]||0)>25000;return`<div class="co-pl"><i style="background:${H.cols[id]}"></i><b>${esc(H.names[id])}</b>${gone?'<span class="lost">Lost connection</span>':'<span></span>'}<small>${(S.patch[id]||[]).map(f=>PC.FEEDERS[f].name).join(', ')}</small></div>`;}).join('');
+  $('coCrews').innerHTML=S.crews.map(k=>`<div class="co-cr"><b>${k.name}</b>: ${CR[k.st]}${k.at>=0?' '+esc(S.secs[k.at].name):''}</div>`).join('');
+  const d=todayKey(),b=bestTeams().filter(x=>x.d===d).sort((a,b)=>b.score-a.score).slice(0,5);
+  $('coBest').innerHTML=b.length?b.map(x=>`<li><span>${x.grade}</span><span>${esc(x.names.join(', '))}</span><span>${nf(x.score)}</span></li>`).join(''):'<li>No team games yet today</li>';}
+$('coRClose').addEventListener('click',()=>{$('coResOv').hidden=true;});
+$('coResOv').addEventListener('click',()=>{$('coResOv').hidden=true;});
+let coLast=performance.now(),coDraw=0;
+function coLoop(now){const dt=Math.min(.25,(now-coLast)/1000);coLast=now;
+  if(!HOST&&race.g==='coop'&&raceOn()&&race.at&&race.at-srvOff-Date.now()<=0&&race.seq!==coDone){coDone=race.seq;coopStart();}
+  if(HOST){coopTick(dt);if(now-coDraw>200){coDraw=now;coopRender();}}
+  requestAnimationFrame(coLoop);}
+let coDone=0;
 
 // countdown on the wall, in step with the devices
 function tick(){if(raceOn()&&race.at){const left=race.at-srvOff-Date.now();
@@ -254,9 +396,12 @@ function tick(){if(raceOn()&&race.at){const left=race.at-srvOff-Date.now();
     else $('cdOv').hidden=true;}else $('cdOv').hidden=true;
   requestAnimationFrame(tick);}
 
-$('openBtn').addEventListener('click',()=>{$('resOv').hidden=true;raceDo('open');});
+$('openBtn').addEventListener('click',e=>{e.stopPropagation();$('raceMenu').hidden=!$('raceMenu').hidden;});
+document.addEventListener('click',e=>{if(!e.target.closest('.pick'))$('raceMenu').hidden=true;});
+$('raceMenu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('raceMenu').hidden=true;$('resOv').hidden=true;$('coResOv').hidden=true;if(HOST)coopStop();raceDo('open',b.dataset.g);});
 $('goBtn').addEventListener('click',()=>raceDo('go'));
-$('endBtn').addEventListener('click',()=>{if(race.state==='go'&&!confirm('End this race? Games in progress carry on, but drop off the race.'))return;raceDo('end');});
+$('endBtn').addEventListener('click',()=>{if(HOST){if(!confirm('End the team game now?'))return;HOST.S.t=HOST.S.end;}
+  else if(race.state==='go'&&!confirm('End this race? Games in progress carry on, but drop off the race.'))return;raceDo('end');});
 $('clearBtn').addEventListener('click',()=>{if(confirm('Clear the wall? Games in progress come back at their next update.')){players=[];$('grid').innerHTML='';raceDo('clear');}});
 // Full screen: the button, F, or double-click anywhere. In full screen the mouse pointer hides when it's still.
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -267,9 +412,9 @@ $('fsBtn').addEventListener('click',fsToggle);
 document.addEventListener('fullscreenchange',fsState);document.addEventListener('webkitfullscreenchange',fsState);
 document.addEventListener('dblclick',e=>{if(!e.target.closest('button'))fsToggle();});
 let mvT=null;document.addEventListener('mousemove',()=>{document.body.classList.add('moved');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('moved'),3000);});
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r')$('openBtn').click();else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
-render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);
-window.__wall={get race(){return race;},get players(){return players;},room:ROOM};
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r')raceDo('open','se');else if(k==='p')raceDo('open','pc');else if(k==='t')raceDo('open','coop');else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
+render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);requestAnimationFrame(coLoop);
+window.__wall={get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
 })();
 </script>
 </body>

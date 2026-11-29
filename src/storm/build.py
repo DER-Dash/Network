@@ -4,7 +4,7 @@
     python3 src/storm/build.py
 
 Writes storm/index.html (published at /storm/), build/storm-day-exhibition.html (the standalone copy to run
-at a stand, offline included), and the live wall for the stand's big screen: storm/wall/index.html (/storm/wall/)
+at a stand, offline included), and the live wall for the stand's big screen (Storm Day, Power Cut and generation tiles, races, and Power Cut team games): storm/wall/index.html (/storm/wall/)
 and build/storm-wall.html. Both are one self-contained file: the fonts (SIL Open Font License, see fonts/)
 and the QR code are built in.
 """
@@ -40,7 +40,11 @@ def wr(p,s):
 wr('storm/index.html',page(True))
 wr('build/storm-day-exhibition.html',page(False))
 WALL_META=f'<link rel="canonical" href="{URL}wall/">\n<link rel="icon" href="../../icons/cr-192.png">\n'
+# The wall also runs Power Cut team games and draws Power Cut tiles: the switching engine comes from src/powercut/sim.js
+PCSIM=open(os.path.join(os.path.dirname(HERE),'powercut','sim.js'),encoding='utf-8').read()
 def wall(live):
-    return rd('wall.html').replace('%%META%%',WALL_META if live else '').replace('%%FONTS%%',fonts()).replace('%%QRLIB%%',rd('lib/qrcode.js'))
+    sim=PCSIM.replace("if(typeof module!=='undefined')module.exports=PC;",'').replace('</script','<\\/script')
+    a=PCSIM.index('const CSS=`')+len('const CSS=`');css=PCSIM[a:PCSIM.index('`;',a)]
+    return rd('wall.html').replace('%%META%%',WALL_META if live else '').replace('%%FONTS%%',fonts()).replace('%%QRLIB%%',rd('lib/qrcode.js')).replace('%%NETCSS%%',css).replace('%%SIM%%',sim)
 wr('storm/wall/index.html',wall(True))
 wr('build/storm-wall.html',wall(False))
