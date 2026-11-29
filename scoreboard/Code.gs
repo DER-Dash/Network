@@ -1,5 +1,6 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 28: Storm Day ('se') takes players' names (up to 16 characters) instead of three initials.
  * Version 27: thirteen more generation shift days (bank, fog, match, eclipse, xmas, hpump, noshow, price, budget, dc,
  *   corrie1, corrie2, mystery) on the 'gn' boards and in generation careers.
  * Version 26: two more generation shift days, Heatwave ('heat') and EV evening ('ev'), on the 'gn' boards and in
@@ -61,7 +62,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 27;
+const VERSION = 28;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -299,12 +300,12 @@ function gkPost_(d, name) {
  * One 15-hour shift (07:00 to 22:00, 900 minutes). The game sends the minutes spent in each zone and the spend;
  * the score is worked out here: 10 points a minute in the firm zone, -10 at risk, -20 overloaded, -50 in the dark,
  * less spend / 25, and -2,000 if all three transformers tripped (game over, which ends the shift early).
- * Every score counts (it's an arcade board: three initials, and people share them), but each one is sent
+ * Every score counts (it's an arcade board, and people share names), but each one is sent
  * with an id, so a score the stand sends twice (a retry after the connection dropped) is only saved once.
  * The stand can run the game from a file with no website, so 'file' is accepted as its site.
  */
 const SE_SHEET_NAME = 'Storm Day exhibition scores';
-const SE_HEADERS = ['Submitted', 'Initials', 'Mode', 'Score', 'Grade', 'In firm zone %', 'Firm minutes', 'At risk minutes',
+const SE_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'In firm zone %', 'Firm minutes', 'At risk minutes',
   'Overloaded minutes', 'Dark minutes', 'Spend (£)', 'Game over', 'Id', 'Played at', 'Site'];
 const SE_SHIFT = 900;
 const SE_SITES = HOME_SITES.concat(['file', 'localhost']);
@@ -332,9 +333,11 @@ function seRows_(mode) {
 const seBoard_ = rows => rows.slice().sort((a, b) => b.score - a.score || a.t - b.t);
 function sePost_(d) {
   if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
-  const name = String(d.name || '').toUpperCase();
+  // Letters, numbers, spaces and a little punctuation, as for the other games (no '=' formulas), up to 16 characters
+  const name = String(d.name || '').replace(/[^\p{L}\p{N} '_.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (name.length >= 2 && rude_(name)) return json_({ ok: false, error: 'name' });
   const mode = String(d.mode || ''), id = String(d.id || '');
-  if (!/^[A-Z]{3}$/.test(name) || rude_(name) || !seModeOk_(mode) || !/^[a-z0-9]{6,20}$/.test(id)) return json_({ ok: false, error: 'Invalid score' });
+  if (name.length < 2 || !seModeOk_(mode) || !/^[a-z0-9]{6,20}$/.test(id)) return json_({ ok: false, error: 'Invalid score' });
   const int = v => { const n = Math.round(Number(v)); return isFinite(n) && n >= 0 ? n : -1; };
   const firm = int(d.firm), risk = int(d.risk), over = int(d.over), dark = int(d.dark), spend = int(d.spend), go = d.gameover === true;
   const mins = firm + risk + over + dark;

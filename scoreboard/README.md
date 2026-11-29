@@ -222,3 +222,10 @@ version**, same URL).
 Version 27 accepts the new generation days on the boards and in careers: Bank holiday, Freezing fog, Big match
 night, Solar eclipse, Christmas Day, Heat pump cold snap, No-show, Price spike, Budget day, Data centre, Storm
 Corrie (two days) and Mystery day. Deploying 27 covers 25 and 26 too. Deploy as before (**New version**, same URL).
+
+## Updating to version 28 (names on the Storm Day board)
+
+Storm Day (`/storm/` and the stand's file) players now type their name, up to 16 characters, instead of three
+initials. Names get the same filter as the other games, and a refused name is dropped from the stand's board. Replace
+the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version → Deploy**
+(same URL). Until then, scores with names wait on the device and are sent once version 28 is live.

@@ -191,7 +191,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .board li::before{content:counter(r);font:700 22px var(--f-mono);color:var(--navy-muted);text-align:center}
 .board li:first-child{border-top:0}
 .board li:nth-child(1)::before{color:var(--zap)}
-.board .nm{font:700 26px var(--f-mono);letter-spacing:.12em}
+.board .nm{font:700 24px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .board .fz{font:600 16px var(--f-mono);color:var(--navy-muted)}
 .board .sc{font:700 26px var(--f-mono);color:#fff;text-align:right;min-width:4ch}
 .board li.me{background:rgba(255,201,40,.16);border-radius:8px}
@@ -216,11 +216,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stats dt{font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
 .stats dd{margin:2px 0 0;font:700 28px var(--f-mono)}
 .lesson{font-size:19px;line-height:1.35;background:rgba(255,255,255,.06);border-left:6px solid var(--zap);border-radius:8px;padding:12px 16px;margin:0}
-.ini{display:flex;gap:14px;align-items:center;justify-content:center;margin:8px 0 16px}
-.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
-.slot button{width:84px;height:64px;border-radius:10px;border:2px solid var(--navy-line);background:var(--navy-2);color:#fff;font-size:30px;line-height:1}
-.slot b{width:84px;height:96px;border-radius:12px;display:grid;place-items:center;font:700 72px/1 var(--f-mono);background:#fff;color:var(--navy)}
-.slot.cur b{outline:5px solid var(--zap)}
+.name-in{display:block;width:100%;max-width:560px;margin:10px auto 6px;font:700 44px/1.1 var(--f-body);color:var(--navy);background:#fff;border:4px solid var(--zap);border-radius:14px;padding:16px 20px;text-align:center;
+  -webkit-user-select:text;user-select:text;outline:none}
+.name-in::placeholder{color:#9aa3b2;font-weight:600}
+.name-msg{min-height:26px;margin:0 0 10px;text-align:center;font-size:18px;font-weight:600;color:var(--alarm-on-navy)}
 .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .bbtn{font:700 26px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:12px;padding:18px 34px;border:2px solid var(--navy-line);background:var(--navy-2);color:#fff}
 .bbtn.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
@@ -349,9 +348,10 @@ html.demo .app{padding-bottom:78px}
     </div>
     <div>
       <div id="saveBox">
-        <p class="save-h">Put your initials on the board</p>
+        <p class="save-h">Put your name on the board</p>
         <p class="save-p" id="saveP"></p>
-        <div class="ini" id="ini"></div>
+        <input class="name-in" id="nameIn" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name" aria-label="Your name">
+        <p class="name-msg" id="nameMsg" aria-live="polite"></p>
         <div class="row"><button class="bbtn pri" id="saveBtn" type="button">Save score</button><button class="bbtn" id="skipBtn" type="button">Skip</button></div>
       </div>
       <div id="boardBox" hidden>
@@ -795,19 +795,25 @@ function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length)
   $('rLesson').innerHTML=S.over?'Overloaded transformers trip, and the load lands on the ones left. That is how one fault becomes a blackout, and why DSOs keep demand inside firm capacity.':
     used.length?`Your biggest spend was <b>${esc(used[0].name)}</b> (${money(S.spend[used[0].id])}). Flexibility you can call on in minutes is what keeps a network firm through a storm without building new transformers.`:
     'You used no flexibility at all. Without it, the evening peak runs well past firm capacity, and one more fault would overload the network.';
-  // initials
-  ini=['A','A','A'];iniCur=0;try{const l=localStorage.getItem('lc-storm-expo-last');if(l&&/^[A-Z]{3}$/.test(l))ini=l.split('');}catch(e){}
-  drawIni();const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
+  // name: starts empty for each player (it's a shared screen)
+  $('nameIn').value='';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
   setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','That\'s how it\'s done: act early, cheapest flexibility first, and turn it off when you don\'t need it.');stopDemo();}
-  setTxt('saveP',`Score ${nf(sc)} · ${fp}% in the firm zone`);show('results');mode='results';resTimer=60;idleT=0;}
-let ini=['A','A','A'],iniCur=0,resTimer=0,myRow=null;
-const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-function drawIni(){$('ini').innerHTML=ini.map((c,i)=>`<div class="slot${i===iniCur?' cur':''}"><button type="button" data-i="${i}" data-d="-1" aria-label="Previous letter">▲</button><b data-i="${i}">${c}</b><button type="button" data-i="${i}" data-d="1" aria-label="Next letter">▼</button></div>`).join('');}
-$('ini').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t)return;idleT=0;const i=+t.dataset.i;iniCur=i;
-  if(t.dataset.d){const k=ABC.indexOf(ini[i]);ini[i]=ABC[(k+ +t.dataset.d+26)%26];click();}drawIni();});
-document.addEventListener('keydown',e=>{if(mode==='results'&&!$('saveBox').hidden){if(/^[a-z]$/i.test(e.key)){ini[iniCur]=e.key.toUpperCase();iniCur=Math.min(2,iniCur+1);drawIni();}
-    else if(e.key==='Backspace'){iniCur=Math.max(0,iniCur-1);drawIni();}else if(e.key==='Enter')saveScore();idleT=0;return;}
+  setTxt('saveP',`Score ${nf(sc)} · ${fp}% in the firm zone`);show('results');mode='results';resTimer=60;idleT=0;
+  if(!noSave)setTimeout(()=>{try{$('nameIn').focus({preventScroll:true});}catch(e){}},300);}
+let resTimer=0,myRow=null;
+// Names: letters, numbers, spaces and a little punctuation, up to 16 characters, and the same rude-word filter as the
+// scoreboard (kept in ROT13 so the word list isn't plain text in the code).
+const r13=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+const BAD_SUB=r13('shpx,fuvg,phag,jnax,gjng,obyybpx,onfgneq,ovgpu,avtt,snttbg,ergneq,juber,fyhg,chffl,anmv,uvgyre,zbgures,nffubyr,nefrubyr,qvyqb,wvmm,fcnfgvp,oryyraq,abapr,cnrqb,crqb').split(',');
+const BAD_TOK=r13('qvpx,pbpx,cevpx,nefr,nff,gvgf,gvg,cvff,penc,xabo,abo,encr,snt,cnxv,pbba,puvax,xvxr,genaal,fcnm,phz,cbea,frk,nany,cbb,gheq').split(',');
+function rude(n){const t=n.toLowerCase().replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const flat=t.replace(/[^a-z]/g,'').replace(/scunthorpe|snigger|shiitake|shitake|penistone/g,'');
+  return BAD_SUB.some(w=>flat.indexOf(w)>=0)||t.split(/[^a-z]+/).some(k=>BAD_TOK.indexOf(k)>=0);}
+const cleanName=n=>String(n||'').replace(/[^\p{L}\p{N} '_.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+$('nameIn').addEventListener('input',()=>{idleT=0;resTimer=Math.max(resTimer,45);setTxt('nameMsg','');});
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveScore();}});
+document.addEventListener('keydown',e=>{if(mode==='results'){idleT=0;return;}
   if(mode==='attract'&&(e.key===' '||e.key==='Enter')){e.preventDefault();startGame();}
   if(mode==='play'&&e.key==='Escape')quit();});
 
@@ -826,7 +832,8 @@ async function sendScore(r){
   const body={game:'se',site:location.hostname||'file',id:r.id,name:r.n,mode:seMode(r.d),firm:r.firm,risk:r.risk,over:r.over,dark:r.dark,spend:r.spend,gameover:!!r.go,t:r.t};
   try{const res=await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),10000);const j=await res.json();
     if(j&&j.ok){const b=board(),x=b.find(y=>y.id===r.id);if(x){x.sent=true;setBoard(b);}netState='online';return true;}
-    // anything else (including a scoreboard that hasn't been updated to version 24 yet) is tried again later
+    if(j&&j.error==='name'){setBoard(board().filter(y=>y.id!==r.id));return true;}// the scoreboard refused the name
+    // anything else (including a scoreboard that hasn't been updated to version 25 yet) is tried again later
   }catch(e){netState='offline';}return false;}
 let sending=false;
 async function sendPending(){if(sending)return;sending=true;try{const today=todayUK();
@@ -837,9 +844,13 @@ async function fetchBoard(){const d=todayUK();
     if(j&&j.ok&&Array.isArray(j.scores)){remote={d,rows:j.scores,at:Date.now()};netState='online';}else netState='offline';}
   catch(e){netState='offline';}
   ['boardA','boardR'].forEach(id=>{const el=$(id);if(el&&el.offsetParent)renderBoard(id);});}
-function saveScore(){const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:ini.join(''),s:F.score,f:F.firm,d:todayUK(),t:Date.now(),
+function saveScore(){const nm=cleanName($('nameIn').value);
+  if(nm.length<2){setTxt('nameMsg','Type your name first (at least 2 letters).');$('nameIn').focus();return;}
+  if(rude(nm)){setTxt('nameMsg','Please choose a different name.');$('nameIn').focus();return;}
+  try{$('nameIn').blur();}catch(e){}
+  const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:nm,s:F.score,f:F.firm,d:todayUK(),t:Date.now(),
     firm:S.min.firm,risk:S.min.risk,over:S.min.over,dark:S.min.dark,spend:Math.round(spendTot()),go:!!S.over,sent:false};
-  const b=board();b.push(row);setBoard(b);try{localStorage.setItem('lc-storm-expo-last',row.n);}catch(e){}
+  const b=board();b.push(row);setBoard(b);
   myRow=row.id;$('saveBox').hidden=true;$('boardBox').hidden=false;renderBoard('boardR');resTimer=30;play('ok');sendPending();}
 function renderBoard(id){const d=todayUK(),cut=clearedAt(d);
   const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t}));
