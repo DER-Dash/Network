@@ -186,7 +186,7 @@ html.demo .app{padding-bottom:78px}
 .who.race .who-box h2{color:var(--zap)}
 .turn{position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;padding:30px;background:var(--navy);color:#fff;font:700 30px/1.2 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
 .turn svg{width:90px;height:90px;display:block;margin:0 auto 18px;fill:none;stroke:var(--zap);stroke-width:2}
-@media (orientation:portrait) and (max-width:760px){html.playing .turn{display:grid}}
+
 
 /* Co-op on a phone or tablet: your patch, your teammates, the team score */
 .team{display:flex;flex-wrap:wrap;gap:6px}
@@ -205,6 +205,7 @@ html.coop .kpi.hide-c{display:none}
   .bar{gap:8px;padding:4px 10px}.brand h1{font-size:17px}.brand svg{width:32px;height:32px}.clock b{font-size:24px}.clock small,.prog{display:none}.kpi .v{font-size:18px}.ibtn{width:38px;height:38px}
 }
 /* short screens (a phone on its side): the network gets the room; tapping a section pops its card up in the corner */
+@media (max-width:900px),(max-height:620px){.netbox{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.netbox>svg{position:static;max-width:none}}
 @media (max-height:620px){.main{grid-template-columns:1fr;grid-template-rows:1fr}.side{position:fixed;right:8px;bottom:8px;z-index:12;width:min(300px,45vw);display:block;overflow:visible;pointer-events:none}
   .side .panel{display:none}.side #secPanel.show{display:block;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:8px 12px}
   .secsub{margin:2px 0 6px;font-size:13px}.secname{font-size:19px}.bigbtn{min-height:48px;font-size:18px}.status{padding:4px 10px 0}.news{margin:2px 10px;min-height:30px;padding:3px 10px}.netbox{padding:0 4px 4px}.app{gap:4px;padding-bottom:4px}}
@@ -265,7 +266,7 @@ html.coop .kpi.hide-c{display:none}
     <div>
       <div class="ho"><small>Handover from Sam, day shift</small>Storm's coming in this evening. Kings Hill and Watt Way are overhead lines, so they'll take a battering. The hospital on Ohm Street has a standby generator, but the care home on Watt Way doesn't. Two crews on tonight.</div>
       <div class="board"><h2>Today's top 10 <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
-      <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Power Cut yourself, and get on today's board. Best with your phone sideways.</span></div>
+      <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Power Cut yourself, and get on today's board.</span></div>
       <p class="room-chip" id="roomChip" hidden></p>
       <p class="fine">© 2026 Steve Backhouse. Canyon Primary and every place in this game are made up.</p>
     </div>
@@ -309,7 +310,7 @@ html.coop .kpi.hide-c{display:none}
   </div>
 </div>
 <div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
-<div class="turn" id="turn"><div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 4a8 8 0 0 1 9 1M17 2v3h-3"/></svg>Turn your phone sideways to play</div></div>
+
 
 <script>%%SIM%%</script>
 <script>
@@ -336,10 +337,14 @@ function mineFn(){if(!CO||!CO.me)return null;const p=CO.patch||{},mine=p[CO.me]|
   return w=>mine.includes(w.f)||(w.g!=null&&mine.includes(w.g))||free.includes(w.f)||(w.g!=null&&free.includes(w.g));}
 function patchCols(){if(!CO)return null;const o={};Object.keys(CO.patch||{}).forEach((id,i)=>{(CO.patch[id]||[]).forEach(f=>{o[f]={col:CO.cols[id]||'#888'};});});return o;}
 function drawNet(force){const v=curView();if(!v)return;const pend=CO?CO.pend:null;
-  const rows=CO&&CO.rows&&innerWidth<1100?CO.rows:null;
-  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,sel,pend&&Object.keys(pend),rows,CO&&CO.patch]);
+  const small=!!(window.matchMedia&&matchMedia('(max-width:900px),(max-height:620px)').matches),cols=null;
+  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,v.par,sel,pend&&Object.keys(pend),cols,CO&&CO.patch,small]);
   if(!force&&key===lastDraw)return;lastDraw=key;
-  const box=$('netbox'),fl=$('flash');box.innerHTML=PC.draw(v,{sel,mine:mineFn(),pend,patch:patchCols(),rows});box.appendChild(fl);}
+  const box=$('netbox'),fl=$('flash');const sx=box.scrollLeft,sy=box.scrollTop;box.innerHTML=PC.draw(v,{sel,mine:mineFn(),pend,patch:patchCols(),cols});box.appendChild(fl);
+  // small screens: the diagram keeps a readable size and the box scrolls, as in the control room
+  const sv=box.querySelector('svg');if(small&&sv){const vb=sv.viewBox.baseVal,k=Math.max(.9,(box.clientWidth-10)/vb.width);sv.style.width=Math.round(vb.width*k)+'px';sv.style.height=Math.round(vb.height*k)+'px';box.scrollLeft=sx;box.scrollTop=sy;
+    // co-op: start scrolled to your own patch
+    if(CO&&CO.rows&&!CO.scrolled){CO.scrolled=true;box.scrollLeft=Math.max(0,(CO.rows[0]+1)*(1000-44)/v.n*k-20);}}}
 function strike(){const f=$('flash');f.classList.remove('zap');void f.offsetWidth;f.classList.add('zap');clearTimeout(strike.t);strike.t=setTimeout(()=>f.classList.remove('zap'),800);}
 
 function render(force){const v=curView();if(!v)return;
@@ -365,10 +370,12 @@ function drawSide(){const v=curView();if(!v)return;const F=PC.FEEDERS;
       `<button class="bigbtn" id="crewBtn" type="button"${!free||here?' disabled':''}>${here?'Crew on the job':free?'Send a crew here':'No crews free'}</button>`;}
   $('secPanel').classList.toggle('show',sel>=0);
   if($('secBox').dataset.h!==sh){$('secBox').innerHTML=sh;$('secBox').dataset.h=sh;const b=$('crewBtn');if(b)b.addEventListener('click',()=>doCmd({op:'crew',s:sel}));}}
-function drawKey(){const sym=(cls,rot)=>`<svg viewBox="0 0 34 26" class="netsvg"><line x1="0" x2="34" y1="13" y2="13" style="stroke:#2f6fd6;stroke-width:5"/><g class="swg ${cls}" transform="translate(17 13)"><rect class="sym" x="-8" y="-8" width="16" height="16" rx="3"${rot?' transform="rotate(45)"':''}/></g></svg>`;
-  $('keyBox').innerHTML=`<dl class="key"><dt>${sym('cb closed')}</dt><dd><b>Breaker</b>, closed. Trips on a fault.</dd><dt>${sym('sw closed',1)}</dt><dd><b>Switch</b>, closed. Can't break a fault.</dd>`+
-    `<dt>${sym('nop open',1)}</dt><dd><b>Open</b> switch or NOP (normally open point)</dd><dt><svg viewBox="0 0 34 26" class="netsvg"><g class="fpi" transform="translate(17 15)"><path d="M0 -10L10 8H-10Z"/></g></svg></dt><dd><b>Fault indicator</b>: fault current went through here</dd>`+
-    `<dt><svg viewBox="0 0 34 26"><line x1="0" x2="34" y1="13" y2="13" stroke="#b9b5cc" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round"/></svg></dt><dd>Off: no power</dd></dl><p class="tip" style="margin-top:8px">Line colours show which feeder is supplying each section.</p>`;}
+function drawKey(){const ln=(cls,extra)=>`<svg viewBox="0 0 34 26" class="netsvg"><line class="cond ${cls}" x1="17" x2="17" y1="0" y2="26"/>${extra||''}</svg>`;
+  $('keyBox').innerHTML=`<dl class="key"><dt>${ln('on','<g class="swg cb closed" transform="translate(17 13)"><rect class="sym" x="-8" y="-8" width="16" height="16"/></g>')}</dt><dd><b>Breaker</b>, closed. Trips on a fault.</dd>`+
+    `<dt>${ln('on','<g class="swg sw closed" transform="translate(17 13)"><rect class="sym" x="-6.5" y="-6.5" width="13" height="13"/></g>')}</dt><dd><b>Switch</b>, closed. Can't break a fault. Hollow when open.</dd>`+
+    `<dt><svg viewBox="0 0 34 26" class="netsvg"><line class="rung" x1="0" x2="34" y1="13" y2="13"/><g class="swg nop open" transform="translate(17 13)"><circle class="sym" r="7"/></g></svg></dt><dd><b>NOP</b>, normally open point to the next feeder</dd>`+
+    `<dt><svg viewBox="0 0 34 26" class="netsvg"><g class="fpi" transform="translate(17 15)"><path d="M0 -9L8 6H-8Z"/></g></svg></dt><dd><b>Fault indicator</b>: fault current went through here</dd>`+
+    `<dt>${ln('on')}</dt><dd>On, from its own feeder</dd><dt>${ln('on bf')}</dt><dd>On, backfed from another feeder</dd><dt>${ln('')}</dt><dd>Off: no power</dd></dl>`;}
 
 /* ---------- Taps on the network ---------- */
 $('netbox').addEventListener('pointerdown',e=>{if(mode!=='play'&&mode!=='coop')return;if(S&&S.demo)return;
