@@ -109,7 +109,7 @@ button{font:inherit;cursor:pointer}
 .rest li span:last-child{margin-left:auto;font-family:var(--f-mono)}
 .res .btn{margin-top:22px}
 .foot{position:fixed;right:14px;bottom:8px;font-size:12px;color:var(--navy-muted)}
-.net{position:fixed;left:14px;bottom:8px;font-size:13px;color:var(--alarm-on-navy)}
+.net{position:fixed;left:14px;bottom:8px;font-size:16px;font-weight:600;color:var(--alarm-on-navy)}
 @media (max-width:1300px){.join p{display:none}.brand h1{font-size:24px}.btn{font-size:16px;padding:10px 14px}}
 </style>
 </head>
@@ -162,8 +162,9 @@ let race={state:'idle',seq:0},players=[],srvOff=0,netOk=true,seenRes=0,firstSeen
 async function fetchJ(url,opt){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(url,{...(opt||{}),signal:ctl.signal});return await r.json();}finally{clearTimeout(t);}}
 const OLD=40*60000,raceOn=()=>race.state==='go'&&!(race.at&&Date.now()+srvOff-race.at>OLD);
 async function poll(){if(polling)return;polling=true;const t0=Date.now();
-  try{const j=await fetchJ(SCORE_URL+'?game=se&live='+ROOM);if(j&&j.ok){srvOff=j.now-(t0+Date.now())/2;race=j.race||race;players=j.players||[];netOk=true;render();}else netOk=false;}
-  catch(e){netOk=false;}finally{polling=false;$('net').hidden=netOk;}}
+  try{const j=await fetchJ(SCORE_URL+'?game=se&live='+ROOM);if(j&&j.ok&&Array.isArray(j.players)){srvOff=j.now-(t0+Date.now())/2;race=j.race||race;players=j.players;netOk=true;render();}
+    else{netOk=false;$('net').textContent="The scoreboard isn't set up for the live wall yet: deploy scoreboard version 29 (see scoreboard/README.md).";}}
+  catch(e){netOk=false;$('net').textContent="Can't reach the scoreboard: check the connection.";}finally{polling=false;$('net').hidden=netOk;}}
 async function raceDo(action){try{const j=await fetchJ(SCORE_URL,{method:'POST',body:JSON.stringify({game:'se',type:'race',room:ROOM,action})});if(j&&j.ok){race=j.race;render();}}catch(e){netOk=false;$('net').hidden=false;}setTimeout(poll,300);}
 
 // which players to show: this race's (while a race is on), otherwise everyone recent
@@ -255,7 +256,7 @@ $('goBtn').addEventListener('click',()=>raceDo('go'));
 $('endBtn').addEventListener('click',()=>{if(race.state==='go'&&!confirm('End this race? Games in progress carry on, but drop off the race.'))return;raceDo('end');});
 $('clearBtn').addEventListener('click',()=>{if(confirm('Clear the wall? Games in progress come back at their next update.')){players=[];$('grid').innerHTML='';raceDo('clear');}});
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='r')$('openBtn').click();else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
-poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);
+render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);
 window.__wall={get race(){return race;},get players(){return players;},room:ROOM};
 })();
 </script>
