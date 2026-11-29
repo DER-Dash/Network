@@ -125,7 +125,11 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .chart.netc{height:auto;aspect-ratio:1000/752;min-height:0}
 /* Power Cut tiles: squarer, so the network drawing fills them */
 .tile.pcg{width:100%;max-width:clamp(360px,46vh,600px);justify-self:center}
-.tile.pcg .clk{white-space:nowrap}
+.grid.allpc{justify-content:center;grid-template-columns:repeat(var(--cols),minmax(0,var(--pcw)))}
+.grid.allpc.n1{--cols:1;--pcw:min(78vh,760px)}.grid.allpc.n2{--cols:2;--pcw:min(70vh,700px)}
+.grid.allpc.n4{--cols:2}.grid.allpc.n6{--cols:3}.grid.allpc.n4,.grid.allpc.n6{--pcw:max(300px,calc(((100vh - 150px)/2 - 141px)/.752))}
+.grid.allpc.n9{--cols:3}.grid.allpc.n12{--cols:4}.grid.allpc.n9,.grid.allpc.n12{--pcw:max(240px,calc(((100vh - 150px)/3 - 141px)/.752))}
+.tile.pcg .meta{flex-wrap:wrap;gap:2px 10px}
 .grid.n1 .tile.pcg{max-width:min(78vh,760px)}.grid.n2 .tile.pcg{max-width:min(70vh,700px)}
 /* more players: sized so two rows (or three, past six players) fit on the screen */
 .grid.n4 .tile.pcg,.grid.n6 .tile.pcg{max-width:max(300px,calc(((100vh - 150px)/2 - 141px)/.752))}.grid.n9 .tile.pcg,.grid.n12 .tile.pcg{max-width:max(240px,calc(((100vh - 150px)/3 - 141px)/.752))}
@@ -282,7 +286,7 @@ function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='re
   if(p.state==='done')return['done',`Finished · ${p.firm}${unit(p)}`];if(p.state==='quit')return['quit','Stopped'];return(p.g==='pc'?PSTATE:STATE)[p.zone]||STATE.ok;}
 function render(){setQR();if(HOST)return;
   const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
-  g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12');
+  g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12')+(n&&ps.every(p=>p.g==='pc')?' allpc':'');
   // race controls and strip
   $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race ▾':'Start a race ▾';const GN={se:'Storm Day',pc:'Power Cut',coop:'Team game'}[race.g||'se'];
   $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';

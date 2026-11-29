@@ -137,7 +137,11 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .chart.netc{height:auto;aspect-ratio:1000/752;min-height:0}
 /* Power Cut tiles: squarer, so the network drawing fills them */
 .tile.pcg{width:100%;max-width:clamp(360px,46vh,600px);justify-self:center}
-.tile.pcg .clk{white-space:nowrap}
+.grid.allpc{justify-content:center;grid-template-columns:repeat(var(--cols),minmax(0,var(--pcw)))}
+.grid.allpc.n1{--cols:1;--pcw:min(78vh,760px)}.grid.allpc.n2{--cols:2;--pcw:min(70vh,700px)}
+.grid.allpc.n4{--cols:2}.grid.allpc.n6{--cols:3}.grid.allpc.n4,.grid.allpc.n6{--pcw:max(300px,calc(((100vh - 150px)/2 - 141px)/.752))}
+.grid.allpc.n9{--cols:3}.grid.allpc.n12{--cols:4}.grid.allpc.n9,.grid.allpc.n12{--pcw:max(240px,calc(((100vh - 150px)/3 - 141px)/.752))}
+.tile.pcg .meta{flex-wrap:wrap;gap:2px 10px}
 .grid.n1 .tile.pcg{max-width:min(78vh,760px)}.grid.n2 .tile.pcg{max-width:min(70vh,700px)}
 /* more players: sized so two rows (or three, past six players) fit on the screen */
 .grid.n4 .tile.pcg,.grid.n6 .tile.pcg{max-width:max(300px,calc(((100vh - 150px)/2 - 141px)/.752))}.grid.n9 .tile.pcg,.grid.n12 .tile.pcg{max-width:max(240px,calc(((100vh - 150px)/3 - 141px)/.752))}
@@ -186,6 +190,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .netsvg .patch{opacity:.14}
 .netsvg.compact .cond{stroke-width:6}.netsvg.compact .cond.on{stroke-width:9}.netsvg.compact .bus11{stroke-width:11}.netsvg.compact .rung{stroke-width:5}.netsvg.compact .rung.on{stroke-width:8}.netsvg.compact .swg .sym{stroke-width:3}
 .netsvg.compact .flow{stroke-width:3;stroke-dasharray:3 16}
+.netsvg.compact .fd-n{font-size:28px}.netsvg.compact .sn{font-size:25px;letter-spacing:0}.netsvg.compact text{stroke-width:6px}.netsvg.compact .home{stroke-width:.8}.netsvg.compact .pri text{font-size:18px}.netsvg.compact .pri circle{stroke-width:3}
 @media (prefers-reduced-motion:reduce){.netsvg .flow{animation:none}}
 /* co-op: the team's shared network */
 .coop{display:grid;grid-template-columns:1fr 430px;gap:18px;padding:16px 24px 24px;min-height:0}
@@ -2796,8 +2801,8 @@ function view(S){const ff=S.secs.map(x=>{const F=S.faults[x.id],c=S.crews.find(k
  * backfeed colour; dead line is grey and dashed. Breakers and switches are squares (filled closed, hollow open, red when
  * tripped); NOPs are circles. Options: compact (a wall tile: no words), sel (selected section), mine(w) (switches this
  * player can work, co-op), pend (switches waiting to operate), patch (feeder -> {col}), cols ([a,b]: crop to feeders). */
-function geo(n,C){const W=1000,M=C?10:22,cw=(W-2*M)/n,x=f=>M+cw*f+cw*(C?.5:.2);
-  const y=C?{top:0,bus:24,cb:56,sw1:282,sw2:508,end:734,mr:420,er:700,H:752}:{top:0,bus:118,cb:160,sw1:318,sw2:476,end:634,mr:442,er:606,H:654};
+function geo(n,C){const W=1000,M=C?10:22,cw=(W-2*M)/n,x=f=>M+cw*f+cw*(C?.17:.2);
+  const y=C?{top:0,bus:24,cb:92,sw1:306,sw2:520,end:734,mr:452,er:712,H:752}:{top:0,bus:118,cb:160,sw1:318,sw2:476,end:634,mr:442,er:606,H:654};
   return{W,M,cw,x,y,segs:[[y.cb,y.sw1],[y.sw1,y.sw2],[y.sw2,y.end]]};}
 const wrap=(t,n)=>{if(t.length<=n)return[t];const w=t.split(' ');let a='';const out=[];w.forEach(x=>{if((a+' '+x).trim().length>n&&a){out.push(a);a=x;}else a=(a+' '+x).trim();});out.push(a);return out.slice(0,2);};
 function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=String(v.live).split(',').map(Number),sw=v.sw||'',fl=v.fl||'',SWL=swList(n);
@@ -2821,6 +2826,7 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
   for(let f=0;f<n;f++){const x=X(f),F=FEEDERS[f],cbOn=sw[SWL.findIndex(w=>w.k==='cb'+f)]==='1';
     s+=`<line class="cond on" x1="${x}" x2="${x}" y1="${Y.bus}" y2="${Y.cb}"/>`;
     if(cbOn&&par&&own[f*3]===f)s+=`<path class="flow" d="M${x} ${Y.bus}V${Y.cb}"/>`;
+    if(C)s+=`<text class="fd-n" x="${x+20}" y="${Y.bus+44}">${esc(F.name.toUpperCase())}</text>`;
     if(!C){const lw=Math.round(F.rating*(ld[f]||0)/100*10)/10,tr=!cbOn&&(v.lock||[]).includes(f),arp=(v.ar||[]).includes(f);
       s+=`<text class="fd-n" x="${x+16}" y="${Y.bus+26}">${esc(F.name.toUpperCase())}</text>`+(tr?`<text class="tripl" x="${x+16}" y="${Y.bus+44}">TRIPPED</text>`:arp?`<text class="tripl ar" x="${x+16}" y="${Y.bus+44}">AUTO-RECLOSING</text>`:
         `<text class="fd-v${ld[f]>100?' bad':ld[f]>=90?' warn':''}" x="${x+16}" y="${Y.bus+44}">${lw}/${F.rating} MW${F.oh?' · OHL':''}</text>`);}
@@ -2833,6 +2839,10 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
       if(ow>=0&&par&&par[id]>=0){const w=SWL[par[id]],[,py]=swXY(w);
         if(w.type==='nop'){s+=`<path class="flow" d="M${x} ${py}V${ya}"/><path class="flow" d="M${x} ${py}V${yb}"/>`;}
         else s+=py<=a+1?`<path class="flow" d="M${x} ${ya}V${yb}"/>`:`<path class="flow" d="M${x} ${yb}V${ya}"/>`;}
+      if(C){const pr=sec[3]?PRIO[sec[3]]:null,lines=wrap(sec[0],14),ty=a+52,hx=x+20,hY=ty+lines.length*30-2,nh=Math.min(4,Math.ceil(sec[1]/400));
+        lines.forEach((t,k)=>{s+=`<text class="sn${ow<0?' dead':''}" x="${hx}" y="${ty+k*30}">${esc(t)}</text>`;});
+        for(let k=0;k<nh;k++)s+=`<path class="home${ow<0?' dark':''}" transform="translate(${hx+k*28} ${hY+14}) scale(2)" d="M0 8v-6l5.5-5 5.5 5v6z"/>`;
+        if(pr)s+=`<g class="pri"><circle cx="${hx+nh*28+14}" cy="${hY+20}" r="13"/><text x="${hx+nh*28+14}" y="${hY+28}">${pr.ch}</text></g>`;}
       if(!C){const pr=sec[3]?PRIO[sec[3]]:null,lines=wrap(sec[0],n>4?15:24),ty=a+40;
         lines.forEach((t,k)=>{s+=`<text class="sn${ow<0?' dead':''}" x="${x+16}" y="${ty+k*18}">${esc(t)}</text>`;});
         const hy=ty+lines.length*18;
@@ -2842,7 +2852,7 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
         const hx=x+16,hY=hy+(bf?26:12);for(let k=0;k<Math.min(4,Math.ceil(sec[1]/400));k++)s+=`<path class="home${ow<0?' dark':''}" d="M${hx+k*15} ${hY+8}v-6l5.5-5 5.5 5v6z"/>`;
         if(pr)s+=`<g class="pri"><circle cx="${hx+Math.min(4,Math.ceil(sec[1]/400))*15+9}" cy="${hY+3}" r="8"/><text x="${hx+Math.min(4,Math.ceil(sec[1]/400))*15+9}" y="${hY+7.5}">${pr.ch}</text></g>`;}
       if(fx){const by=(a+b)/2;s+=`<g class="flt${fx==='r'?' fix':''}" transform="translate(${x-(C?30:20)} ${by}) scale(${C?2.2:1.2})"><path d="M2 -9 l-7 9 h4.5 l-3 7.5 l8.5 -10 h-4.5 l3 -6.5z"/></g>`;}
-      (v.cr||[]).forEach((k,ci)=>{if(k[1]!==id||k[0]==='free')return;const cx=C?x+40+ci*10:x+30+ci*8,cy=C?(a+b)/2:a+104;
+      (v.cr||[]).forEach((k,ci)=>{if(k[1]!==id||k[0]==='free')return;const cx=C?x+44+ci*12:x+30+ci*8,cy=C?a+168:a+104;
         s+=`<g class="van ${k[0]}" transform="translate(${cx} ${cy}) scale(${C?1.6:1})"><path d="M-12 2.5V-6q0-2.5 2.5-2.5H3.5L8-3.2h2.4q1.6 0 1.6 1.6V2.5Z"/><circle cx="-6.5" cy="3" r="2.4"/><circle cx="6.5" cy="3" r="2.4"/></g>`;
         if(!C)s+=`<text class="vt" x="${cx+18}" y="${cy+4}">${k[0]==='go'?'on the way':k[0]==='patrol'?'patrolling':k[0]==='wait'?'waiting':'repairing'}${k[0]!=='wait'?' · '+k[2]+'m':''}</text>`;});
       s+='</g>';}}
@@ -2907,6 +2917,7 @@ const CSS=`.netsvg{display:block;width:100%;height:100%;font-family:var(--f-body
 .netsvg .patch{opacity:.14}
 .netsvg.compact .cond{stroke-width:6}.netsvg.compact .cond.on{stroke-width:9}.netsvg.compact .bus11{stroke-width:11}.netsvg.compact .rung{stroke-width:5}.netsvg.compact .rung.on{stroke-width:8}.netsvg.compact .swg .sym{stroke-width:3}
 .netsvg.compact .flow{stroke-width:3;stroke-dasharray:3 16}
+.netsvg.compact .fd-n{font-size:28px}.netsvg.compact .sn{font-size:25px;letter-spacing:0}.netsvg.compact text{stroke-width:6px}.netsvg.compact .home{stroke-width:.8}.netsvg.compact .pri text{font-size:18px}.netsvg.compact .pri circle{stroke-width:3}
 @media (prefers-reduced-motion:reduce){.netsvg .flow{animation:none}}`;
 
 return{FEEDERS,PRIO,COLS,make,step,act,view,draw,hint,bot,score,grade,supPct,fmtT,nf,swName,swList,isolated,hashStr,rngFrom,CSS,df,
@@ -2991,7 +3002,7 @@ function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='re
   if(p.state==='done')return['done',`Finished · ${p.firm}${unit(p)}`];if(p.state==='quit')return['quit','Stopped'];return(p.g==='pc'?PSTATE:STATE)[p.zone]||STATE.ok;}
 function render(){setQR();if(HOST)return;
   const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
-  g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12');
+  g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12')+(n&&ps.every(p=>p.g==='pc')?' allpc':'');
   // race controls and strip
   $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race ▾':'Start a race ▾';const GN={se:'Storm Day',pc:'Power Cut',coop:'Team game'}[race.g||'se'];
   $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';
