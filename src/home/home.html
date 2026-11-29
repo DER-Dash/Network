@@ -521,5 +521,11 @@ footer p{margin:0}
     <p>Blackout Canyon and every place in these games are made up.</p>
   </div>
 </footer>
+<script>
+// Five quick taps on the logo open the exhibition page (/stand/). The logo only links back to this page, so its taps
+// don't reload it here.
+(function(){var l=document.querySelector('.top .logo');if(!l)return;var n=0,t=null;
+  l.addEventListener('click',function(e){e.preventDefault();n++;clearTimeout(t);t=setTimeout(function(){n=0;},1500);if(n>=5){n=0;location.href='stand/';}});})();
+</script>
 </body>
 </html>
