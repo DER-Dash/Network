@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
 <meta property="og:title" content="Watts Up Games: keep the lights on in Blackout Canyon">
-<meta property="og:description" content="Free browser games about running an electricity network: Losing Control, Fault Lines, Gatekeeper and Power Cut.">
+<meta property="og:description" content="Three free browser games about running an electricity network: Losing Control, Fault Lines and Gatekeeper.">
 <meta property="og:url" content="https://www.wattsupelectricity.co.uk/">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-games.png">
 <meta name="theme-color" content="#0B1F3A">
@@ -27,7 +27,7 @@
 :root{
   --navy:#0B1F3A; --navy-2:#13305a; --zap:#FFC928; --zap-2:#FFD23F; --navy-ink:#ffffff; --navy-muted:#c3cee0;
   --bg:#f3f1ea; --panel:#ffffff; --ink:#14203a; --muted:#56607a; --rule:#e0dccf;
-  --c-lc:#2f7fd6; --c-fl:#dc5a24; --c-gk:#2c8a57; --c-pc:#6a48d6;
+  --c-lc:#2f7fd6; --c-fl:#dc5a24; --c-gk:#2c8a57;
   --sky:#cfe7f7; --sky-2:#eaf5fc; --rock:#e7955a; --rock-2:#d0743f; --rock-3:#f4b27e; --grass:#8fc27f; --grass-2:#6fae63;
   --outline:#0B1F3A; --win:#FFD23F;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
@@ -37,7 +37,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0c1424; --panel:#152238; --ink:#e9eef7; --muted:#a3afc6; --rule:#263552;
-    --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886; --c-pc:#a48cff;
+    --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886;
     --sky:#1f3a5e; --sky-2:#18304f; --rock:#b9683a; --rock-2:#9a5330; --rock-3:#cf8452; --grass:#4f8a4a; --grass-2:#3f7540;
     --outline:#050d1a;
     color-scheme:dark;
@@ -45,7 +45,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#0c1424; --panel:#152238; --ink:#e9eef7; --muted:#a3afc6; --rule:#263552;
-  --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886; --c-pc:#a48cff;
+  --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886;
   --sky:#1f3a5e; --sky-2:#18304f; --rock:#b9683a; --rock-2:#9a5330; --rock-3:#cf8452; --grass:#4f8a4a; --grass-2:#3f7540;
   --outline:#050d1a;
   color-scheme:dark;
@@ -107,10 +107,7 @@ img,svg{display:block;max-width:100%}
 @media (max-width:660px){.grid{grid-template-columns:1fr}}
 .card{--c:var(--c-lc);display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--rule);border-radius:20px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(11,31,58,.14);border-color:var(--c)}
-.card.fl{--c:var(--c-fl)}.card.gk{--c:var(--c-gk)}.card.pc{--c:var(--c-pc)}
-/* Power Cut: the quick game, across the whole row (art beside the words on wide screens) */
-.card.wide{grid-column:1/-1}.card.pc .art{background:#3b4a6b}
-@media (min-width:981px){.card.wide{flex-direction:row}.card.wide .art{flex:0 0 42%;border-bottom:0;border-right:3px solid var(--outline);display:flex;align-items:center}.card.wide .card-b{padding:26px 30px}}
+.card.fl{--c:var(--c-fl)}.card.gk{--c:var(--c-gk)}
 .art{position:relative;background:var(--sky);border-bottom:3px solid var(--outline)}
 .art svg{width:100%;height:auto}
 .badge-unused{position:absolute;left:14px;top:14px;background:var(--navy);color:#fff;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:8px;border:2px solid var(--zap)}
@@ -276,7 +273,7 @@ footer p{margin:0}
   <div class="wrap">
     <div class="sec-h">
       <h2 id="gamesT">Choose your game</h2>
-      <p>Three jobs from a real distribution network, turned into games, plus Power Cut, a four-minute switching game. Each one plays in your browser, on a phone or a computer.</p>
+      <p>Three jobs from a real distribution network, turned into games. Each one plays in your browser, on a phone or a computer.</p>
     </div>
     <div class="grid">
 
@@ -483,43 +480,6 @@ footer p{margin:0}
         </div>
       </article>
 
-      <!-- Power Cut -->
-      <article class="card pc wide">
-        <div class="art">
-          <svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a storm: lightning strikes an overhead line, the houses on that street go dark, and a crew van heads out while the next street stays lit">
-            <rect width="400" height="240" fill="#3b4a6b"/>
-            <!-- storm clouds and the strike -->
-            <g fill="#8d97b0" class="ol"><path d="M40 52 a22 22 0 0 1 40 -14 a26 26 0 0 1 48 6 a18 18 0 0 1 4 34 h-88 a16 16 0 0 1 -4 -26z"/><path d="M230 44 a20 20 0 0 1 36 -12 a24 24 0 0 1 44 6 a16 16 0 0 1 2 30 h-80 a14 14 0 0 1 -2 -24z"/></g>
-            <path d="M104 80 l-14 30 h12 l-10 26 26 -36 h-12 l10 -20z" fill="#FFD23F" class="ol blink" stroke-width="2"/>
-            <path d="M0 196 C100 188 200 192 300 188 C340 186 370 190 400 188 V240 H0Z" fill="#4f7d4a" class="ol"/>
-            <!-- overhead line on poles -->
-            <g class="ol" fill="#9a6a45"><rect x="30" y="118" width="8" height="74"/><rect x="146" y="118" width="8" height="74"/><rect x="262" y="118" width="8" height="74"/><rect x="378" y="118" width="8" height="74"/></g>
-            <g stroke="#0B1F3A" stroke-width="3"><path d="M22 122 h24 M138 122 h24 M254 122 h24 M370 122 h24"/></g>
-            <path d="M34 124 Q92 136 150 124" fill="none" stroke="#1b6a8a" stroke-width="3" stroke-dasharray="4 5"/>
-            <path d="M150 124 Q208 136 266 124 Q324 136 382 124" fill="none" stroke="#5db3d6" stroke-width="3.5"/>
-            <circle cx="150" cy="124" r="7" fill="#fff" class="ol" stroke-width="2.5"/>
-            <!-- dark street, lit street -->
-            <g class="ol"><path d="M44 196 v-26 l16 -14 16 14 v26z" fill="#6b6f84"/><path d="M84 196 v-26 l16 -14 16 14 v26z" fill="#6b6f84"/></g>
-            <g fill="#2a2f45"><rect x="54" y="176" width="12" height="10"/><rect x="94" y="176" width="12" height="10"/></g>
-            <g class="ol"><path d="M290 196 v-26 l16 -14 16 14 v26z" fill="#e9c46a"/><path d="M330 196 v-26 l16 -14 16 14 v26z" fill="#e9c46a"/></g>
-            <g fill="#FFD23F"><rect x="300" y="176" width="12" height="10" class="blink"/><rect x="340" y="176" width="12" height="10"/></g>
-            <!-- the crew van on its way -->
-            <g transform="translate(196 196)"><g class="bob"><path d="M-30 0 v-18 q0-6 6-6 h32 l12 12 h6 q4 0 4 4 v8z" fill="#FFC928" class="ol"/><path d="M12 -22 l9 9 h-9z" fill="#cfe6ff" class="ol" stroke-width="2"/><circle cx="-16" cy="2" r="6" fill="#0B1F3A" class="ol"/><circle cx="14" cy="2" r="6" fill="#0B1F3A" class="ol"/></g></g>
-          </svg>
-        </div>
-        <div class="card-b">
-          <p class="kind">Four-minute switching game</p>
-          <h3>Power Cut</h3>
-          <p>A storm hits Canyon Primary's 11 kV network one evening. When a breaker trips, follow the fault indicators, open the switches either side of the fault, then backfeed everyone else from the next feeder before you send a crew to fix it. Every minute a home is off counts against you.</p>
-          <ul class="feat">
-            <li>Breakers, switches, normally open points and auto-reclose, drawn like the control room</li>
-            <li>A new storm every day, with today's top 10</li>
-            <li>Team games on a live wall: up to six players run one network together</li>
-          </ul>
-          <div class="go"><a class="btn btn-play" href="powercut/">Play Power Cut →</a></div>
-        </div>
-      </article>
-
     </div>
   </div>
 </section>
@@ -536,7 +496,7 @@ footer p{margin:0}
       </svg>
       <div>
         <h2 id="canT">Welcome to Blackout Canyon</h2>
-        <p>Losing Control, Fault Lines and Gatekeeper share one made-up network: the Steve Towers grid supply point, the Blackout Canyon 33 kV substation, and the primaries at Hertz House, Shocking Place, Ohm No and Joule Street (and, on some shifts, Kilowatt Close), with links to Ampy Place and Watts This. The places are invented. The switching, the faults and the trade-offs are based on how real distribution networks are run.</p>
+        <p>All three games share one made-up network: the Steve Towers grid supply point, the Blackout Canyon 33 kV substation, and the primaries at Hertz House, Shocking Place, Ohm No and Joule Street (and, on some shifts, Kilowatt Close), with links to Ampy Place and Watts This. The places are invented. The switching, the faults and the trade-offs are based on how real distribution networks are run.</p>
       </div>
     </div>
   </div>

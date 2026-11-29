@@ -25,7 +25,8 @@ def sim():
     return s.replace("if(typeof module!=='undefined')module.exports=PC;",'').replace('</script','<\\/script')
 def netcss():
     s=rd('sim.js');a=s.index('const CSS=`')+len('const CSS=`');return s[a:s.index('`;',a)]
-LIVE_META=f'''<link rel="canonical" href="{URL}">
+LIVE_META=f'''<meta name="robots" content="noindex">
+<link rel="canonical" href="{URL}">
 <meta name="description" content="Power Cut: a storm hits Canyon Primary's 11 kV network. Find the fault, isolate it, backfeed from the next feeder and send a crew. A Watts Up game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">

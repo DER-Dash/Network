@@ -21,7 +21,8 @@ def fonts():
         b=base64.b64encode(open(os.path.join(HERE,'fonts',f),'rb').read()).decode()
         out.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2')}}")
     return '\n'.join(out)
-LIVE_META=f'''<link rel="canonical" href="{URL}">
+LIVE_META=f'''<meta name="robots" content="noindex">
+<link rel="canonical" href="{URL}">
 <meta name="description" content="Storm Day: keep Blackout Canyon inside its firm capacity through a storm, using batteries, a gas engine, demand response and curtailment. A Watts Up game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">

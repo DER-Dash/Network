@@ -174,3 +174,10 @@ exec(compile(open(os.path.join(HERE,'storm','build.py'),encoding='utf-8').read()
 
 # ---- Power Cut, the switching exhibition edition: its own page at /powercut/ (sources in src/powercut) ----
 exec(compile(open(os.path.join(HERE,'powercut','build.py'),encoding='utf-8').read(),os.path.join(HERE,'powercut','build.py'),'exec'),{'__file__':os.path.join(HERE,'powercut','build.py'),'__name__':'pc_build'})
+
+# ---- The exhibition stand page at /stand/: Power Cut, Storm Day and the live wall. Not linked from anywhere, noindex. ----
+_st=open(os.path.join(HERE,'stand','stand.html'),encoding='utf-8').read()
+_ns={'__file__':os.path.join(HERE,'storm','build.py'),'__name__':'stand_fonts'}
+_fsrc=open(os.path.join(HERE,'storm','build.py'),encoding='utf-8').read().split("LIVE_META=")[0]
+exec(compile(_fsrc,'storm_fonts','exec'),_ns)
+wr('stand/index.html',_st.replace('%%FONTS%%',_ns['fonts']()))
