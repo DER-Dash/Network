@@ -1181,3 +1181,18 @@ html.kiosk .home-btn{display:none!important}
   .tip.mini .tk::after{content:" · tap to read";color:var(--brand-ink);letter-spacing:.04em;text-transform:none;font-family:var(--f-body);font-weight:600}
   html.als-open .tip{display:none}
 }
+
+/* ---------- Phones on their side: the diagram gets the height ---------- */
+@media (max-height:500px) and (orientation:landscape){
+  html.in-shift:not(.kiosk) .bar{position:static}
+  .mscroll{max-height:calc(100dvh - 150px)}
+  .p-mimic .legend{display:none}
+  .banner.mini{width:min(560px,56vw)}
+  /* the start screen fits the height */
+  .k-in{gap:2.5vh}
+  .k-intro .wu-lock svg{width:clamp(56px,16vh,120px)}
+  .k-intro .wu-lock b{font-size:clamp(40px,13vh,96px)}
+  .k-q{font-size:clamp(24px,8vh,56px)}
+}
+.orient-hint{position:fixed;z-index:14;left:50%;top:12px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--brand);color:var(--brand-ink);border:2px solid var(--zap);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+.orient-hint[hidden]{display:none}

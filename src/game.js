@@ -635,7 +635,9 @@ const sfx={
   ar(){clunk();tone(520,.08,.35,'triangle',.05);},
   ring(){[0,.16,.5,.66].forEach(d=>tone(1250,.11,d,'sine',.035));}
 };
-function play(k){if(S&&S.silent)return;try{sfx[k]&&sfx[k]();}catch(e){}}
+function play(k){if(S&&S.silent)return;try{sfx[k]&&sfx[k]();}catch(e){}if(k==='trip')buzz([180,90,180]);}
+// a short vibration on phones that support it, with the sound on (not in the demo)
+function buzz(p){try{if(PHONE&&SND.on&&S&&!S.demo&&navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function humTo(level){const a=SND.ctx;if(!a)return;try{
   if(!SND.hum){const g=a.createGain();g.gain.value=0;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
     const o1=a.createOscillator();o1.frequency.value=100;const o2=a.createOscillator();o2.type='triangle';o2.frequency.value=200;const g2=a.createGain();g2.gain.value=.4;
@@ -1413,6 +1415,11 @@ function showMe(){const off=PIDS.filter(p=>S.sup[p]==='off'),out=[];
   return out.filter(k=>SELBOX[k]).slice(0,4);}
 // On a phone the banner starts as two lines with Show me, More and Resume, so the diagram stays in view
 function bannerMini(on){const b=$('banner');b.classList.toggle('mini',!!on&&PHONE);const m=$('bnMore');m.hidden=!PHONE;m.textContent=b.classList.contains('mini')?'More':'Less';m.setAttribute('aria-expanded',String(!b.classList.contains('mini')));}
+// A phone on its side at the start of a shift: bring the diagram to the top, and say once that it plays best upright
+function sideStart(){setTimeout(()=>{const pm=$('pMimic');if(pm)window.scrollTo({top:pm.getBoundingClientRect().top+window.scrollY-4});},60);
+  let seen=false;try{seen=!!localStorage.getItem('lc-orient-hint');localStorage.setItem('lc-orient-hint','1');}catch(e){}if(seen)return;
+  const h=document.createElement('div');h.className='orient-hint';h.setAttribute('role','status');h.textContent='Tip: Losing Control plays best with your phone upright';
+  document.body.appendChild(h);const go=()=>h.remove();h.addEventListener('click',go);setTimeout(go,6000);}
 function hideBanner(){$('banner').hidden=true;}
 function tidyFindCta(){const c=document.querySelector('#bannerMsg .find-cta');if(!c)return;const b=c.querySelector('[data-find]');if(!b||!canFind(...lfP(b.dataset.find)))c.remove();}
 
@@ -2275,7 +2282,7 @@ function drawChart(){
   s+=`<path class="capN1" d="${stepPath(n=>Math.max(0,n-1)*R)}"/><path class="capN1" d="${stepPath(n=>-Math.max(0,n-1)*R)}"/>`;
   s+=`<path class="fc" d="${pts.map((p,i)=>(i?'L':'M')+X(p.m).toFixed(1)+' '+Yv(clamp(p.fc,-Y,Y)).toFixed(1)).join(' ')}"/>`;
   if(S.hist.length)s+=`<path class="hist" d="${S.hist.map((h,i)=>(i?'L':'M')+X(h.m).toFixed(1)+' '+Yv(clamp(h.net,-Y,Y)).toFixed(1)).join(' ')}"/>`;
-  const xn=X(S.t);s+=`<line class="nowl" x1="${xn}" x2="${xn}" y1="${T}" y2="${H-B}"/><text class="ax" x="${xn+4}" y="${T+9}" style="fill:var(--ink)">now</text>`;
+  const xn=X(S.t);s+=`<line class="nowl" x1="${xn}" x2="${xn}" y1="${T}" y2="${H-B}"/><text class="ax" x="${xn+4}" y="${xn<L+90?T+26:T+9}" style="fill:var(--ink)">now</text>`;
   if(END>x0&&END<x0+span)s+=`<line class="g0" x1="${X(END)}" x2="${X(END)}" y1="${T}" y2="${H-B}" style="stroke-dasharray:2 3"/><text class="ax" x="${X(END)-4}" y="${T+9}" text-anchor="end">shift ends</text>`;
   const ch=$('chart');ch.setAttribute('viewBox',`0 0 ${W} ${H}`);ch.innerHTML=s;
 }
@@ -2340,7 +2347,7 @@ const SPEND_L={arm:'Availability fees for armed flex',use:'Armed flex switching 
 function render(force){
   {let n=0;PIDS.forEach(p=>LF[p].forEach((v,i)=>[0,1].forEach(s=>{if(secFeed(p,i,s)===null)n+=custOf(p,i,s);})));
    txt('kOff',nf(n));const b=$('kOffBox');if(b)b.classList.toggle('bad',n>0);}
-  {const r=document.documentElement,on=!!(S.running&&!S.ended);if(r.classList.contains('in-shift')!==on){r.classList.toggle('in-shift',on);if(!on)setBar(false);}}
+  {const r=document.documentElement,on=!!(S.running&&!S.ended);if(r.classList.contains('in-shift')!==on){r.classList.toggle('in-shift',on);if(!on)setBar(false);if(on&&PHONE&&SIDEQ.matches)sideStart();}}
   txt('clock',fmtT(S.t));txt('kSpend',gbp(spendOf(S.cost)));txt('kInc',String(S.incidents));$('kInc').classList.toggle('bad',S.incidents>0);
   {const n=S.sec?S.sec.n:S.n,abs=S.sec?S.sec.abs:Math.abs(S.net||0),live=S.tx.filter(t=>!t.out),maxL=live.length?Math.max(...live.map(t=>t.L)):0;let fv,fs,fc,dt;
     if(n>=2){const cap=(n-1)*R,hd=cap-abs;fv=`${Math.round(abs)} / ${cap} MW`;
