@@ -25,10 +25,10 @@ def fonts():
         out.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{d}) format('woff2')}}")
     return '\n'.join(out)
 LIVE_META=f'''<link rel="canonical" href="{URL}">
-<meta name="description" content="Losing Control's generation shifts: keep Blackout Canyon inside its firm capacity on a sunny Sunday, a storm day and a cold Thursday, using batteries, a gas engine, demand response and curtailment. A Watts Up game.">
+<meta name="description" content="Firm Capacity: keep Blackout Canyon inside its firm capacity on a sunny Sunday, a storm day and a cold Thursday, using batteries, a gas engine, demand response and curtailment. A Watts Up game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
-<meta property="og:title" content="Losing Control · Generation">
+<meta property="og:title" content="Firm Capacity · Watts Up">
 <meta property="og:description" content="Keep it in the green: balance generation and flexibility to keep Blackout Canyon inside firm capacity.">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-image.png">

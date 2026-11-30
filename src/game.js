@@ -20,8 +20,8 @@ const CFG=GAME==='fc'?{start:300,end:1380,rate:2.25,pre:'fcg-',salt:'fcg1',def:'
     box:'<b>Prefer switching?</b> Try the control room shifts: switch, transfer and restore supply across Blackout Canyon\'s substations through faults and planned work.',cta:'Control room shifts →'}}
   :{start:480,end:1200,rate:1.5,pre:'fc4-',salt:'fc5',def:'mesh',tag:'Control room',docTitle:'Losing Control',site:CR_URL,
     band:'Control room · keeping Blackout Canyon switched on. Mostly.',eyebrow:'Control room · Blackout Canyon 33 kV',h2:'Run the Blackout Canyon network',
-    board:'Control room',share:'Losing Control',other:{url:FC_URL,hdr:'Generation shifts →',foot:'Play the generation shifts',
-    box:'<b>Prefer generation?</b> Try the generation shifts: balance solar, wind, batteries and flexibility to keep the transformers inside their rating.',cta:'Generation shifts →'}};
+    board:'Control room',share:'Losing Control',other:{url:FC_URL,hdr:'Firm Capacity →',foot:'Play Firm Capacity, our generation game',
+    box:'<b>Prefer generation?</b> Try Firm Capacity, our generation game: balance solar, wind, batteries and flexibility to keep the transformers inside their rating.',cta:'Play Firm Capacity →'}};
 // Domain lock: the published pages only run on der-dash.github.io and wattsupelectricity.co.uk. build.py turns SITE_LOCK on for the
 // GitHub Pages copies; the standalone copies in build/ (tests, previews) stay unlocked.
 const HOME_HOST='www.wattsupelectricity.co.uk',SITE_LOCK=false;
@@ -2656,9 +2656,9 @@ function startSheet(){
   // The start screen: the same look as the generation shifts' menu (src/gen): full-screen navy, big headline, numbered how-to
   $('overlay').classList.add('start-ov');
   $('sheet').innerHTML=`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span>Watts <b>Up</b></span></div>
-    <nav class="gmodes" aria-label="Kind of shift"><a class="gmode" href="${modeHref('cr')}" target="_top" aria-current="${GAME==='cr'?'page':'false'}"><b>Control room</b><span>Switching, faults and field crews</span></a><a class="gmode" href="${modeHref('fc')}" target="_top" aria-current="${GAME==='fc'?'page':'false'}"><b>Generation</b><span>Generation, batteries and flexibility</span></a></nav></div>
+    </div>
   <div class="st-grid"><div class="st-l">
-    <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'} shifts</p>
+    <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'}</p>
     <h2 class="st-h">${GAME==='cr'?'Keep the<br><span>lights on</span>':'Keep it in<br>the <span>green</span>'}</h2>
     <p class="st-lede">${GAME==='cr'?"You're on shift in the Blackout Canyon control room. Switch, transfer and restore supply through faults, planned work and peak demand.":"You're the DSO on shift. Keep Blackout Canyon inside firm capacity."}</p>
     ${mainAction()}</div>

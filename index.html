@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
 <meta property="og:title" content="Watts Up Games: keep the lights on in Blackout Canyon">
-<meta property="og:description" content="Three free browser games about running an electricity network: Losing Control, Fault Lines and Gatekeeper.">
+<meta property="og:description" content="Four free browser games about running an electricity network: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.">
 <meta property="og:url" content="https://www.wattsupelectricity.co.uk/">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-games.png">
 <meta name="theme-color" content="#0B1F3A">
@@ -27,7 +27,7 @@
 :root{
   --navy:#0B1F3A; --navy-2:#13305a; --zap:#FFC928; --zap-2:#FFD23F; --navy-ink:#ffffff; --navy-muted:#c3cee0;
   --bg:#f3f1ea; --panel:#ffffff; --ink:#14203a; --muted:#56607a; --rule:#e0dccf;
-  --c-lc:#2f7fd6; --c-fl:#dc5a24; --c-gk:#2c8a57;
+  --c-lc:#2f7fd6; --c-fl:#dc5a24; --c-gk:#2c8a57; --c-fc:#d48c00;
   --sky:#cfe7f7; --sky-2:#eaf5fc; --rock:#e7955a; --rock-2:#d0743f; --rock-3:#f4b27e; --grass:#8fc27f; --grass-2:#6fae63;
   --outline:#0B1F3A; --win:#FFD23F;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
@@ -37,7 +37,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0c1424; --panel:#152238; --ink:#e9eef7; --muted:#a3afc6; --rule:#263552;
-    --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886;
+    --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886; --c-fc:#ffbf2e;
     --sky:#1f3a5e; --sky-2:#18304f; --rock:#b9683a; --rock-2:#9a5330; --rock-3:#cf8452; --grass:#4f8a4a; --grass-2:#3f7540;
     --outline:#050d1a;
     color-scheme:dark;
@@ -45,7 +45,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#0c1424; --panel:#152238; --ink:#e9eef7; --muted:#a3afc6; --rule:#263552;
-  --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886;
+  --c-lc:#6fb0ff; --c-fl:#ff8a55; --c-gk:#52b886; --c-fc:#ffbf2e;
   --sky:#1f3a5e; --sky-2:#18304f; --rock:#b9683a; --rock-2:#9a5330; --rock-3:#cf8452; --grass:#4f8a4a; --grass-2:#3f7540;
   --outline:#050d1a;
   color-scheme:dark;
@@ -102,12 +102,12 @@ img,svg{display:block;max-width:100%}
 .sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
 .sec-h h2{margin:0;font:800 clamp(32px,4.4vw,48px)/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .sec-h p{margin:0;max-width:32em;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 @media (max-width:980px){.grid{grid-template-columns:1fr 1fr}}
 @media (max-width:660px){.grid{grid-template-columns:1fr}}
 .card{--c:var(--c-lc);display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--rule);border-radius:20px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(11,31,58,.14);border-color:var(--c)}
-.card.fl{--c:var(--c-fl)}.card.gk{--c:var(--c-gk)}
+.card.fl{--c:var(--c-fl)}.card.gk{--c:var(--c-gk)}.card.fcap{--c:var(--c-fc)}
 .art{position:relative;background:var(--sky);border-bottom:3px solid var(--outline)}
 .art svg{width:100%;height:auto}
 .badge-unused{position:absolute;left:14px;top:14px;background:var(--navy);color:#fff;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:8px;border:2px solid var(--zap)}
@@ -180,7 +180,7 @@ footer p{margin:0}
     <div>
       <p class="eyebrow">Watts Up games</p>
       <h1>Keep the lights on in <em>Blackout Canyon</em></h1>
-      <p class="lede">Free browser games about running an electricity network. Take the control room through a stormy shift, track down a fault on a feeder, or decide who gets connected over the next ten years.</p>
+      <p class="lede">Free browser games about running an electricity network. Take the control room through a stormy shift, keep the network in the green with generation and flexibility, track down a fault on a feeder, or decide who gets connected over the next ten years.</p>
       <div class="cta">
         <a class="btn btn-zap" href="#games">Choose a game ↓</a>
         <a class="btn btn-ghost" href="demo/">▶ Watch the demo</a>
@@ -273,7 +273,7 @@ footer p{margin:0}
   <div class="wrap">
     <div class="sec-h">
       <h2 id="gamesT">Choose your game</h2>
-      <p>Three jobs from a real distribution network, turned into games. Each one plays in your browser, on a phone or a computer.</p>
+      <p>Four jobs from a real distribution network, turned into games. Each one plays in your browser, on a phone or a computer.</p>
     </div>
     <div class="grid">
 
@@ -335,9 +335,50 @@ footer p{margin:0}
           <ul class="feat">
             <li>Shifts from a quiet Monday to storms and busbar faults</li>
             <li>A daily challenge, a career and a scoreboard</li>
-            <li>Generation shifts: balance solar, wind, batteries and flexibility</li>
+            <li>Faults, field crews and mobile generators</li>
           </ul>
           <div class="go"><a class="btn btn-play" href="control-room/">Play Losing Control →</a></div>
+        </div>
+      </article>
+
+      <!-- Firm Capacity -->
+      <article class="card fcap">
+        <div class="art">
+          <svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a solar farm, a wind turbine and a battery feeding a town, with a big gauge whose needle sits in the green zone">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="60" cy="46" r="22" fill="#FFD23F" class="ol"/>
+            <path d="M0 178 C90 166 170 172 250 168 C320 164 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- solar farm -->
+            <g transform="translate(22 150)"><g class="ol"><path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/><path d="M48 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/></g>
+              <path d="M6 11 h40 M54 11 h40" stroke="#9cc3f0" stroke-width="2"/><path d="M16 22 v10 M36 22 v10 M64 22 v10 M84 22 v10" class="ol"/></g>
+            <!-- wind turbine -->
+            <g transform="translate(150 70)"><path d="M-3 104 L0 24 L3 104Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 24)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g></g>
+            <!-- battery -->
+            <g transform="translate(186 138)"><rect x="0" y="6" width="36" height="42" rx="6" fill="#a68bff" class="ol"/><rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 13 l-8 15 h7 l-3 13 10 -17 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/></g>
+            <!-- the gauge: firm zone in green -->
+            <g transform="translate(316 116)">
+              <path d="M-62 0 A62 62 0 0 1 62 0" fill="none" stroke="#f6d6d1" stroke-width="18"/>
+              <path d="M-48 -40 A62 62 0 0 1 48 -40" fill="none" stroke="#f5e6c6" stroke-width="18"/>
+              <path d="M-30 -54 A62 62 0 0 1 30 -54" fill="none" stroke="#52b886" stroke-width="18"/>
+              <path d="M-71 0 A71 71 0 0 1 71 0" fill="none" class="ol"/><path d="M-53 0 A53 53 0 0 1 53 0" fill="none" class="ol"/>
+              <g class="bob"><path d="M0 0 L8 -50" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/></g><circle r="9" fill="#0B1F3A" class="ol"/>
+              <rect x="-58" y="14" width="116" height="26" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="0" y="32" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#FFD23F" letter-spacing="1" textLength="96" lengthAdjust="spacingAndGlyphs">IN THE GREEN</text>
+            </g>
+          </svg>
+        </div>
+        <div class="card-b">
+          <p class="kind">Generation and flexibility</p>
+          <h3>Firm Capacity</h3>
+          <p>Keep Blackout Canyon inside its firm capacity, so it could lose a transformer and still keep the lights on. Sun, wind and demand swing all day: call on batteries, a gas engine and demand response, curtail solar and wind, and spend as little as you can.</p>
+          <ul class="feat">
+            <li>Eighteen days, from a sunny Sunday to a two-day storm</li>
+            <li>A daily challenge, a career and a scoreboard</li>
+            <li>Arm flexibility to switch in by itself when a transformer trips</li>
+          </ul>
+          <div class="go"><a class="btn btn-play" href="generation/">Play Firm Capacity →</a></div>
         </div>
       </article>
 
@@ -496,7 +537,7 @@ footer p{margin:0}
       </svg>
       <div>
         <h2 id="canT">Welcome to Blackout Canyon</h2>
-        <p>All three games share one made-up network: the Steve Towers grid supply point, the Blackout Canyon 33 kV substation, and the primaries at Hertz House, Shocking Place, Ohm No and Joule Street (and, on some shifts, Kilowatt Close), with links to Ampy Place and Watts This. The places are invented. The switching, the faults and the trade-offs are based on how real distribution networks are run.</p>
+        <p>All four games share one made-up network: the Steve Towers grid supply point, the Blackout Canyon 33 kV substation, and the primaries at Hertz House, Shocking Place, Ohm No and Joule Street (and, on some shifts, Kilowatt Close), with links to Ampy Place and Watts This. The places are invented. The switching, the faults and the trade-offs are based on how real distribution networks are run.</p>
       </div>
     </div>
   </div>

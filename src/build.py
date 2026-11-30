@@ -33,7 +33,7 @@ def standalone(game=None):
     return head+css+'</style>\n\n'+b+'\n<script>\n'+j+'</script>\n'
 
 META={
- 'cr':dict(desc="Losing Control, a Watts Up control-room game: switch, transfer and restore supply across Blackout Canyon's substations through faults, planned work and peak demand, or balance generation and flexibility to keep its transformers inside firm capacity.",
+ 'cr':dict(desc="Losing Control, a Watts Up control-room game: switch, transfer and restore supply across Blackout Canyon's substations through faults, planned work and peak demand.",
    url='https://www.wattsupelectricity.co.uk/control-room/',title='Losing Control',
    alt='Losing Control by Watts Up: a network diagram with interconnectors to Ampy Place and Watts This',
    manifest='manifest.webmanifest',apple='../icons/cr-apple-180.png'),

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Losing Control · Generation</title>
+<title>Firm Capacity</title>
 <meta name="theme-color" content="#0B1F3A">
 %%META%%<style>
 %%FONTS%%
@@ -148,7 +148,7 @@
 <div class="app" id="app">
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
-      <div><p class="co">Watts Up Electricity Distribution</p><h1>Losing Control · <span id="hTitle">Generation</span></h1></div></div>
+      <div><p class="co">Watts Up Electricity Distribution</p><h1>Firm Capacity · <span id="hTitle">Generation</span></h1></div></div>
     <div class="clock"><b id="clock" class="num">05:00</b><small id="hWhen"></small><div class="prog"><i id="prog"></i></div></div>
     <div class="kpis">
       <div class="kpi firm" id="kFirmBox"><span class="k">In firm zone</span><span class="v" id="kFirm">–</span></div>
@@ -194,11 +194,11 @@
   <div class="mn">
     <div class="mn-top">
       <div class="att-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><div class="wu">Watts <span>Up</span></div></div>
-      <nav class="gmodes" aria-label="Kind of shift"><a class="gmode" href="../control-room/" target="_top" aria-current="false"><b>Control room</b><span>Switching, faults and field crews</span></a><a class="gmode" href="./" target="_top" aria-current="page"><b>Generation</b><span>Generation, batteries and flexibility</span></a></nav>
+      <nav class="gmodes" aria-label="More games"><a class="gmode" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Fault Lines, Gatekeeper</span></a></nav>
     </div>
     <div class="mn-grid">
       <div>
-        <p class="eyebrow">Losing Control · Generation shifts</p>
+        <p class="eyebrow">Firm Capacity · Generation shifts</p>
         <h1>Keep it in<br>the <span>green</span></h1>
         <p class="lede">You're the DSO on shift at Blackout Canyon. Keep the demand line inside the firm zone, so the network can lose a transformer and still keep the lights on.</p>
         <div class="tabs" role="group" aria-label="Mode" id="tabs">
@@ -590,7 +590,7 @@ function newGame(k,gm){
   S.c=comps(START,false);
   calc(START);
   buildCards();lastChart='';speedMul=1;setTxt('spdBtn','1×');setPaused(false);
-  setTxt('hTitle',SC.title);setTxt('hWhen',SC.when);document.title='Losing Control · '+SC.title;
+  setTxt('hTitle',SC.title);setTxt('hWhen',SC.when);document.title='Firm Capacity · '+SC.title;
 }
 const WARN_HINTS=['partial discharge in its cable box','a Buchholz gas alarm','high winding temperature','a tap-changer fault alarm','an earth fault flicker on its incoming circuit'];
 
@@ -952,7 +952,7 @@ async function syncQuiet(){const L=syncGet();if(!L)return;const r=await syncCare
   if(mode==='menu')renderMenu(true);}
 function renderSync(){const b=$('syncBox');b.hidden=gmode!=='career';if(b.hidden)return;const L=syncGet();
   if(L){const t=L.at?new Date(L.at):null,w=t?(t.toDateString()===new Date().toDateString()?t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})):'';
-    b.innerHTML=`<h3>Saved online</h3><p>As <b>${esc(L.name)}</b>${w?` · synced ${w}`:''}. It syncs after every career shift, and the same name and PIN work in the control room shifts.</p><div class="fr"><button type="button" id="syNow">Sync now</button><button type="button" id="syOff">Stop syncing here</button></div><p class="msg" id="syMsg">${esc(syncNote)}</p>`;}
+    b.innerHTML=`<h3>Saved online</h3><p>As <b>${esc(L.name)}</b>${w?` · synced ${w}`:''}. It syncs after every career shift, and the same name and PIN work in Losing Control.</p><div class="fr"><button type="button" id="syNow">Sync now</button><button type="button" id="syOff">Stop syncing here</button></div><p class="msg" id="syMsg">${esc(syncNote)}</p>`;}
   else b.innerHTML=`<h3>Play on any device</h3><p>Save your career online with a name and a 4-digit PIN, or load one you saved on another device.</p><div class="fr"><input id="syName" maxlength="20" placeholder="Name" aria-label="Name" value="${esc(ls('fc-name')||'')}"><input id="syPin" maxlength="4" inputmode="numeric" placeholder="PIN" aria-label="4-digit PIN"></div>
     <div class="fr" style="margin-top:8px"><button type="button" class="pri" id="sySave">Save</button><button type="button" id="syLoad">Load</button></div><p class="msg" id="syMsg">${esc(syncNote)}</p>`;}
 $('syncBox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const msg=t=>setTxt('syMsg',t);
@@ -1211,7 +1211,7 @@ function liveSend(state){if(!LROOM||!S||S.demo||S.gm==='tut')return;if(!liveId)l
   const h=[],hn=[],hz=[],ZC={ok:'o',cov:'o',warn:'w',alarm:'a',dark:'d'};S.hist.forEach((x,i)=>{if(i%5===0||i===S.hist.length-1){h.push(Math.round(x.net));hn.push(x.n);hz.push(ZC[x.z]||'o');}});
   const fc=[],fn=[];if(!S.ended)try{forecast().forEach((p,i)=>{if(i%2===0){fc.push(Math.round(p.net));fn.push(p.n);}});}catch(e){}
   const tot=Math.max(1,S.hist.length),z=zoneOf(S.net,S.n),L=syncGet();
-  const body={game:'se',type:'live',g:'gn',room:LROOM,id:liveId,name:(L&&L.name)||'Generation shift',state:state||(S.ended?(S.over?'over':'done'):'play'),race:0,t:S.t,score:scoreNow(),
+  const body={game:'se',type:'live',g:'gn',room:LROOM,id:liveId,name:(L&&L.name)||'Firm Capacity',state:state||(S.ended?(S.over?'over':'done'):'play'),race:0,t:S.t,score:scoreNow(),
     firm:Math.round(S.min.firm/tot*100),net:Math.round(S.n?S.net:0),n:S.n,zone:z==='cov'?'ok':z,h,hn:hn.join(''),hz:hz.join(''),fc,fn:fn.join(''),marks:S.marks.map(k=>[k.m,String(k.label).replace(/[⚡⚠] /,'')]),
     msg:$('newsM').textContent,t0:START,t1:END,R,day:SC.title};
   try{fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}).catch(()=>{});}catch(e){}}
