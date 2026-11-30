@@ -1398,7 +1398,21 @@ function flushAlerts(){
 }
 function showBanner(a,g){const b=$('banner');b.className='banner '+(a.lvl==='alarm'?'alarm':a.lvl==='warn'?'warn':'');
   const fb=a.find&&canFind(...lfP(a.find))?`<span class="find-cta">${findBtn(...lfP(a.find),true)}<small>Play it as a Fault Lines puzzle while the shift waits. Find it and the repair starts straight away.</small></span>`:'';
-  $('bannerMsg').innerHTML=`<b>${fmtT(a.m)}</b>${esc(a.text)}<span class="g">${esc(g)}</span>${fb}`;b.hidden=false;$('resumeBtn').hidden=!(S.paused&&S.running);}
+  $('bannerMsg').innerHTML=`<b>${fmtT(a.m)}</b>${esc(a.text)}<span class="g">${esc(g)}</span>${fb}`;b.hidden=false;$('resumeBtn').hidden=!(S.paused&&S.running);
+  // Show me: the switches the advice talks about, one tap away (on a phone it opens the right substation and flashes it)
+  const sm=showMe(),bs=$('bnShow');bs.hidden=!sm.length;bs.innerHTML=sm.length?`<span class="sm-k">Show me</span>`+sm.map(k=>`<button type="button" class="btn sm-b" data-goto="${k}" data-bn="1"><span class="sm-s">Show me</span><span class="sm-l">${esc(ucfirst(devName(k)))}</span></button>`).join(''):'';
+  bannerMini(PHONE);}
+// The devices the banner's advice points at: for a substation off supply, its breaker, its tie and its interconnectors;
+// for an overloaded tie or interconnector, that circuit.
+function showMe(){const off=PIDS.filter(p=>S.sup[p]==='off'),out=[];
+  if(off.length){const p=off[0],fdBad=!!(S.fd&&S.fd[p]&&S.fd[p].fault);
+    // healthy routes first: a faulted feeder's breaker goes last, a faulted interconnector isn't offered
+    if(PR[p].fd&&!fdBad)out.push('bc:'+p);if(PR[p].nb)out.push('tie:'+p);ITIDS.forEach(k=>{if(ITS[k]&&(ITS[k].a===p||ITS[k].b===p)&&!(S.it&&S.it[k]&&S.it[k].fault))out.push('it:'+k);});
+    if(PR[p].fd&&fdBad)out.push('bc:'+p);}
+  else{const over=Object.keys(S.edL||{}).filter(k=>S.edL[k]>1);if(over.length)out.push(over[0]);}
+  return out.filter(k=>SELBOX[k]).slice(0,4);}
+// On a phone the banner starts as two lines with Show me, More and Resume, so the diagram stays in view
+function bannerMini(on){const b=$('banner');b.classList.toggle('mini',!!on&&PHONE);const m=$('bnMore');m.hidden=!PHONE;m.textContent=b.classList.contains('mini')?'More':'Less';m.setAttribute('aria-expanded',String(!b.classList.contains('mini')));}
 function hideBanner(){$('banner').hidden=true;}
 function tidyFindCta(){const c=document.querySelector('#bannerMsg .find-cta');if(!c)return;const b=c.querySelector('[data-find]');if(!b||!canFind(...lfP(b.dataset.find)))c.remove();}
 
@@ -2133,16 +2147,18 @@ function zoneOf(z){if(z==='bc')return[TXX[1],120];const b=[SELBOX['prim:'+z],SEL
 function buildChips(){const el=$('zChips');if(!el)return;
   el.innerHTML=`<button type="button" class="zchip" data-zone="all">Whole</button><button type="button" class="zchip" data-zone="bc">Blackout Canyon</button>`+PIDS.map(p=>`<button type="button" class="zchip" data-zone="${p}">${esc(PR[p].name)}</button>`).join('');}
 // Phones: a tap that lands near more than one small switch asks which one was meant, rather than guessing
-const PICK_R=10;
+const PICK_R=22;// about half a fingertip, in screen pixels
 function hidePick(){const pk=$('pick');if(pk&&!pk.hidden){pk.hidden=true;pk.innerHTML='';}}
 function tapPick(e){if(!PHONE||!S||S.ended||!e.detail)return false;const svg=$('mimic');if(!svg||!svg.contains(e.target))return false;
   const m=svg.getScreenCTM();if(!m||!m.a)return false;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()),rad=PICK_R/m.a;
   const live=new Set([...svg.querySelectorAll('.hit[data-sel]:not([hidden])')].map(h=>h.dataset.sel));
   const c=Object.keys(SELBOX).filter(k=>isSw(k)&&live.has(k)).map(k=>{const b=SELBOX[k],dx=Math.max(b[0]-pt.x,0,pt.x-b[0]-b[2]),dy=Math.max(b[1]-pt.y,0,pt.y-b[1]-b[3]);return{k,d:Math.hypot(dx,dy)};})
     .filter(o=>o.d<=rad).sort((a,b)=>a.d-b.d);
-  const direct=e.target.closest('[data-sel]');
-  if(c.length===1&&!direct){hidePick();select(c[0].k,true);return true;}// a near miss on a lone switch
-  if(c.length<2){hidePick();return false;}
+  // A fingertip covers several of the small breakers, so go by distance to each switch, not by which rectangle was hit:
+  // the nearest wins if it's clearly nearest (by 8 px or more), otherwise ask which one. Bigger areas around them
+  // (a substation, a neighbour) never win over a switch within reach.
+  if(!c.length){hidePick();return false;}
+  if(c.length===1||c[1].d-c[0].d>=8/m.a){hidePick();select(c[0].k,true);return true;}
   if(!zoomed){zoomTo(pt.x,pt.y);return true;}// zoomed out: a tap among small switches zooms in on that spot first
   const pk=$('pick'),ms=$('mscroll'),mr=ms.getBoundingClientRect();S.qp=false;renderQP();
   pk.innerHTML=`<div class="qp-h"><b>Which one?</b><button type="button" class="qp-x" data-pick-x aria-label="Close">×</button></div><div class="tpick-l">`+
@@ -2154,7 +2170,12 @@ function tapPick(e){if(!PHONE||!S||S.ended||!e.detail)return false;const svg=$('
   // ring each candidate so the list and the diagram line up
   c.slice(0,5).forEach(o=>{const el=svg.querySelector(`.hit[data-sel="${o.k}"]`);if(el)anim(el,[{fill:'rgba(255,210,63,.55)'},{fill:'rgba(255,210,63,0)'}],{duration:900});});
   return true;}
-function openSheet(){$('pInsp').classList.add('open');}
+function openSheet(){$('pInsp').classList.add('open');if(alSheetOn)alSheet(false);}
+// Alarms and calls as one pull-up sheet on a phone: the two panels move into it, and back to the page when it closes
+let alSheetOn=false,alHome=null;
+function alSheet(on){const sh=$('alSheet'),pa=$('pAlarm'),pc=$('pCalls');if(!sh||!pa||!pc)return;on=!!on&&PHONE;if(on===alSheetOn)return;alSheetOn=on;
+  if(on){alHome={par:pa.parentNode,next:pc.nextSibling};closeSheet();if(S){S.qp=false;renderQP();}$('alsBody').append(pa,pc);sh.hidden=false;document.documentElement.classList.add('als-open');}
+  else{if(alHome)alHome.par.insertBefore(pa,alHome.next),alHome.par.insertBefore(pc,alHome.next);sh.hidden=true;document.documentElement.classList.remove('als-open');}}
 function closeSheet(){$('pInsp').classList.remove('open');}
 
 function adjust(f,id,d){if(!S||S.ended||NOGEN())return;
@@ -2302,9 +2323,13 @@ function checkTips(){if(S.tut||!tipsOn||tipActive||!S.running||S.ended||!$('over
   const t=TIPS.find(x=>!S.tipShown[x.id]&&x.when());if(!t)return;S.tipShown[t.id]=true;tipActive=t;
   const list=TIPS.filter(x=>x.id!=='adj'||!NOGEN());
   txt('tipK',`Tip ${list.filter(x=>S.tipShown[x.id]).length} of ${list.length}`);txt('tipP',typeof t.text==='function'?t.text():t.text);$('tip').hidden=false;
-  const el=$(t.el);if(el){el.classList.add('hl');if(t.el!=='kFirmBox'&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  // on a phone the tip waits as a small pill above the bar, without pausing; tap it to read (that pauses)
+  if(PHONE){$('tip').classList.add('mini');S.tipPause=false;clearTimeout(tipTimer);tipTimer=setTimeout(()=>{if(tipActive===t&&$('tip').classList.contains('mini'))tipOk();},45000);return;}
+  tipOpen(t);}
+let tipTimer=null;
+function tipOpen(t){$('tip').classList.remove('mini');const el=$(t.el);if(el){el.classList.add('hl');if(t.el!=='kFirmBox'&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
   S.tipPause=!S.paused;S.paused=true;acc=0;}
-function hideTip(){if(tipActive){const el=$(tipActive.el);if(el)el.classList.remove('hl');}tipActive=null;$('tip').hidden=true;}
+function hideTip(){if(tipActive){const el=$(tipActive.el);if(el)el.classList.remove('hl');}tipActive=null;$('tip').hidden=true;$('tip').classList.remove('mini');clearTimeout(tipTimer);}
 function tipOk(){const wasPause=S.tipPause;hideTip();if(TIPS.every(x=>S.tipShown[x.id]))ls('tips','off');if(wasPause&&S.running&&!S.ended&&$('banner').hidden){S.paused=false;acc=0;}}
 
 /* ---------- Render ---------- */
@@ -2928,9 +2953,11 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-regletter]')&&S&&S.regLetter){showLetter('reg',S.regLetter);return;}
   {const fpl=e.target.closest('[data-fakepoll]');if(fpl&&S){fakePoll(fpl.dataset.fakepoll);return;}}
   {const lb=e.target.closest('[data-letter]');if(lb){const c=career();showLetter(lb.dataset.letter,lb.dataset.letter==='sacked'?(S&&S.sacked):{log:c.errLog||[],errs:c.errs||0});return;}}
-  {const g=e.target.closest('[data-goto]');if(g&&S){gotoDev(g.dataset.goto);return;}}
+  {const tm=e.target.closest('#tip.mini');if(tm&&tipActive&&!e.target.closest('button')){tipOpen(tipActive);return;}}
+  {const bm=e.target.closest('#bannerMsg');if(bm&&PHONE&&$('banner').classList.contains('mini')&&!e.target.closest('button,a')){bannerMini(false);return;}}
+  {const g=e.target.closest('[data-goto]');if(g&&S){if(alSheetOn)alSheet(false);if(g.dataset.bn&&PHONE)bannerMini(true);gotoDev(g.dataset.goto);return;}}
   {const al=e.target.closest('.al-list [data-al]');if(al&&S){alOpen=alOpen===al.dataset.al?null:al.dataset.al;lastAl='';renderAlarms();const b=document.querySelector(`[data-goto]`);if(b)b.focus({preventScroll:true});return;}}
-  const sl=e.target.closest('[data-sel]');if(sl&&S){select(sl.dataset.sel,!!sl.closest('#mimic'));return;}
+  const sl=e.target.closest('[data-sel]');if(sl&&S){if(alSheetOn&&sl.closest('#alSheet')){alSheet(false);jumpTo(sl.dataset.sel);return;}select(sl.dataset.sel,!!sl.closest('#mimic'));return;}
   if(S&&S.sel&&e.target.closest&&e.target.closest('#mimic')){select('none');return;}
   const hg=e.target.closest('[data-go]');if(hg){heroGo(hg.dataset.go);return;}
   const tu=e.target.closest('[data-tut]');if(tu){if(tu.dataset.tut==='play')ls('played','1');tutClick(tu.dataset.tut);return;}
@@ -2961,6 +2988,9 @@ document.addEventListener('click',e=>{
   if(id==='qpMore'){S.qp=false;lastInsp='';if(PHONE)openSheet();else $('pInsp').scrollIntoView({block:'nearest',behavior:'smooth'});render(true);return;}
   if(id==='inspClose'){S.sel=null;lastInsp='';closeSheet();render(true);return;}
   if(id==='barMore'){setBar(!document.documentElement.classList.contains('bar-open'));return;}
+  if(id==='dAl'&&S&&PHONE){alSheet(!alSheetOn);return;}
+  if(id==='alsClose'){alSheet(false);return;}
+  if(id==='bnMore'){bannerMini(!$('banner').classList.contains('mini'));return;}
   if(id==='dAl'&&S){const b=[...document.querySelectorAll('.al-list [data-alsel]')].find(x=>SELBOX[x.dataset.alsel]);if(b)jumpTo(b.dataset.alsel);else{const pa=$('pAlarm');if(pa)window.scrollTo({top:pa.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'});}return;}
   if(id==='dCtl'){if($('pInsp').classList.contains('open'))closeSheet();else{openSheet();render(true);}return;}
   if(id==='tipOk'){tipOk();return;}
@@ -2992,7 +3022,7 @@ addEventListener('resize',()=>{if(S)renderQP();});
   ms.addEventListener('touchend',e=>{if(!t0||!S||!PHONE||!zoomed||subZone==='bc')return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y;const ok=Math.abs(dx)>60&&Math.abs(dy)<50&&Date.now()-t0.t<700;t0=null;if(!ok)return;
     const zs=ZONES(),i=zs.indexOf(subZone),j=i+(dx<0?1:-1);if(j<0||j>=zs.length)return;S.sel=null;S.qp=false;setZone(zs[j],true);render(true);
     const ch=document.querySelector(`#zChips [data-zone="${zs[j]}"]`);if(ch&&ch.scrollIntoView)ch.scrollIntoView({block:'nearest',inline:'center'});},{passive:true});}}
-MQ.addEventListener('change',()=>{PHONE=MQ.matches;applyZoom();if(!PHONE)closeSheet();if(S)render(true);});
+MQ.addEventListener('change',()=>{PHONE=MQ.matches;applyZoom();if(!PHONE){closeSheet();alSheet(false);bannerMini(false);}if(S)render(true);});
 
 if(!SCENARIOS[chosen])chosen=CFG.def;
 if(GAME==='cr'&&SCENARIOS.gk&&/(^|#)gk\b/.test(location.hash)){chosen='gk';mode='free';}
@@ -3009,5 +3039,5 @@ else if(GAME==='cr'&&/(^|[?&#])demo\b/.test(location.search+location.hash))setTi
 newGame(chosen);startSheet();initConsent();requestAnimationFrame(frame);
 {const c=career();if(c.run&&!c.run.t){c.run.t=Date.now();saveCareer(c);}}// a restart made before runs were time-stamped
 if(syncGet())syncQuiet().then(r=>{if(r)refreshStart(false);});
-window.__fc={rare:on=>{RARE=!!on;},plan:{add:planAdd,issue:planIssue,stop:planStop,toggle:planToggle},ptw:{issue:ptwIssue,cancel:ptwCancel},get S(){return S;},run(n){for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},op(k,a){issueOp(k,a);},comps:(m,f)=>comps(m,f),tutGo:i=>tutGo(i),tutAct:()=>tutAct(),select};
+window.__fc={get SELBOX(){return SELBOX;},phone:()=>PHONE,zoomed:()=>zoomed,rare:on=>{RARE=!!on;},plan:{add:planAdd,issue:planIssue,stop:planStop,toggle:planToggle},ptw:{issue:ptwIssue,cancel:ptwCancel},get S(){return S;},run(n){for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},op(k,a){issueOp(k,a);},comps:(m,f)=>comps(m,f),tutGo:i=>tutGo(i),tutAct:()=>tutAct(),select};
 })();

@@ -37,6 +37,8 @@
   </div>
   <div id="banner" class="banner" hidden>
     <div class="msg" id="bannerMsg"></div>
+    <div class="show-me" id="bnShow" hidden></div>
+    <button id="bnMore" class="btn bn-more" type="button" aria-expanded="false" hidden>More</button>
     <button id="resumeBtn" class="btn primary" type="button">Resume</button>
     <button id="dismissBtn" class="btn" type="button">Dismiss</button>
   </div>
@@ -115,6 +117,7 @@
 <div id="planBox" class="plan-box" role="region" aria-label="Switching schedule" hidden></div><div id="planToast" class="plan-toast" role="status" hidden></div>
 <footer class="foot"><span>© 2026 Steve Backhouse. All rights reserved. No copying or re-hosting without permission. Blackout Canyon and every site in this game are made up. Watts Up Ltd: keeping the lights on.</span><button type="button" class="linkish" data-feedback>Send feedback</button><a id="otherGame" href="?mode=gen" target="_top">Play the generation shifts</a><a href="../fault-lines/" target="_top">New: Fault Lines puzzle</a><button type="button" class="linkish" id="cookieSettings" hidden>Cookie settings</button></footer>
 
+<div id="alSheet" class="al-sheet" role="dialog" aria-label="Alarms and customer calls" hidden><div class="als-h"><h2>Alarms and calls</h2><button id="alsClose" class="i-close" type="button" aria-label="Close alarms and calls">×</button></div><div id="alsBody"></div></div>
 <nav class="dock" aria-label="Game controls"><b id="dClock">08:00</b><span id="dPill" class="pill ok">N-1 secure</span><button id="dAl" type="button" class="al-count" aria-label="Show the most urgent alarm"></button><button id="dCtl" type="button" class="btn icon-btn" aria-label="Open the control panel"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button><button id="dSpeed" type="button" class="btn" aria-label="Change speed">1×</button><button id="dPlay" type="button" class="btn primary">Start</button></nav>
 
 <div id="coach" class="coach" role="dialog" aria-live="polite" hidden></div>
