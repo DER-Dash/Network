@@ -50,9 +50,10 @@ function addSw(S,w){w.closed=w.norm;w.flag=0;S.ix[w.k]=S.sw.length;S.sw.push(w);
 // The storm: when and where faults strike. Slots keep each game varied but fair: the first is a transient on an
 // overhead line (auto-reclose deals with it), then permanent faults that need finding, isolating and backfeeding.
 function plan(S,r){const n=S.n,oh=S.secs.filter(s=>s.oh).map(s=>s.id),all=S.secs.map(s=>s.id),cab=S.secs.filter(s=>!s.oh&&s.i<2).map(s=>s.id);
-  const P=[{t:972,kind:'trans',c:oh},{t:990,kind:'perm',c:cab},{t:1042,kind:'perm',c:all.filter(i=>i%3<2)},{t:1092,kind:'perm',c:oh},
-    {t:1150,kind:'perm',c:all},{t:1205,kind:r()<.5?'trans':'perm',c:oh}];
-  if(n>4)P.push({t:1006,kind:'perm',c:all.filter(i=>i>=9)},{t:1060,kind:'perm',c:all},{t:1118,kind:'trans',c:oh},{t:1176,kind:'perm',c:all},{t:1230,kind:'perm',c:all});
+  // Four faults for one player, spaced so each permanent one can be found, isolated, backfed and repaired before the
+  // next: a transient, then three permanent (about 40 seconds apart at the stand's speed). Team games add three more.
+  const P=[{t:975,kind:'trans',c:oh},{t:995,kind:'perm',c:cab},{t:1075,kind:'perm',c:all.filter(i=>i%3<2)},{t:1165,kind:'perm',c:oh}];
+  if(n>4)P.push({t:1030,kind:'perm',c:all.filter(i=>i>=9)},{t:1120,kind:'perm',c:all},{t:1210,kind:'trans',c:oh});
   return P.sort((a,b)=>a.t-b.t).map(p=>({t:p.t+Math.floor(r()*6),kind:p.kind,c:p.c,r:r(),r2:r(),done:false}));}
 
 /* ---------- Load flow: which feeder supplies each section ----------
