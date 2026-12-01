@@ -434,10 +434,10 @@ function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/
 
 /* ---------- The Storm day shift, from the generation game ---------- */
 // Same demand, sun, wind, gales, wind cut-out and fault causes as Storm day in Losing Control's generation shifts.
-// The shift is 07:00 to 22:00 and runs at RATE game minutes a second (under four minutes a game). The first gale arrives
-// soon after the start: a transformer fault and a wind farm cut-out in the morning peak, so players have to act about 20 seconds in.
+// The shift is 07:00 to 22:00 and runs at RATE game minutes a second (two and a half minutes a game). The first gale arrives
+// soon after the start: a transformer fault and a wind farm cut-out in the morning peak, so players have to act about 14 seconds in.
 const Q=new URLSearchParams(location.search);
-const START=420,END=1320,RATE=+Q.get('rate')||4,R=60,SOC_MAX=60,CUST_TOTAL=60000,Y=200;
+const START=420,END=1320,RATE=+Q.get('rate')||6,R=60,SOC_MAX=60,CUST_TOTAL=60000,Y=200;
 const EMERG=1.2,EMERG_MIN=30,SHORT=1.5,SHORT_MIN=5,TRIP_OUT=90;
 const SC={title:'Storm day',when:'Monday 2 November',soc0:30,
   demand:[[0,72],[4,64],[6,70],[7.5,98],[9,112],[12,102],[15,106],[16.5,124],[17.5,142],[18.5,140],[20,124],[22,96],[24,74]],

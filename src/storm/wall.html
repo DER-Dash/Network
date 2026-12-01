@@ -339,7 +339,7 @@ $('resOv').addEventListener('click',()=>{$('resOv').hidden=true;});
  * number), gives each player a patch of feeders, and runs the clock. About once a second it posts the state to the
  * scoreboard and gets each player's switching commands back; a command runs once (each is numbered). A player who drops
  * out for 25 seconds leaves their patch open to anyone. */
-const PCOL=['#e63946','#1d9e8f','#d9a400','#8e44ad','#f07d1a','#3a86ff'],CO_RATE=+Q.get('corate')||1;
+const PCOL=['#e63946','#1d9e8f','#d9a400','#8e44ad','#f07d1a','#3a86ff'],CO_RATE=+Q.get('corate')||2;// team Power Cut games: 16:00 to 21:00 in two and a half minutes
 const PATCHES={1:[[0,1,2,3,4,5]],2:[[0,1,2],[3,4,5]],3:[[0,1],[2,3],[4,5]],4:[[0,1],[2],[3],[4,5]],5:[[0],[1],[2,3],[4],[5]],6:[[0],[1],[2],[3],[4],[5]]};
 let HOST=null;
 function coopStart(){if(HOST)return;const seq=race.seq,now=Date.now()+srvOff;

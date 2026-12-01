@@ -416,7 +416,7 @@ const pick=(r,a)=>a[Math.floor(r()*a.length)];
  * o.n: feeders (4 for one player, 6 for co-op); o.seed: same seed, same storm (races, the daily game); o.rate: game
  * minutes per second; o.crews. */
 function make(o){o=o||{};const n=o.n||4,r=rngFrom(o.seed|0||1);
-  const S={n,t:960,start:960,end:1260,rate:o.rate||1.25,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
+  const S={n,t:960,start:960,end:1260,rate:o.rate||2,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
     own:[],par:[],load:[],ov:[],live:[],offAt:[],ciDone:[],sup:0,cml:0,ci:0,pen:0,prioOff:{},ev:[],evN:0,sched:[],ended:false,
     stats:{trips:0,onto:0,ovTrips:0,short:0,found:0,fixed:0,wrong:0,perm:0},maxSup:0,custTotal:0,rng:r,seed:o.seed|0,coop:!!o.coop,patch:null};
   for(let f=0;f<n;f++){const F=FEEDERS[f];F.secs.forEach((x,i)=>{S.secs.push({id:f*3+i,f,i,name:x[0],c:x[1],mw:x[2],prio:x[3]||null,oh:F.oh});S.custTotal+=x[1];});
@@ -755,7 +755,7 @@ const fmtT=PC.fmtT,nf=PC.nf;
 function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 const setTxt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
 const Q=new URLSearchParams(location.search);
-const RATE=+Q.get('rate')||1.25,STEP=.125,DEMO_SEED=7;
+const RATE=+Q.get('rate')||2,STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes
 let mode='attract',S=null,V=null,sel=-1,lastEvN=0,idleT=0,lastSecond=0,lastFrame=0,acc=0,botAcc=0,lastDraw='',demoCapK='';
 // co-op (the wall runs the game; this device is a pair of hands on it)
 let CO=null;
@@ -1034,7 +1034,7 @@ function coopTick(){if(!CO)return;const now=performance.now();
 /* ---------- Main loop ---------- */
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;liveTick();coopTick();
   if(mode==='play'&&S&&!S.ended){acc+=dt*RATE;let k=0;while(acc>=STEP&&k<40&&!S.ended){PC.step(S,STEP);acc-=STEP;k++;}
-    if(S.demo){botAcc+=dt;if(botAcc>=1.6){botAcc=0;demoAct();}}
+    if(S.demo){botAcc+=dt;if(botAcc>=2/RATE){botAcc=0;demoAct();}}// a move every 2 game minutes
     pullEvents();render(false);if(S.ended)endGame();}
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
     if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();

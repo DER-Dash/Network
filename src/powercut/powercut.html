@@ -326,7 +326,7 @@ const fmtT=PC.fmtT,nf=PC.nf;
 function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 const setTxt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
 const Q=new URLSearchParams(location.search);
-const RATE=+Q.get('rate')||1.25,STEP=.125,DEMO_SEED=7;
+const RATE=+Q.get('rate')||2,STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes
 let mode='attract',S=null,V=null,sel=-1,lastEvN=0,idleT=0,lastSecond=0,lastFrame=0,acc=0,botAcc=0,lastDraw='',demoCapK='';
 // co-op (the wall runs the game; this device is a pair of hands on it)
 let CO=null;
@@ -605,7 +605,7 @@ function coopTick(){if(!CO)return;const now=performance.now();
 /* ---------- Main loop ---------- */
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;liveTick();coopTick();
   if(mode==='play'&&S&&!S.ended){acc+=dt*RATE;let k=0;while(acc>=STEP&&k<40&&!S.ended){PC.step(S,STEP);acc-=STEP;k++;}
-    if(S.demo){botAcc+=dt;if(botAcc>=1.6){botAcc=0;demoAct();}}
+    if(S.demo){botAcc+=dt;if(botAcc>=2/RATE){botAcc=0;demoAct();}}// a move every 2 game minutes
     pullEvents();render(false);if(S.ended)endGame();}
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
     if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
