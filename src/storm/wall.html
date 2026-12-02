@@ -59,6 +59,26 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .chips span{background:#fff;color:var(--navy);border-radius:999px;padding:4px 14px;font:700 18px var(--f-body)}
 
 /* tiles */
+.wbody{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.wbody[hidden]{display:none}
+.wbody.wb{grid-template-columns:minmax(0,1fr) clamp(380px,26vw,500px)}
+.boards{padding:18px 24px 24px 0;display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:0}
+.boards[hidden]{display:none}
+.lb{background:rgba(255,255,255,.06);border:1px solid var(--navy-line);border-radius:14px;padding:14px 18px;border-top:6px solid var(--c-solar)}
+.lb.pc{border-top-color:#2f6fd6}
+.lb h2{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 26px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--zap)}
+.lb h2 small{font:600 14px var(--f-display);letter-spacing:.12em;color:var(--navy-muted)}
+.lb ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.lb li{counter-increment:r;display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:6px 6px;border-top:1px solid rgba(255,255,255,.1);font-size:21px;border-radius:6px}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r);font:700 19px var(--f-mono);color:var(--navy-muted);text-align:center}
+.lb li:nth-child(1)::before{color:var(--zap)}
+.lb .nm2{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb .x{font:600 14px var(--f-mono);color:var(--navy-muted)}
+.lb .s{font:700 22px var(--f-mono);text-align:right;min-width:4ch}
+.lb li.new{background:rgba(255,201,40,.18);animation:lbnew 1.2s ease-out}
+@keyframes lbnew{0%{background:rgba(255,201,40,.6)}}
+.lb li.empty{display:block;color:var(--navy-muted);font-size:17px}.lb li.empty::before{content:none}
 .grid{padding:18px 24px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(var(--tw,440px),1fr));align-content:start;overflow:auto;min-height:0}
 .grid.n1{--tw:900px}.grid.n2{--tw:700px}.grid.n4{--tw:640px}.grid.n6{--tw:520px}.grid.n9{--tw:420px}.grid.n12{--tw:340px}
 .tile{background:var(--tile);color:var(--ink);border-radius:14px;border-top:8px solid var(--ok);padding:12px 14px 12px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto 1fr auto;gap:4px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:border-color .4s,opacity .4s;position:relative}
@@ -188,7 +208,11 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
     </div>
   </header>
   <div class="strip" id="strip" hidden><span class="k" id="stripK">Race open</span><span class="m" id="stripM"></span><div class="chips" id="chips"></div></div>
-  <main class="grid" id="grid" aria-live="polite"></main>
+  <div class="wbody" id="wbody"><main class="grid" id="grid" aria-live="polite"></main>
+    <aside class="boards" id="boards" hidden aria-label="Today's leaderboards">
+      <section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol id="lbSe"></ol></section>
+      <section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol id="lbPc"></ol></section>
+    </aside></div>
   <main class="coop" id="coop" hidden>
     <section class="co-net"><div class="co-st"><span class="pill ok" id="coPill">All on</span><p class="co-adv" id="coAdv"></p></div>
       <div class="co-news" id="coNews">Team game starting.</div><div class="co-box" id="coNet"></div></section>
@@ -287,6 +311,7 @@ function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='re
 function render(){setQR();if(HOST)return;
   const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
   g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12')+(n&&ps.every(p=>p.g==='pc')?' allpc':'');
+  boardsRoom(n);
   // race controls and strip
   $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race ▾':'Start a race ▾';const GN={se:'Storm Day',pc:'Power Cut',coop:'Team game'}[race.g||'se'];
   $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';
@@ -350,8 +375,8 @@ function coopStart(){if(HOST)return;const seq=race.seq,now=Date.now()+srvOff;
   team.forEach((p,i)=>{S.patch[p.id]=P[i];cols[p.id]=PCOL[i];names[p.id]=p.name;});
   HOST={S,seq,ids:team.map(p=>p.id),cols,names,done:{},seen:{},t0:Date.now(),lastPost:0,posting:false,lastEv:0,endAt:0,acc:0,saved:false};
   team.forEach(p=>{HOST.seen[p.id]=Date.now();});
-  $('grid').hidden=true;$('coop').hidden=false;$('cdOv').hidden=true;$('strip').hidden=true;coopRender(true);coopPost();}
-function coopStop(){if(!HOST)return;HOST=null;$('coop').hidden=true;$('grid').hidden=false;render();}
+  $('wbody').hidden=true;$('coop').hidden=false;$('cdOv').hidden=true;$('strip').hidden=true;coopRender(true);coopPost();}
+function coopStop(){if(!HOST)return;HOST=null;$('coop').hidden=true;$('wbody').hidden=false;render();}
 function coopState(){const S=HOST.S,v=PC.view(S);
   return{seq:HOST.seq,v,patch:S.patch,cols:HOST.cols,names:HOST.names,free:Object.keys(S.patchFree).filter(f=>S.patchFree[f]).map(Number),hint:PC.hint(S),
     ev:S.ev.slice(-8).map(e=>({n:e.n,t:e.t,m:e.m,lvl:e.lvl,who:e.who,trip:e.trip,onto:e.onto})),done:HOST.done,res:S.ended?{grade:PC.grade(S),fixed:S.stats.fixed}:null};}
@@ -423,6 +448,20 @@ document.addEventListener('fullscreenchange',fsState);document.addEventListener(
 document.addEventListener('dblclick',e=>{if(!e.target.closest('button'))fsToggle();});
 let mvT=null;document.addEventListener('mousemove',()=>{document.body.classList.add('moved');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('moved'),3000);});
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r')raceDo('open','se');else if(k==='p')raceDo('open','pc');else if(k==='t')raceDo('open','coop');else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
+/* ---------- Today's leaderboards, when there's room ----------
+ * With up to four games on the wall (or none), a column on the right shows today's top 10 for Storm Day and Power Cut,
+ * from the scoreboard. New scores (posted in the last two minutes) glow. Narrow screens show it only with two or fewer. */
+let LB={se:null,pc:null,at:0},lbBusy=false;
+function boardsRoom(n){const wide=innerWidth>=1500,room=n<=(wide?4:2)&&innerWidth>=1100,b=$('boards');
+  $('wbody').classList.toggle('wb',room);b.hidden=!room;if(room&&Date.now()-LB.at>30000)fetchBoards();}
+async function fetchBoards(){if(lbBusy)return;lbBusy=true;LB.at=Date.now();const d=todayKey();
+  try{const[a,b]=await Promise.all(['se','pc'].map(g=>fetchJ(SB(Q)+'?game='+g+'&mode='+g+'-daily-'+d).catch(()=>null)));
+    if(a&&a.ok)LB.se=a.scores||[];if(b&&b.ok)LB.pc=b.scores||[];drawBoards();}finally{lbBusy=false;}}
+function drawBoards(){const now=Date.now();
+  [['lbSe',LB.se,r=>`${r.firm}% firm`],['lbPc',LB.pc,r=>`${r.pct}% on`]].forEach(([id,rows,x])=>{const el=$(id);
+    el.innerHTML=!rows?'<li class="empty">Loading…</li>':!rows.length?'<li class="empty">No scores yet today. Be the first!</li>':
+      rows.slice(0,10).map(r=>`<li class="${r.t&&now-r.t<120000?'new':''}"><span class="nm2">${esc(r.name)}</span><span class="x">${x(r)}</span><span class="s">${nf(r.score)}</span></li>`).join('');});}
+addEventListener('resize',()=>render());
 render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);requestAnimationFrame(coLoop);
 window.__wall={get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
 })();
