@@ -104,16 +104,19 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .prog i{display:block;height:100%;background:var(--zap)}
 .big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .big[hidden]{display:none}
-.big b{font:700 64px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--alarm);background:rgba(255,255,255,.88);padding:4px 18px;border-radius:10px;transform:rotate(-4deg)}
-.big.done b{color:var(--navy);background:rgba(255,201,40,.92)}
+/* game over / finished: a banner across that player's tile only */
+.big{align-items:center;place-items:center stretch}
+.big b{display:block;width:100%;text-align:center;font:700 clamp(26px,3.4vw,54px)/1.15 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(196,53,43,.93);padding:6px 12px;border-top:4px solid var(--zap);border-bottom:4px solid var(--zap);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.big.done b{color:var(--navy);background:rgba(255,201,40,.94);border-color:var(--navy)}
 .empty{grid-column:1/-1;text-align:center;padding:9vh 20px;color:var(--navy-muted)}
 .empty h2{margin:0 0 10px;font:700 64px var(--f-display);text-transform:uppercase;color:#fff;letter-spacing:.03em}
 .empty p{font-size:24px;margin:6px 0}
 .empty code{font:700 26px var(--f-mono);color:var(--zap)}
 
 /* countdown and race results */
-.over{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,14,26,.82)}
-.over[hidden]{display:none}
+/* full-screen overlays (countdown, race results); not .over, which is a tile's game-over state */
+.ovl{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,14,26,.82)}
+.ovl[hidden]{display:none}
 .cd{text-align:center}
 .cd small{display:block;font:700 40px var(--f-display);letter-spacing:.24em;text-transform:uppercase}
 .cd b{font:700 320px/1 var(--f-display);color:var(--zap);animation:pop .9s ease-out}
@@ -226,9 +229,9 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
     </aside>
   </main>
 </div>
-<div class="over" id="cdOv" hidden><div class="cd"><small>Race starts in</small><b id="cdN">9</b></div></div>
-<div class="over" id="coResOv" hidden><div class="res co-res"><h2>Team result</h2><div class="grade" id="coRG">A</div><div class="s num" id="coRS">0</div><p id="coRN"></p><p id="coRT"></p><button class="btn pri" id="coRClose" type="button">Close</button></div></div>
-<div class="over" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
+<div class="ovl" id="cdOv" hidden><div class="cd"><small>Race starts in</small><b id="cdN">9</b></div></div>
+<div class="ovl" id="coResOv" hidden><div class="res co-res"><h2>Team result</h2><div class="grade" id="coRG">A</div><div class="s num" id="coRS">0</div><p id="coRN"></p><p id="coRT"></p><button class="btn pri" id="coRClose" type="button">Close</button></div></div>
+<div class="ovl" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
 <p class="net" id="net" hidden>Can't reach the scoreboard: check the connection.</p>
 <p class="foot">© 2026 Steve Backhouse · Blackout Canyon and Canyon Primary are made up</p>
 <script>%%QRLIB%%</script>
