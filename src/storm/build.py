@@ -35,7 +35,7 @@ LIVE_META=f'''<meta name="robots" content="noindex">
 '''
 def page(live):
     qr=rd('qr.svg').replace('<svg ','<svg aria-label="QR code for Storm Day at wattsupelectricity.co.uk/storm" role="img" ',1)
-    return rd('storm.html').replace('%%META%%',LIVE_META if live else '').replace('%%FONTS%%',fonts()).replace('%%QR%%',qr).replace('%%QRHOME%%',rd('qr-home.svg').replace('<svg ','<svg aria-label="QR code for wattsupelectricity.co.uk" role="img" ',1))
+    return rd('storm.html').replace('%%META%%',LIVE_META if live else '').replace('%%FONTS%%',fonts()).replace('%%QR%%',qr).replace('%%KIT%%',open(os.path.join(os.path.dirname(HERE),'expo','kit.html'),encoding='utf-8').read()).replace('%%QRHOME%%',rd('qr-home.svg').replace('<svg ','<svg aria-label="QR code for wattsupelectricity.co.uk" role="img" ',1))
 def wr(p,s):
     p=os.path.join(ROOT,p);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w',encoding='utf-8').write(s);print('built',os.path.relpath(p,ROOT),len(s))
 wr('storm/index.html',page(True))

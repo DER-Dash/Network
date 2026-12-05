@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- © 2026 Steve Backhouse. All rights reserved. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watts Up · Pre-show check</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1F3A">
+<link rel="icon" href="../../icons/cr-192.png">
+<style>
+%%FONTS%%
+/* Pre-show check for a stand device: run it on each tablet and on the wall before the doors open. */
+:root{--navy:#0B1F3A;--navy-2:#1d3150;--line:#475a75;--muted:#c3c9d3;--zap:#ffc928;--ok:#5fe0a0;--warn:#ffb347;--bad:#ff6b6b;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#2a3d5e 0%,var(--navy) 65%);color:#fff;font:18px/1.45 var(--f-body);padding:36px 22px 60px}
+.wrap{max-width:980px;margin:0 auto}
+.k{margin:0;font:700 14px var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--zap)}
+h1{margin:4px 0 6px;font:700 clamp(38px,6vw,60px)/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.lede{color:var(--muted);margin:0 0 22px;max-width:46em}
+.sum{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--navy-2);border:1px solid var(--line);border-left:10px solid var(--c,var(--line));border-radius:14px;padding:16px 20px;margin-bottom:18px}
+.sum b{font:700 32px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.sum span{color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+button,.btn{font:700 17px var(--f-display);letter-spacing:.1em;text-transform:uppercase;border-radius:10px;border:2px solid var(--line);background:transparent;color:#fff;padding:11px 18px;cursor:pointer;text-decoration:none;min-height:48px}
+button.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
+button:disabled{opacity:.5;cursor:default}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;background:rgba(29,49,80,.7);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+li i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 20px var(--f-display);font-style:normal;background:#2c4166;color:var(--muted)}
+li.ok i{background:var(--ok);color:var(--navy)}li.warn i{background:var(--warn);color:var(--navy)}li.bad i{background:var(--bad);color:var(--navy)}
+li h2{margin:0;font:700 21px/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+li p{margin:2px 0 0;color:var(--muted);font-size:16px}
+li p.fix{color:#fff}li.ok p.fix{display:none}
+li em{font:600 15px var(--f-mono);font-style:normal;color:var(--muted);text-align:right;max-width:14em}
+.fine{color:var(--muted);font-size:14px;margin-top:22px}
+a{color:var(--zap)}
+@media (max-width:640px){li{grid-template-columns:34px 1fr}li em{grid-column:2;text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="k">Watts Up · Exhibition stand</p>
+  <h1>Pre-show check</h1>
+  <p class="lede">Run this on every tablet and on the wall's computer before the doors open. Green is good. Amber still works but is worth a look. Red needs fixing first.</p>
+  <div class="sum" id="sum"><b id="sumB">Checking…</b><span id="sumS"></span>
+    <div class="btns"><button type="button" id="again">Check again</button><button type="button" id="beep">Test sound</button><button type="button" class="pri" id="offl">Save for offline</button></div></div>
+  <ol id="list"></ol>
+  <p class="fine"><a href="../">Back to the stand page</a> · On a game, five quick taps on the logo open the staff menu (wall code, game length, level, sound, sign-up, demo).</p>
+</div>
+<script>
+(function(){
+const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
+const Q=new URLSearchParams(location.search),SB=Q.get('sb')||SCORE_URL,NEED=31;
+const $=id=>document.getElementById(id);
+const PAGES=['../../storm/','../../powercut/','../../storm/wall/','../','./'];
+const CHECKS=[];
+function add(key,title){const li=document.createElement('li');li.id='c-'+key;li.innerHTML='<i>…</i><div><h2></h2><p class="d"></p><p class="fix"></p></div><em></em>';li.querySelector('h2').textContent=title;$('list').appendChild(li);CHECKS.push(key);}
+function set(key,st,detail,fix,val){const li=$('c-'+key);li.className=st;li.querySelector('i').textContent=st==='ok'?'✓':st==='warn'?'!':st==='bad'?'✕':'…';
+  li.querySelector('.d').textContent=detail||'';li.querySelector('.fix').textContent=fix||'';li.querySelector('em').textContent=val||'';}
+[['net','Internet'],['sb','Scoreboard'],['boards',"Today's leaderboards"],['relay','Live wall relay'],['clock','Clock'],['link','Wall link on this device'],
+ ['cfg','Stand settings on this device'],['queue','Unsent results'],['store','Storage'],['offline','Offline copy'],['fonts','Fonts'],['fs','Full screen'],['screen','Screen']].forEach(a=>add(a[0],a[1]));
+
+async function fetchJ(url,opt,ms){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||10000);try{const r=await fetch(url,{...(opt||{}),signal:ctl.signal});return await r.json();}finally{clearTimeout(t);}}
+const day=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+
+async function run(){
+  CHECKS.forEach(k=>set(k,'','Checking…'));$('sumB').textContent='Checking…';$('sumS').textContent='';$('again').disabled=true;
+  // the device itself first: these need no network
+  const room=ls('lc-storm-room');
+  if(room&&room.r&&/^[A-Z]{4}$/.test(room.r))set('link','ok','Games on this device show up on the wall with code '+room.r+(room.keep?', kept until unlinked.':', for today.'),'',room.r);
+  else set('link','warn','Not linked: games here only post to the leaderboards.','To show games on the wall: open the staff menu on the game and type the wall code, or use the stand page.','none');
+  const cfg=Object.assign({len:'short',level:'normal',sound:'on',autodemo:'on',signup:'off'},ls('lc-expo')||{});
+  set('cfg','ok',(cfg.len==='long'?'Long games (about 4 minutes)':'Short games (about 2½ minutes)')+' · starting level '+cfg.level+' · sound '+cfg.sound+' · demo when idle '+cfg.autodemo+' · sign-up '+cfg.signup+'.',
+    '', cfg.signup==='on'?'sign-up on':'');
+  if(cfg.signup==='on')set('cfg','warn',$('c-cfg').querySelector('.d').textContent,'The flexibility sign-up form is on. Check the consent wording has been approved before collecting emails.','sign-up on');
+  const q=ls('lc-expo-plays');const n=Array.isArray(q)?q.length:0;
+  set('queue',n?'warn':'ok',n?n+' game'+(n>1?'s':'')+' waiting to be sent for the end-of-day totals.':'Nothing waiting to send.',n?'They send by themselves once the scoreboard is reachable.':'',String(n));
+  let st='ok',sd='Saved settings and leaderboards work.',sv='';
+  try{localStorage.setItem('lc-check','1');localStorage.removeItem('lc-check');}catch(e){st='bad';sd="This browser won't save anything (private browsing?).";}
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();sv=Math.round((e.usage||0)/1048576)+' of '+Math.round((e.quota||0)/1048576)+' MB';}}catch(e){}
+  set('store',st,sd,st==='bad'?'Use a normal (not private) window, so the wall link and settings are kept.':'',sv);
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]);}catch(e){}
+  const fOk=document.fonts&&document.fonts.check('700 20px "Barlow Condensed"')&&document.fonts.check('16px "Barlow"');
+  set('fonts',fOk?'ok':'warn',fOk?'The Watts Up fonts are loaded.':'The fonts did not load, so the games fall back to plain fonts.',fOk?'':'Reload the page; the games carry their own fonts.');
+  const fsOk=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+  set('fs',fsOk?'ok':'warn',fsOk?'This browser can go full screen.':"This browser can't go full screen from the page.",fsOk?'':'On an iPad, use Share → Add to Home Screen and open it from there.');
+  const W=screen.width,H=screen.height,vw=innerWidth,vh=innerHeight;
+  set('screen',vw>=768?'ok':'warn','Window '+vw+' × '+vh+' on a '+W+' × '+H+' screen'+(devicePixelRatio>1?' at '+devicePixelRatio+'×':'')+'.',vw<768?'The games are made for a tablet or bigger: turn the device to landscape.':'',vw+'×'+vh);
+  offlineCheck();
+
+  if(!navigator.onLine){set('net','bad','This device says it is offline.','Join the venue Wi-Fi or a phone hotspot. The games still play offline, but no leaderboards or wall.');}
+  else set('net','ok','Online.');
+  // scoreboard
+  let t0=performance.now(),j=null;
+  try{j=await fetchJ(SB+'?game=day&day='+day());}catch(e){}
+  const ms=Math.round(performance.now()-t0);
+  if(!j||!j.ok){set('sb','bad',"Can't reach the scoreboard.",'Check the internet, then the scoreboard deployment (scoreboard/README.md).');['boards','relay','clock'].forEach(k=>set(k,'bad','Needs the scoreboard.'));return done();}
+  if(navigator.onLine)set('net','ok','Online and reaching Google.','',ms+' ms');
+  const v=+j.version||0;
+  if(v<NEED)set('sb','warn','Scoreboard version '+v+' is running. The end-of-day totals, levels and sign-up need version '+NEED+'.','In Apps Script: Deploy → Manage deployments → pencil → New version → Deploy.','v'+v);
+  else set('sb',ms>4000?'warn':'ok','Scoreboard version '+v+', answering in '+(ms/1000).toFixed(1)+' s.'+(j.stats?' '+((j.stats.se&&j.stats.se.games||0)+(j.stats.pc&&j.stats.pc.games||0))+' games played today.':''),ms>4000?'Slow: the wall will lag. Try a different network.':'','v'+v);
+  // boards
+  try{const[a,b]=await Promise.all(['se','pc'].map(g=>fetchJ(SB+'?game='+g+'&mode='+g+'-daily-'+day())));
+    if(a&&a.ok&&b&&b.ok)set('boards','ok','Storm Day: '+a.scores.length+' score'+(a.scores.length===1?'':'s')+' today · Power Cut: '+b.scores.length+'.');
+    else set('boards','bad',"The leaderboards didn't load.",'Check the scoreboard deployment.');}catch(e){set('boards','bad',"The leaderboards didn't load.",'Check the internet.');}
+  // live relay: post a test player to a throwaway room, read it back, then clear the room
+  const R='ZQ'+String.fromCharCode(65+Math.floor(Math.random()*26),65+Math.floor(Math.random()*26)),id='chk'+Math.random().toString(36).slice(2,10);
+  try{const t1=performance.now();
+    const p=await fetchJ(SB,{method:'POST',body:JSON.stringify({game:'se',type:'live',room:R,id,name:'Check',state:'quit',g:'se'})});
+    const g=await fetchJ(SB+'?game=se&live='+R);const rt=Math.round(performance.now()-t1);
+    const seen=g&&g.ok&&Array.isArray(g.players)&&g.players.some(x=>x.id===id);
+    fetchJ(SB,{method:'POST',body:JSON.stringify({game:'se',type:'race',room:R,action:'clear'})}).catch(()=>{});
+    if(p&&p.ok&&seen)set('relay',rt>5000?'warn':'ok','A test game went to the wall relay and came back in '+(rt/1000).toFixed(1)+' s.',rt>5000?'Slow: tiles on the wall will lag.':'',rt+' ms');
+    else set('relay','bad',"A test game didn't come back from the wall relay.",'Deploy scoreboard version 29 or later.');
+    if(g&&g.now){const off=Math.round((g.now-(Date.now()-rt/2))/1000);
+      set('clock',Math.abs(off)>30?'warn':'ok',Math.abs(off)<=2?'This device\'s clock matches the scoreboard.':'This device\'s clock is '+Math.abs(off)+' s '+(off>0?'behind':'ahead')+'.',Math.abs(off)>30?'Races correct for it, but set the clock to automatic to be safe.':'',(off>0?'−':'+')+Math.abs(off)+' s');}
+    else set('clock','warn','Could not compare clocks.');
+  }catch(e){set('relay','bad',"The wall relay didn't answer.",'Check the internet.');set('clock','warn','Could not compare clocks.');}
+  done();
+}
+async function offlineCheck(){
+  if(!('serviceWorker' in navigator)||!/^https:/.test(location.protocol)){set('offline','warn',location.protocol==='file:'?'Running from a saved file: it already works offline.':"This browser can't keep an offline copy.",'',location.protocol==='file:'?'file':'');return;}
+  try{const reg=await navigator.serviceWorker.getRegistration('../../');
+    if(!reg){set('offline','warn','No offline copy yet.','Press Save for offline while on good Wi-Fi.');return;}
+    const keys=await caches.keys();let have=0;
+    for(const k of keys){const c=await caches.open(k);for(const p of PAGES){if(await c.match(new URL(p,location.href).href))have++;}}
+    have=Math.min(have,PAGES.length);
+    set('offline',have>=3?'ok':'warn',have>=3?'Storm Day, Power Cut and the wall are saved, so a game still opens if the Wi-Fi drops.':'Only part of the stand is saved for offline.',have>=3?'':'Press Save for offline while on good Wi-Fi.',have+'/'+PAGES.length+' pages');
+  }catch(e){set('offline','warn',"Couldn't read the offline copy.");}
+}
+function done(){
+  const lis=[...document.querySelectorAll('#list li')],bad=lis.filter(l=>l.className==='bad').length,warn=lis.filter(l=>l.className==='warn').length;
+  $('sum').style.setProperty('--c',bad?'var(--bad)':warn?'var(--warn)':'var(--ok)');
+  $('sumB').textContent=bad?'Not ready':warn?'Ready, with notes':'Ready to go';
+  $('sumS').textContent=bad?bad+' to fix'+(warn?', '+warn+' to look at':''):warn?warn+' to look at':'Every check passed.';
+  $('again').disabled=false;
+}
+$('again').onclick=run;
+$('beep').onclick=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=[523,659,784][i];g.gain.setValueAtTime(.0001,A.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,A.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+t+.16);o.connect(g).connect(A.destination);o.start(A.currentTime+t);o.stop(A.currentTime+t+.2);});$('beep').textContent='Heard it?';}catch(e){$('beep').textContent='No sound';}};
+$('offl').onclick=async()=>{
+  if(!('serviceWorker' in navigator)||!/^https:/.test(location.protocol)){$('offl').textContent='Not here';return;}
+  $('offl').disabled=true;$('offl').textContent='Saving…';
+  try{await navigator.serviceWorker.register('../../sw.js',{scope:'../../'});await navigator.serviceWorker.ready;
+    // the service worker saves the stand pages when it installs, and refreshes each one whenever it's opened online
+    if(navigator.serviceWorker.controller)await Promise.all(PAGES.map(p=>fetch(new URL(p,location.href).href).catch(()=>{})));
+    $('offl').textContent='Saved';}catch(e){$('offl').textContent='Failed';}
+  $('offl').disabled=false;offlineCheck();done();};
+if('serviceWorker' in navigator&&/^https:/.test(location.protocol))navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{});
+run();
+})();
+</script>
+</body>
+</html>

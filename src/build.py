@@ -181,3 +181,4 @@ _ns={'__file__':os.path.join(HERE,'storm','build.py'),'__name__':'stand_fonts'}
 _fsrc=open(os.path.join(HERE,'storm','build.py'),encoding='utf-8').read().split("LIVE_META=")[0]
 exec(compile(_fsrc,'storm_fonts','exec'),_ns)
 wr('stand/index.html',_st.replace('%%FONTS%%',_ns['fonts']()))
+wr('stand/check/index.html',open(os.path.join(HERE,'stand','check.html'),encoding='utf-8').read().replace('%%FONTS%%',_ns['fonts']()))

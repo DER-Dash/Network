@@ -41,7 +41,7 @@ def page(live):
     qr=rd('qr.svg').replace('<svg ','<svg aria-label="QR code for Power Cut at wattsupelectricity.co.uk/powercut" role="img" ',1)
     home=rd('qr-home.svg').replace('<svg ','<svg aria-label="QR code for wattsupelectricity.co.uk" role="img" ',1)
     return rd('powercut.html').replace('%%META%%',LIVE_META if live else '').replace('%%FONTS%%',fonts()).replace('%%NETCSS%%',netcss())\
-        .replace('%%QR%%',qr).replace('%%QRHOME%%',home).replace('%%SIM%%',sim())
+        .replace('%%QR%%',qr).replace('%%QRHOME%%',home).replace('%%SIM%%',sim()).replace('%%KIT%%',open(os.path.join(os.path.dirname(HERE),'expo','kit.html'),encoding='utf-8').read())
 def wr(p,s):
     p=os.path.join(ROOT,p);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w',encoding='utf-8').write(s);print('built',os.path.relpath(p,ROOT),len(s))
 wr('powercut/index.html',page(True))

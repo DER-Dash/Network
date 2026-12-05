@@ -327,6 +327,7 @@ html.coop .kpi.hide-c{display:none}
         <li><i>2</i><span><b>Isolate</b> it: tap the switches either side of the faulty section to open them.</span></li>
         <li><i>3</i><span>Close the breaker, and a <b>normally open point</b> to a neighbour, to get the rest back on. Then send a <b>crew</b> to fix it.</span></li>
       </ul>
+      <div id="lvChips"></div>
       <div class="go-row"><button class="go" id="goBtn" type="button">Tap to start <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <button class="demo-btn" id="demoBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch how it's done</button></div>
     </div>
@@ -360,6 +361,7 @@ html.coop .kpi.hide-c{display:none}
         <div class="board"><h2 id="bdH2">Today's top 10 <small id="bdDate2"></small></h2><ol id="boardR"></ol></div>
         <div class="row" style="margin-top:18px"><button class="bbtn pri" id="againBtn" type="button">Next player</button></div>
       </div>
+      <div id="suBox" hidden></div>
       <p class="auto" id="autoTxt"></p>
       <div class="qr qr-res"><svg aria-label="QR code for wattsupelectricity.co.uk" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0b1f3a" d="M2 2.5h7m2 0h1m3 0h4m1 0h2m2 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m2 0h3m2 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m8 0h2m5 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h2m4 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h4m1 0h5m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h1m1 0h1m1 0h3m1 0h2m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m-24 1h2m1 0h4m5 0h3m1 0h1m1 0h1m2 0h1m2 0h1m-28 1h2m3 0h1m1 0h6m2 0h3m2 0h2m3 0h3m-20 1h1m2 0h1m3 0h2m1 0h2m1 0h1m1 0h1m2 0h1m-26 1h1m1 0h4m2 0h1m4 0h3m2 0h3m2 0h1m1 0h2m-28 1h3m1 0h1m3 0h5m6 0h4m1 0h1m2 0h1m-29 1h1m2 0h1m2 0h2m3 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m-28 1h2m1 0h2m1 0h2m1 0h1m1 0h3m1 0h4m5 0h1m1 0h1m-26 1h1m3 0h1m1 0h2m1 0h2m1 0h4m3 0h3m1 0h1m1 0h2m-28 1h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h3m3 0h2m-28 1h2m1 0h1m2 0h1m2 0h3m4 0h5m3 0h1m1 0h1m-28 1h1m1 0h2m2 0h3m1 0h1m5 0h2m2 0h5m-17 1h1m3 0h2m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h5m1 0h3m1 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h4m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h1m7 0h2m1 0h3m2 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h1m2 0h1m3 0h1m2 0h1m-28 1h7m1 0h1m1 0h2m3 0h1m1 0h1m1 0h2m1 0h4m1 0h2"/></svg>
 <span><b>More from Watts Up</b>Scan for all our games: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.<a class="site-link" href="https://www.wattsupelectricity.co.uk/" target="_blank" rel="noopener">wattsupelectricity.co.uk</a></span></div>
@@ -379,6 +381,137 @@ html.coop .kpi.hide-c{display:none}
 </div>
 <div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
 
+
+<!-- Watts Up stand kit: shared by the exhibition games (Storm Day, Power Cut). Built into each page by its build.py.
+     Staff menu (five taps on the start screen logo), level chips, the opt-in flexibility sign-up, and the anonymous
+     play record each finished game sends to the scoreboard. -->
+<style>
+/* staff menu */
+.xk-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,14,26,.8);padding:20px;overflow:auto}
+.xk-ov[hidden]{display:none}
+.xk-box{width:min(760px,100%);background:#fff;color:var(--ink,#1a1730);border-radius:16px;border-top:8px solid var(--zap,#ffc928);padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.4);font:17px/1.4 var(--f-body,system-ui)}
+.xk-box h2{margin:0 0 4px;font:700 34px/1 var(--f-display,sans-serif);text-transform:uppercase;letter-spacing:.04em}
+.xk-box .xk-sub{margin:0 0 14px;color:var(--muted,#5f5b78);font-size:15px}
+.xk-row{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule,#d3d0e3)}
+.xk-row>b{font:700 17px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.xk-row small{display:block;font:500 13px var(--f-body,system-ui);color:var(--muted,#5f5b78);letter-spacing:0;text-transform:none}
+.xk-seg{display:inline-flex;border:2px solid var(--navy,#0B1F3A);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.xk-seg button{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border:0;background:#fff;color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-seg button+button{border-left:2px solid var(--navy,#0B1F3A)}
+.xk-seg button[aria-pressed="true"]{background:var(--navy,#0B1F3A);color:#fff}
+.xk-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xk-room input{font:700 24px var(--f-mono,monospace);letter-spacing:.2em;text-transform:uppercase;width:130px;padding:6px 10px;border-radius:8px;border:2px solid var(--navy,#0B1F3A)}
+.xk-btn{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:10px;border:2px solid var(--navy,#0B1F3A);background:#fff;color:var(--navy,#0B1F3A);cursor:pointer;text-decoration:none;display:inline-block}
+.xk-btn.pri{background:var(--navy,#0B1F3A);color:#fff}
+.xk-btn.warn{border-color:var(--alarm,#c4352b);color:var(--alarm,#c4352b)}
+.xk-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
+.xk-msg{min-height:20px;color:var(--ok,#2c8a57);font-weight:600;font-size:15px}
+/* level chips on the start screen */
+.xk-lv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.xk-lv>span{font:700 16px var(--f-display,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button{font:700 20px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:10px 18px;border-radius:999px;border:2px solid var(--navy-line,#475a75);background:transparent;color:#fff;cursor:pointer}
+.xk-lv button small{display:block;font:500 12px var(--f-body,system-ui);letter-spacing:0;text-transform:none;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button[aria-pressed="true"]{background:var(--zap,#ffc928);border-color:var(--zap,#ffc928);color:var(--navy,#0B1F3A)}
+.xk-lv button[aria-pressed="true"] small{color:var(--navy,#0B1F3A)}
+.xk-tag{display:inline-block;font:700 11px var(--f-display,sans-serif);letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:var(--navy-line,#475a75);color:#fff}
+.xk-tag.easy{background:#2c8a57}.xk-tag.pro{background:#c4352b}
+/* sign-up on the results screen */
+.xk-su{margin-top:22px;background:rgba(255,255,255,.06);border:1px solid var(--navy-line,#475a75);border-left:6px solid var(--zap,#ffc928);border-radius:12px;padding:14px 18px;text-align:left}
+.xk-su[hidden]{display:none}
+.xk-su h3{margin:0 0 4px;font:700 22px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--zap,#ffc928)}
+.xk-su p{margin:0 0 10px;font-size:16px;color:var(--navy-muted,#c3c9d3)}
+.xk-su .xk-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xk-su input,.xk-su select{font:600 18px var(--f-body,system-ui);padding:10px 12px;border-radius:8px;border:2px solid var(--navy-line,#475a75);background:#fff;color:var(--navy,#0B1F3A);min-width:0;-webkit-user-select:text;user-select:text}
+.xk-su .xk-wide{grid-column:1/-1}
+.xk-su label.xk-c{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#fff;margin:10px 0;cursor:pointer}
+.xk-su label.xk-c input{width:24px;height:24px;flex:none;margin:0}
+.xk-su .xk-go{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xk-su .xk-go button{font:700 18px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:11px 20px;border-radius:10px;border:0;background:var(--zap,#ffc928);color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-su .xk-st{font-size:15px;font-weight:600;color:var(--zap,#ffc928)}
+.xk-su.done .xk-f,.xk-su.done label.xk-c,.xk-su.done .xk-go button{display:none}
+</style>
+<div class="xk-ov" id="xkStaff" hidden role="dialog" aria-modal="true" aria-labelledby="xkH">
+  <div class="xk-box">
+    <h2 id="xkH">Staff settings</h2>
+    <p class="xk-sub">Saved on this device. Opened by five quick taps on the logo on the start screen.</p>
+    <div class="xk-row"><b>Wall code<small>Link this device to the big screen</small></b>
+      <div class="xk-room"><input id="xkRoom" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Wall code"><button class="xk-btn pri" type="button" id="xkLink">Link</button><button class="xk-btn" type="button" id="xkUnlink">Unlink</button></div></div>
+    <div class="xk-row"><b>Game length</b><div class="xk-seg" data-k="len"><button type="button" data-v="short">About 2½ min</button><button type="button" data-v="long">About 4 min</button></div></div>
+    <div class="xk-row"><b>Starting level<small>Players can still change it</small></b><div class="xk-seg" data-k="level"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="xk-row"><b>Sound</b><div class="xk-seg" data-k="sound"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Demo when idle<small>After 40 seconds on the start screen</small></b><div class="xk-seg" data-k="autodemo"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Flexibility sign-up<small>Opt-in email box on the results screen</small></b><div class="xk-seg" data-k="signup"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Today's board</b><div><button class="xk-btn warn" type="button" id="xkClear">Clear today's board on this device</button></div></div>
+    <p class="xk-msg" id="xkMsg" aria-live="polite"></p>
+    <div class="xk-foot"><span><a class="xk-btn" id="xkCheck" href="#" target="_blank" rel="noopener">Pre-show check</a> <button class="xk-btn" type="button" id="xkReload">Reload the game</button></span><button class="xk-btn pri" type="button" id="xkClose">Done</button></div>
+  </div>
+</div>
+<script>
+/*! Watts Up stand kit. © 2026 Steve Backhouse. All rights reserved. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
+const KEY='lc-expo',ROOMKEY='lc-storm-room';
+const DEF={len:'short',level:'normal',sound:'on',autodemo:'on',signup:'off'};
+let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}};
+const LEVELS={easy:{label:'Easy',sub:'More warning',mult:.8},normal:{label:'Normal',sub:'',mult:1},pro:{label:'Pro',sub:'Less help, score ×1.2',mult:1.2}};
+LEVELS.easy.sub='More help, score ×0.8';
+let level=LEVELS[Q.get('level')]?Q.get('level'):cfg.level,opts={},chips=[];
+function roomNow(){try{const v=JSON.parse(localStorage.getItem(ROOMKEY)||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))return v.r;}catch(e){}return'';}
+function post(body){const url=opts.scoreUrl;if(!url)return Promise.resolve(null);const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  return fetch(url,{method:'POST',body:JSON.stringify({site:location.hostname||'file',...body}),signal:c.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(t));}
+// anonymous play records: kept on the device if the scoreboard can't be reached, and sent later
+const PK='lc-expo-plays';
+function pend(){try{return JSON.parse(localStorage.getItem(PK)||'[]');}catch(e){return[];}}
+function setPend(a){try{localStorage.setItem(PK,JSON.stringify(a.slice(-200)));}catch(e){}}
+let flushing=false;
+async function flush(){if(flushing)return;flushing=true;try{for(const b of pend()){const j=await post(b);if(!j||!j.ok&&j.error!=='Invalid'&&j.error!=='site')break;setPend(pend().filter(x=>x.id!==b.id));}}finally{flushing=false;}}
+function playStat(b){const rec={type:'play',game:opts.game,level,len:cfg.len,room:roomNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),...b};
+  setPend(pend().concat([rec]));flush();}
+setInterval(flush,90000);addEventListener('online',flush);
+// staff menu
+function seg(){document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>{g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cfg[g.dataset.k]===b.dataset.v)));});}
+function msg(t){$('xkMsg').textContent=t;}
+function openStaff(){$('xkRoom').value=roomNow();seg();msg('');$('xkStaff').hidden=false;}
+function closeStaff(){$('xkStaff').hidden=true;if(opts.onChange)opts.onChange(cfg);}
+document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[g.dataset.k]=b.dataset.v;save();seg();
+  if(g.dataset.k==='level')setLevel(b.dataset.v);msg(g.dataset.k==='len'?'Game length changes from the next game.':'Saved.');}));
+$('xkRoom').addEventListener('input',()=>{const i=$('xkRoom'),c=i.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(i.value!==c)i.value=c;});
+$('xkLink').addEventListener('click',()=>{const c=$('xkRoom').value;if(!/^[A-Z]{4}$/.test(c)){msg('Type the four-letter code shown on the wall.');return;}
+  try{localStorage.setItem(ROOMKEY,JSON.stringify({r:c,at:Date.now(),keep:true}));}catch(e){}msg('Linked to wall '+c+'. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkUnlink').addEventListener('click',()=>{try{localStorage.removeItem(ROOMKEY);}catch(e){}msg('Unlinked. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkClear').addEventListener('click',()=>{if(confirm("Clear today's board on this device? Scores already online stay in the scoreboard sheet.")){if(opts.onClearBoard)opts.onClearBoard();msg("Today's board cleared on this device.");}});
+$('xkReload').addEventListener('click',()=>location.reload());
+$('xkClose').addEventListener('click',closeStaff);
+$('xkStaff').addEventListener('click',e=>{if(e.target.id==='xkStaff')closeStaff();});
+$('xkCheck').href=location.protocol==='file:'?'https://www.wattsupelectricity.co.uk/stand/check/':'../stand/check/';
+// level chips
+function setLevel(v){if(!LEVELS[v])return;level=v;chips.forEach(drawChips);if(opts.onLevel)opts.onLevel(v);}
+function drawChips(el){el.innerHTML='<span>Level</span>'+Object.keys(LEVELS).map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===level}">${LEVELS[k].label}${LEVELS[k].sub?`<small>${LEVELS[k].sub}</small>`:''}</button>`).join('');}
+function levelChips(el){el.classList.add('xk-lv');chips.push(el);drawChips(el);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();setLevel(b.dataset.v);});}
+function levelTag(v){v=LEVELS[v]?v:'normal';return v==='normal'?'':`<span class="xk-tag ${v}">${LEVELS[v].label}</span>`;}
+// opt-in sign-up on the results screen
+function signup(host,ctx){if(cfg.signup!=='on'){host.hidden=true;host.innerHTML='';return;}host.hidden=false;host.className='xk-su';
+  host.innerHTML=`<h3>Could you be a flexibility provider?</h3><p>Batteries, flexible demand, generation and EV chargers can all earn money helping the network. Leave your email and we'll send you more.</p>
+    <div class="xk-f"><input data-f="name" maxlength="40" placeholder="Your name" value="${(ctx&&ctx.name||'').replace(/[<>"&]/g,'')}" autocomplete="off"><input data-f="org" maxlength="60" placeholder="Organisation (optional)" autocomplete="off">
+    <input data-f="email" class="xk-wide" type="email" maxlength="120" placeholder="Email address" autocomplete="off" inputmode="email">
+    <select data-f="as" class="xk-wide" aria-label="I'm interested as"><option>Just curious</option><option>Battery or storage</option><option>Business with flexible demand</option><option>Generator</option><option>EV fleet or chargers</option></select></div>
+    <label class="xk-c"><input type="checkbox" data-f="ok"><span>I agree that Watts Up can email me about flexibility services. My details are only used for that, and I can ask for them to be deleted at any time.</span></label>
+    <div class="xk-go"><button type="button">Send me more</button><span class="xk-st" aria-live="polite"></span></div>`;
+  const f=k=>host.querySelector(`[data-f="${k}"]`),st=host.querySelector('.xk-st');
+  host.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{st.textContent='';if(opts.onTyping)opts.onTyping();}));
+  host.querySelector('.xk-go button').addEventListener('click',async()=>{const email=f('email').value.trim();
+    if(!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)){st.textContent='Please check the email address.';return;}
+    if(!f('ok').checked){st.textContent='Please tick the box to agree, so we can email you.';return;}
+    st.textContent='Sending…';const j=await post({type:'interest',game:opts.game,name:f('name').value,org:f('org').value,email,as:f('as').value,consent:true,room:roomNow()});
+    if(j&&j.ok){host.classList.add('done');st.textContent="Thanks! We'll be in touch.";}else st.textContent="Couldn't send just now. Please ask someone on the stand.";});}
+// five taps on the logo
+function bindLogo(el){let taps=0,tt=null;el.addEventListener('click',e=>{e.stopPropagation();taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;openStaff();}});}
+window.EXPO={init(o){opts=o||{};if(o.logo)bindLogo(o.logo);flush();},get cfg(){return cfg;},get level(){return level;},setLevel,resetLevel(){setLevel(cfg.level);},
+  levelChips,levelTag,levelMult:v=>(LEVELS[v]||LEVELS.normal).mult,signup,playStat,openStaff,room:roomNow,LEVELS};
+})();
+</script>
 
 <script>/*! Losing Control · Power Cut: the switching engine and network drawing, shared by the game (one player), the live
  * wall (co-op host and tiles) and phones playing co-op. No page code in here: plain data in, plain data and SVG out.
@@ -416,7 +549,8 @@ const pick=(r,a)=>a[Math.floor(r()*a.length)];
  * o.n: feeders (4 for one player, 6 for co-op); o.seed: same seed, same storm (races, the daily game); o.rate: game
  * minutes per second; o.crews. */
 function make(o){o=o||{};const n=o.n||4,r=rngFrom(o.seed|0||1);
-  const S={n,t:960,start:960,end:1260,rate:o.rate||2,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
+  const lv=o.level==='easy'||o.level==='pro'?o.level:'normal';
+  const S={level:lv,mult:o.mult||1,travel:lv==='easy'?8:lv==='pro'?16:TRAVEL,n,t:960,start:960,end:1260,rate:o.rate||2,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
     own:[],par:[],load:[],ov:[],live:[],offAt:[],ciDone:[],sup:0,cml:0,ci:0,pen:0,prioOff:{},ev:[],evN:0,sched:[],ended:false,
     stats:{trips:0,onto:0,ovTrips:0,short:0,found:0,fixed:0,wrong:0,perm:0},maxSup:0,custTotal:0,rng:r,seed:o.seed|0,coop:!!o.coop,patch:null};
   for(let f=0;f<n;f++){const F=FEEDERS[f];F.secs.forEach((x,i)=>{S.secs.push({id:f*3+i,f,i,name:x[0],c:x[1],mw:x[2],prio:x[3]||null,oh:F.oh});S.custTotal+=x[1];});
@@ -435,6 +569,9 @@ function plan(S,r){const n=S.n,oh=S.secs.filter(s=>s.oh).map(s=>s.id),all=S.secs
   // Four faults for one player, spaced so each permanent one can be found, isolated, backfed and repaired before the
   // next: a transient, then three permanent (about 40 seconds apart at the stand's speed). Team games add three more.
   const P=[{t:975,kind:'trans',c:oh},{t:995,kind:'perm',c:cab},{t:1075,kind:'perm',c:all.filter(i=>i%3<2)},{t:1165,kind:'perm',c:oh}];
+  // Levels (one player): easy drops the last fault and crews arrive sooner; pro adds a late fault and crews take longer.
+  if(n<=4&&S.level==='easy')P.pop();
+  if(n<=4&&S.level==='pro')P.push({t:1210,kind:'perm',c:cab});
   if(n>4)P.push({t:1030,kind:'perm',c:all.filter(i=>i>=9)},{t:1120,kind:'perm',c:all},{t:1210,kind:'trans',c:oh});
   return P.sort((a,b)=>a.t-b.t).map(p=>({t:p.t+Math.floor(r()*6),kind:p.kind,c:p.c,r:r(),r2:r(),done:false}));}
 
@@ -515,7 +652,7 @@ function clearFault(S,F,fixed){delete S.faults[F.s];S.sw.forEach(w=>{if(w.flag==
 function finish(S){if(S.ended)return;S.ended=true;
   const normal=!Object.keys(S.faults).length&&S.sw.every(w=>!!w.closed===!!w.norm);if(normal){S.normalBonus=500;}
   say(S,'End of the shift.','info');}
-const score=S=>Math.max(0,Math.round(S.sup/100-S.pen+(S.normalBonus||0)));
+const score=S=>Math.max(0,Math.round((S.sup/100-S.pen+(S.normalBonus||0))*(S.mult||1)));// mult: the level (easy 0.8, pro 1.2)
 const supPct=S=>S.maxSup?S.sup/(S.custTotal*Math.max(1,S.t-S.start))*100:100;
 function grade(S){const p=S.sup/S.maxSup*100,G=S.n>4?[90,86,79]:[91,87,80];return p>=G[0]?'A':p>=G[1]?'B':p>=G[2]?'C':'D';}
 
@@ -538,7 +675,7 @@ function act(S,c,who){if(S.ended)return{ok:false};
   if(c.op==='crew'){const s=c.s|0,sec=S.secs[s];if(!sec)return{ok:false};
     if(S.crews.some(k=>k.st!=='free'&&k.at===s))return{ok:false,m:'A crew is already on its way there.'};
     const k=S.crews.find(k=>k.st==='free');if(!k){say(S,'No crews free: they’re all out on jobs.','warn');return{ok:false,m:'No crews free'};}
-    k.st='go';k.at=s;k.until=S.t+TRAVEL;say(S,`${k.name} heading to ${sec.name} (about ${TRAVEL} minutes).`,'act',{s,who});return{ok:true};}
+    k.st='go';k.at=s;k.until=S.t+S.travel;say(S,`${k.name} heading to ${sec.name} (about ${S.travel} minutes).`,'act',{s,who});return{ok:true};}
   return{ok:false};}
 function swName(S,w){const F=FEEDERS[w.f];if(w.type==='cb')return`${F.name} breaker`;if(w.type==='sw')return`${F.name} switch ${w.k.slice(-1)}`;
   return`${F.name}–${FEEDERS[w.g].name} ${w.k[0]==='m'?'middle':'end'} NOP`;}
@@ -756,7 +893,8 @@ const fmtT=PC.fmtT,nf=PC.nf;
 function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 const setTxt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
 const Q=new URLSearchParams(location.search);
-const RATE=+Q.get('rate')||2,STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes
+let RATE=+Q.get('rate')||2;const STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes (1.25, about 4 minutes, if staff choose the longer game)
+const rateNow=()=>+Q.get('rate')||(window.EXPO&&EXPO.cfg.len==='long'?1.25:2);
 let mode='attract',S=null,V=null,sel=-1,lastEvN=0,idleT=0,lastSecond=0,lastFrame=0,acc=0,botAcc=0,lastDraw='',demoCapK='';
 // co-op (the wall runs the game; this device is a pair of hands on it)
 let CO=null;
@@ -822,7 +960,7 @@ function toastMsg(text,lvl,t){const n=$('news');n.className='news '+(lvl||'');vo
 function takeEvent(e){const lvl=e.lvl==='act'?'':e.lvl;toastMsg(e.m,lvl,e.t);
   if(e.trip){strike();play('trip');}else if(e.onto)play('fault');else if(e.lvl==='ok')play('ok');else if(e.lvl==='warn')play('warn');else if(e.lvl==='alarm')play('emerg');}
 function pullEvents(){if(!S)return;S.ev.filter(e=>e.n>lastEvN).forEach(e=>{if(!(e.lvl==='act'&&!S.demo))takeEvent(e);});lastEvN=S.evN;}
-const SND={on:true,ctx:null};
+const SND={on:!window.EXPO||EXPO.cfg.sound!=='off',ctx:null};
 function audio(){if(!SND.on)return null;try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;}catch(e){return null;}}
 function tone(f,dur,when,type,vol,f2){const a=audio();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
@@ -835,11 +973,12 @@ function click(){tone(1400,.03,0,'square',.03);}
 
 /* ---------- Game flow ---------- */
 function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});document.documentElement.classList.toggle('playing',!id);}
-function newGame(seed){S=PC.make({seed,n:4,rate:RATE});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
+function newGame(seed,normal){RATE=rateNow();const lv=normal||!window.EXPO?'normal':EXPO.level;// demos and races are always normal
+ S=PC.make({seed,n:4,rate:RATE,level:lv,mult:window.EXPO?EXPO.levelMult(lv):1});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
 const daySeed=()=>PC.hashStr('pc-'+todayUK());
-function toAttract(){stopDemo();endCoop();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
+function toAttract(){stopDemo();endCoop();if(window.EXPO&&mode!=='attract'&&mode!=='play')EXPO.resetLevel();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
 function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();
-  newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed());S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
+  newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed(),!!o.race);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
   clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting.';show(null);mode='count';render(true);setTxt('countK','');
   let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();play('start');liveSend();
       toastMsg(`${S.race?'Race on! ':''}16:00. Storm coming in. Watch for breakers tripping.`,'warn',S.t);return;}
@@ -859,7 +998,7 @@ function demoCaption(k){if(k===demoCapK)return;demoCapK=k;const c=$('demoCap');c
 function demoAct(){if(!S||S.ended)return;if(Object.keys(S.ar).length){demoCaption('wait');return;}
   const cmds=PC.bot(S);if(!cmds.length){if(!S.secs.some(x=>!S.live[x.id]))demoCaption('hold');return;}
   demoCaption(cmds[0].why||'hold');cmds.forEach(c=>{PC.act(S,c);if(c.k)setTimeout(()=>{const g=document.querySelector(`[data-k="${c.k}"]`);if(g){g.classList.add('demo-press');}},30);});pullEvents();render(true);}
-function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame(DEMO_SEED);S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
+function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame(DEMO_SEED,true);S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCaption('start');mode='play';lastFrame=performance.now();render(true);}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
 function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.t-S.start<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
@@ -868,6 +1007,7 @@ const GR={A:['Lights on','Fast, safe switching. Most homes were back on within m
   C:['Kept going','You got there, but homes were off for a while. Read the fault indicators and backfeed sooner.'],D:['Losing control','The storm won this one. Isolate the fault first, then get everyone else back on.']};
 function showResults(early){const sc=PC.score(S),g=PC.grade(S),pct=Math.round(S.sup/S.maxSup*1000)/10;
   S.final={score:sc,pct,grade:g};
+  if(!S.demo&&window.EXPO)EXPO.playStat({score:sc,pct,gameover:false,ci:S.ci,fixed:S.stats.fixed});
   setTxt('rGrade',early?'–':g);setTxt('rHead',early?'Shift ended':GR[g][0]);setTxt('rSub',early?'Shift ended early.':GR[g][1]);setTxt('rScore',nf(sc));
   $('rStats').innerHTML=[['Homes kept on',pct+'%'],['Customers interrupted',nf(S.ci)],['Customer minutes lost',nf(S.cml)],['Faults repaired',`${S.stats.fixed} of ${S.stats.perm}`],
     ['Closed onto a fault',String(S.stats.onto)],[S.normalBonus?'Back to normal':'Overload trips',S.normalBonus?'+500':String(S.stats.ovTrips)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -878,7 +1018,10 @@ function showResults(early){const sc=PC.score(S),g=PC.grade(S),pct=Math.round(S.
   $('nameIn').value=S.pName||'';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
   setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','Find it, isolate it, backfeed, send a crew, then back to normal.');stopDemo();}
-  setTxt('saveP',`Score ${nf(sc)} · ${pct}% of homes kept on`);show('results');mode='results';resTimer=60;idleT=0;
+  setTxt('saveP',`Score ${nf(sc)} · ${pct}% of homes kept on`+(S.level!=='normal'?` · ${S.level==='easy'?'Easy':'Pro'} level`:''));
+  if(window.EXPO&&!S.demo)EXPO.signup($('suBox'),{name:S.pName});else $('suBox').hidden=true;
+  if(S.demo&&AUTODEMO){resTimer=999;setTimeout(()=>{toAttract();startDemo();},7000);}
+  show('results');mode='results';resTimer=60;idleT=0;
   if(!noSave)setTimeout(()=>{try{$('nameIn').focus({preventScroll:true});}catch(e){}},300);}
 let resTimer=0,myRow=null;
 const r13=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
@@ -903,7 +1046,7 @@ function setBoard(b){try{localStorage.setItem(BK,JSON.stringify(b.slice(-500)));
 function clearedAt(d){try{const c=JSON.parse(localStorage.getItem(CK)||'{}');return c[d]||0;}catch(e){return 0;}}
 async function withTimeout(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms);})]).finally(()=>clearTimeout(t));}
 async function sendScore(r){
-  const body={game:'pc',site:location.hostname||'file',id:r.id,name:r.n,mode:pcMode(r.d),sup:r.sup,pen:r.pen,norm:r.norm,ci:r.ci,cml:r.cml,t:r.t};
+  const body={game:'pc',site:location.hostname||'file',id:r.id,name:r.n,mode:pcMode(r.d),level:r.lv||'normal',sup:r.sup,pen:r.pen,norm:r.norm,ci:r.ci,cml:r.cml,t:r.t};
   try{const res=await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),10000);const j=await res.json();
     if(j&&j.ok){const b=board(),x=b.find(y=>y.id===r.id);if(x){x.sent=true;setBoard(b);}netState='online';return true;}
     if(j&&j.error==='name'){setBoard(board().filter(y=>y.id!==r.id));return true;}
@@ -922,19 +1065,21 @@ function saveScore(){const nm=cleanName($('nameIn').value);
   if(rude(nm)){setTxt('nameMsg','Please choose a different name.');$('nameIn').focus();return;}
   try{$('nameIn').blur();}catch(e){}
   const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:nm,s:F.score,f:F.pct,d:todayUK(),t:Date.now(),
-    sup:Math.round(S.sup),pen:Math.round(S.pen),norm:S.normalBonus?1:0,ci:S.ci,cml:Math.round(S.cml),sent:false};
+    sup:Math.round(S.sup),pen:Math.round(S.pen),norm:S.normalBonus?1:0,ci:S.ci,cml:Math.round(S.cml),lv:S.level,sent:false};
   const b=board();b.push(row);setBoard(b);
   myRow=row.id;$('saveBox').hidden=true;$('boardBox').hidden=false;renderBoard('boardR');resTimer=30;play('ok');sendPending();}
 function renderBoard(id){const d=todayUK(),cut=clearedAt(d);
-  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t}));
-  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.pct,t:r.t||0})):[];
+  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t,lv:r.lv}));
+  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.pct,t:r.t||0,lv:r.level})):[];
   const seen=new Set(online.map(r=>r.id)),rows=online.concat(mine.filter(r=>!seen.has(r.id))).sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,10);
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const st=netState==='online'&&remote.rows?' · shared online':netState==='offline'?' · this device (offline)':'';setTxt('bdDate',dt+st);setTxt('bdDate2',dt+st);
-  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}</span><span class="fz">${r.f}% on</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
+  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}${EXPO.levelTag(r.lv)}</span><span class="fz">${r.f}% on</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
 if(Q.has('reset')){try{localStorage.removeItem(BK);const c=JSON.parse(localStorage.getItem(CK)||'{}');c[todayUK()]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}history.replaceState(null,'',location.pathname);}
-{let taps=0,tt=null;$('logoTap').addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);
-  if(taps>=5){taps=0;if(confirm("Clear today's board on this screen?")){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}}});}
+// Staff menu (five quick taps on the logo), level chips, sign-up and play records: the shared stand kit.
+function clearToday(){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}
+EXPO.init({game:'pc',scoreUrl:SCORE_URL,logo:$('logoTap'),onClearBoard:clearToday,onTyping:()=>{idleT=0;resTimer=Math.max(resTimer,60);}});
+EXPO.levelChips($('lvChips'));
 setInterval(()=>{if(mode==='attract')sendPending().then(()=>{if(!board().some(r=>r.d===todayUK()))fetchBoard();});},60000);
 window.addEventListener('online',()=>sendPending());
 
@@ -942,8 +1087,9 @@ window.addEventListener('online',()=>sendPending());
  * As Storm Day: open once with ?room=ABCD (the wall's code) and it stays linked for the day (?room=off forgets).
  * The wall can open a race (everyone plays the same storm from the same moment) or a co-op game: the team shares one
  * bigger network that the wall runs; each player gets a patch of feeders to switch. */
-let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
-  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
+const AUTODEMO=Q.has('autodemo');
+let ROOM='';if(!AUTODEMO)try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
+  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))ROOM=v.r;}catch(e){}
 let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
 const myRace=r=>r.g==='pc'||r.g==='coop';
 const raceOpen=()=>!!ROOM&&race.state==='open'&&myRace(race);
@@ -1038,14 +1184,14 @@ function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now
     if(S.demo){botAcc+=dt;if(botAcc>=2/RATE){botAcc=0;demoAct();}}// a move every 2 game minutes
     pullEvents();render(false);if(S.ended)endGame();}
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
-    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
+    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&EXPO.cfg.autodemo!=='off'&&!whoOpen&&!raceOpen())startDemo();
     if(whoOpen&&idleT>=45&&!joined)closeWho();
     if(mode==='results'){resTimer--;setTxt('autoTxt',resTimer>0?`Back to the start screen in ${resTimer}s`:'');if(resTimer<=0){setTxt('bdH2',"Today's top 10");$('againBtn').onclick=null;toAttract();}}}
   requestAnimationFrame(frame);}
 
 $('goBtn').addEventListener('click',e=>{e.stopPropagation();tapStart();});
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
-document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
+document.addEventListener('pointerdown',e=>{if(AUTODEMO){e.preventDefault();e.stopPropagation();return;}idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
 $('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))tapStart();});
 $('saveBtn').addEventListener('click',saveScore);
 $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox').hidden=false;myRow=null;renderBoard('boardR');fetchBoard();resTimer=20;});
@@ -1054,12 +1200,16 @@ $('quitBtn').addEventListener('click',()=>{if(confirm('End this game?'))quit();}
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-drawKey();toAttract();sendPending();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
+drawKey();toAttract();sendPending();
+// ?autodemo: the wall's attract loop shows this page playing its demo over and over: no sound, no taps, no wall link.
+if(AUTODEMO){SND.on=false;document.documentElement.classList.add('autodemo');const t=document.querySelector('.demo-tap');if(t)t.textContent='Play it at the stand';startDemo();}
+requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 // test hook
 window.__pc={get race(){return race;},get joined(){return joined;},room:()=>ROOM,startDemo,demoAct,get S(){return S;},get CO(){return CO;},mode:()=>mode,
   newGame:(seed)=>{newGame(seed||daySeed());mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)PC.step(S,STEP);pullEvents();render(true);},act:c=>doCmd(c),bot:()=>PC.bot(S),
   end:()=>{while(S&&!S.ended)PC.step(S,1);endGame();}};
 })();
 </script>
+<script>/* offline copy: the site's service worker (sw.js) saves this page when it's opened online */if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>
 </body>
 </html>

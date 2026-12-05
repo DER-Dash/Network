@@ -1,5 +1,8 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 31: exhibition extras. Storm Day and Power Cut scores carry a level (easy x0.8, normal, pro x1.2) in a new
+ *   Level column; anonymous play records ('play', an 'Exhibition plays' tab, no names); opt-in flexibility sign-ups
+ *   ('interest', a 'Flexibility interest' tab, only with consent ticked); and day totals for the wall (GET ?game=day).
  * Version 30: Power Cut, the switching exhibition game ('pc'): scores on a 'Power Cut exhibition scores' tab, one board
  *   a day (mode 'pc-daily-YYYY-MM-DD'). The live wall shows Power Cut and generation-shift games too (a 'g' on each
  *   live game), races say which game they're for, and co-op games: the wall runs a shared network and posts its state;
@@ -69,7 +72,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 30;
+const VERSION = 31;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -313,7 +316,12 @@ function gkPost_(d, name) {
  */
 const SE_SHEET_NAME = 'Storm Day exhibition scores';
 const SE_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'In firm zone %', 'Firm minutes', 'At risk minutes',
-  'Overloaded minutes', 'Dark minutes', 'Spend (£)', 'Game over', 'Id', 'Played at', 'Site'];
+  'Overloaded minutes', 'Dark minutes', 'Spend (£)', 'Game over', 'Id', 'Played at', 'Site', 'Level'];
+// Levels (version 31): easy scores count 0.8, pro 1.2.
+const LEVELS = { easy: 0.8, normal: 1, pro: 1.2 };
+const levelOf_ = v => LEVELS[v] ? v : 'normal';
+// a sheet made before a column was added gets its header
+function headersUp_(sh, H) { if (sh.getLastColumn() < H.length) sh.getRange(1, 1, 1, H.length).setValues([H]).setFontWeight('bold'); return sh; }
 const SE_SHIFT = 900;
 const SE_SITES = HOME_SITES.concat(['file', 'localhost']);
 const seGrade_ = (pct, over) => over ? 'E' : pct >= 97 ? 'A' : pct >= 90 ? 'B' : pct >= 80 ? 'C' : pct >= 65 ? 'D' : 'E';
@@ -327,7 +335,7 @@ function seSheet_() {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, SE_HEADERS.length).setFontWeight('bold');
   }
-  return sh;
+  return headersUp_(sh, SE_HEADERS);
 }
 function seRows_(mode) {
   const sh = seSheet_();
@@ -335,7 +343,7 @@ function seRows_(mode) {
   return sh.getRange(2, 1, sh.getLastRow() - 1, SE_HEADERS.length).getValues()
     .filter(r => String(r[2]) === mode)
     .map(r => ({ id: String(r[12]), name: String(r[1]), score: Number(r[3]), grade: String(r[4]), firm: Number(r[5]),
-      t: Number(r[13]) || (r[0] instanceof Date ? r[0].getTime() : 0) }));
+      t: Number(r[13]) || (r[0] instanceof Date ? r[0].getTime() : 0), level: String(r[15] || 'normal') }));
 }
 const seBoard_ = rows => rows.slice().sort((a, b) => b.score - a.score || a.t - b.t);
 function sePost_(d) {
@@ -352,10 +360,11 @@ function sePost_(d) {
     (go ? mins > 0 && mins <= SE_SHIFT : mins === SE_SHIFT);
   if (!valid) return json_({ ok: false, error: 'Invalid score' });
   const rows = seRows_(mode), dup = rows.find(r => r.id === id);
-  const score = dup ? dup.score : Math.max(0, Math.round(firm * 10 - risk * 10 - over * 20 - dark * 50 - spend / 25 - (go ? 2000 : 0)));
+  const lv = levelOf_(d.level);
+  const score = dup ? dup.score : Math.max(0, Math.round((firm * 10 - risk * 10 - over * 20 - dark * 50 - spend / 25 - (go ? 2000 : 0)) * LEVELS[lv]));
   const pct = Math.round(firm / (go ? SE_SHIFT : mins) * 100), t = Math.round(Number(d.t)) || Date.now();
   if (!dup) seSheet_().appendRow([new Date(), name, mode, score, seGrade_(pct, go), pct, firm, risk, over, dark, spend, go ? 'yes' : 'no', id, t,
-    String(d.site || '').toLowerCase()]);
+    String(d.site || '').toLowerCase(), lv]);
   const board = seBoard_(dup ? rows : rows.concat([{ id, score, t }])), rank = board.findIndex(r => r.id === id) + 1;
   return json_({ ok: true, version: VERSION, name: name, score: score, rank: rank, total: board.length, repeat: !!dup });
 }
@@ -512,21 +521,21 @@ function coPost_(d) {
  */
 const PC_SHEET_NAME = 'Power Cut exhibition scores';
 const PC_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'Homes kept on %', 'Customer minutes supplied', 'Penalty points',
-  'Back to normal', 'Customers interrupted', 'Customer minutes lost', 'Id', 'Played at', 'Site'];
+  'Back to normal', 'Customers interrupted', 'Customer minutes lost', 'Id', 'Played at', 'Site', 'Level'];
 const PC_MAX = 11300 * 300;
 const pcGrade_ = pct => pct >= 91 ? 'A' : pct >= 87 ? 'B' : pct >= 80 ? 'C' : 'D';
 function pcSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(PC_SHEET_NAME);
   if (!sh) { sh = ss.insertSheet(PC_SHEET_NAME); sh.appendRow(PC_HEADERS); sh.setFrozenRows(1); sh.getRange(1, 1, 1, PC_HEADERS.length).setFontWeight('bold'); }
-  return sh;
+  return headersUp_(sh, PC_HEADERS);
 }
 function pcRows_(mode) {
   const sh = pcSheet_();
   if (sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, PC_HEADERS.length).getValues().filter(r => String(r[2]) === mode)
     .map(r => ({ id: String(r[11]), name: String(r[1]), score: Number(r[3]), grade: String(r[4]), pct: Number(r[5]),
-      t: Number(r[12]) || (r[0] instanceof Date ? r[0].getTime() : 0) }));
+      t: Number(r[12]) || (r[0] instanceof Date ? r[0].getTime() : 0), level: String(r[14] || 'normal') }));
 }
 function pcPost_(d) {
   if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
@@ -539,15 +548,79 @@ function pcPost_(d) {
   const valid = [sup, pen, ci, cml].every(n => n >= 0) && sup <= PC_MAX && pen < 1000000 && Math.abs(sup + cml - PC_MAX) <= 100;
   if (!valid) return json_({ ok: false, error: 'Invalid score' });
   const rows = pcRows_(mode), dup = rows.find(r => r.id === id);
-  const score = dup ? dup.score : Math.max(0, Math.round(sup / 100 - pen + norm * 500)), pct = Math.round(sup / PC_MAX * 1000) / 10;
+  const lv = levelOf_(d.level);
+  const score = dup ? dup.score : Math.max(0, Math.round((sup / 100 - pen + norm * 500) * LEVELS[lv])), pct = Math.round(sup / PC_MAX * 1000) / 10;
   const t = Math.round(Number(d.t)) || Date.now();
-  if (!dup) pcSheet_().appendRow([new Date(), name, mode, score, pcGrade_(pct), pct, sup, pen, norm ? 'yes' : 'no', ci, cml, id, t, String(d.site || '').toLowerCase()]);
+  if (!dup) pcSheet_().appendRow([new Date(), name, mode, score, pcGrade_(pct), pct, sup, pen, norm ? 'yes' : 'no', ci, cml, id, t, String(d.site || '').toLowerCase(), lv]);
   const board = seBoard_(dup ? rows : rows.concat([{ id, score, t }])), rank = board.findIndex(r => r.id === id) + 1;
   return json_({ ok: true, version: VERSION, name: name, score: score, rank: rank, total: board.length, repeat: !!dup });
 }
 
+/* ---------- Exhibition extras (version 31) ----------
+ * Plays: every finished stand game (Storm Day 'se', Power Cut 'pc') sends an anonymous record: no name, nothing about
+ * the player, just how the game went. They feed the wall's day totals and show where people get stuck.
+ * Interest: the opt-in "send me more about flexibility" box on the results screens. Only saved with consent ticked.
+ * Day: totals for one day (London time) from the plays tab, plus each game's top score that day.
+ */
+const PLAY_SHEET = 'Exhibition plays', INT_SHEET = 'Flexibility interest';
+const PLAY_HEADERS = ['Submitted', 'Game', 'Level', 'Score', 'Result %', 'Game over', 'Game over at', 'Flex MWh', 'Flex £', 'Secure MWh',
+  'Dynamic MWh', 'Customers interrupted', 'Faults repaired', 'Wall', 'Length', 'Id', 'Day'];
+const INT_HEADERS = ['Submitted', 'Name', 'Email', 'Organisation', 'Interested as', 'Consent', 'Game', 'Wall', 'Site'];
+function tab_(name, H) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(H); sh.setFrozenRows(1); sh.getRange(1, 1, 1, H.length).setFontWeight('bold'); }
+  return sh;
+}
+const londonDay_ = d => Utilities.formatDate(d || new Date(), 'Europe/London', 'yyyy-MM-dd');
+function playPost_(d) {
+  if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
+  const id = String(d.id || ''), game = d.game === 'pc' ? 'pc' : d.game === 'se' ? 'se' : '';
+  if (!game || !/^[a-z0-9]{6,20}$/.test(id)) return json_({ ok: false, error: 'Invalid' });
+  const c = seCache_();
+  if (c.get('pl:' + id)) return json_({ ok: true, repeat: true });
+  const n = (v, lo, hi) => { const x = Number(v); return isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x * 10) / 10)) : 0; };
+  const room = /^[A-Z]{4}$/.test(String(d.room || '')) ? String(d.room) : '';
+  tab_(PLAY_SHEET, PLAY_HEADERS).appendRow([new Date(), game, levelOf_(d.level), n(d.score, -1e6, 1e6), n(d.pct, 0, 100), d.gameover ? 'yes' : 'no',
+    n(d.overAt, 0, 1440), n(d.mwh, 0, 1e5), n(d.cost, 0, 1e7), n(d.secure, 0, 1e5), n(d.dynamic, 0, 1e5), n(d.ci, 0, 1e7), n(d.fixed, 0, 50),
+    room, d.len === 'long' ? 'long' : 'short', id, londonDay_()]);
+  c.put('pl:' + id, '1', 21600);
+  return json_({ ok: true, version: VERSION });
+}
+function interestPost_(d) {
+  if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
+  const clean = (v, n) => String(v || '').replace(/[<>=+@"]/g, ' ').replace(/^[-\s]+/, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const email = String(d.email || '').trim().slice(0, 120);
+  if (d.consent !== true || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return json_({ ok: false, error: 'Invalid' });
+  const as = ['Battery or storage', 'Business with flexible demand', 'Generator', 'EV fleet or chargers', 'Just curious'].indexOf(d.as) >= 0 ? d.as : 'Just curious';
+  tab_(INT_SHEET, INT_HEADERS).appendRow([new Date(), clean(d.name, 40), "'" + email, clean(d.org, 60), as, 'yes', d.game === 'pc' ? 'Power Cut' : 'Storm Day',
+    /^[A-Z]{4}$/.test(String(d.room || '')) ? d.room : '', String(d.site || '').toLowerCase()]);
+  return json_({ ok: true, version: VERSION });
+}
+function dayStats_(day) {
+  const sh = tab_(PLAY_SHEET, PLAY_HEADERS), out = { day, se: { games: 0, over: 0, firm: 0, mwh: 0, cost: 0, secure: 0, dynamic: 0 },
+    pc: { games: 0, pct: 0, ci: 0, fixed: 0 }, best: {} };
+  if (sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, PLAY_HEADERS.length).getValues().forEach(r => {
+    if (String(r[16]) !== day) return;
+    if (r[1] === 'se') { const o = out.se; o.games++; if (r[5] === 'yes') o.over++; o.firm += Number(r[4]) || 0; o.mwh += Number(r[7]) || 0; o.cost += Number(r[8]) || 0;
+      o.secure += Number(r[9]) || 0; o.dynamic += Number(r[10]) || 0; }
+    else if (r[1] === 'pc') { const o = out.pc; o.games++; o.pct += Number(r[4]) || 0; o.ci += Number(r[11]) || 0; o.fixed += Number(r[12]) || 0; }
+  });
+  if (out.se.games) out.se.firm = Math.round(out.se.firm / out.se.games);
+  if (out.pc.games) out.pc.pct = Math.round(out.pc.pct / out.pc.games * 10) / 10;
+  ['mwh', 'cost', 'secure', 'dynamic'].forEach(k => { out.se[k] = Math.round(out.se[k] * 10) / 10; });
+  const se = seBoard_(seRows_('se-daily-' + day))[0], pc = seBoard_(pcRows_('pc-daily-' + day))[0];
+  if (se) out.best.se = { name: se.name, score: se.score, firm: se.firm };
+  if (pc) out.best.pc = { name: pc.name, score: pc.score, pct: pc.pct };
+  return out;
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.game === 'day') {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || '')) ? String(p.day) : londonDay_();
+    return json_({ ok: true, version: VERSION, stats: dayStats_(day) });
+  }
   if (p.game === 'se' && p.coop) {
     const room = String(p.coop);
     if (!seRoomOk_(room)) return json_({ ok: false, error: 'room' });
@@ -775,6 +848,8 @@ function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.type === 'feedback') return feedback_(d);
+    if (d.type === 'play') return playPost_(d);
+    if (d.type === 'interest') return interestPost_(d);
     if (d.game === 'se' && d.type === 'live') return seLive_(d);
     if (d.game === 'se' && d.type === 'race') return seRaceSet_(d);
     if (d.game === 'se') return sePost_(d);

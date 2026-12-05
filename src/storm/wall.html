@@ -24,7 +24,8 @@ html,body{margin:0;height:100%}
 body{background:radial-gradient(ellipse at 50% 0%,#22385a 0%,var(--bg) 70%);color:#fff;font-family:var(--f-body);overflow:hidden}
 button{font:inherit;cursor:pointer}
 .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-.wall{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr;}
+.wall{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;}
+.wall>.bar{grid-row:1}.wall>.strip{grid-row:2}#wbody,#coop,#att{grid-row:3;min-height:0}#ticker{grid-row:4}
 .bar{background:var(--navy);border-bottom:4px solid var(--zap);padding:12px 24px;display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .brand svg{width:56px;height:56px;flex:none}
@@ -88,6 +89,53 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 @keyframes tflash{0%{box-shadow:0 0 0 10px var(--alarm)}100%{box-shadow:0 10px 30px rgba(0,0,0,.25)}}
 .rank{grid-row:span 2;align-self:center;font:700 34px var(--f-display);color:var(--muted);min-width:1.4em;text-align:center}
 .rank.r1{color:#c99700}
+.xk-tag{display:inline-block;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle;background:#475a75;color:#fff}
+.xk-tag.easy{background:#2c8a57}.xk-tag.pro{background:#c4352b}
+/* readable from a distance on a big screen */
+@media (min-width:1800px){.nm{font-size:36px!important}.sc b{font-size:44px!important}.pill{font-size:17px!important;padding:3px 12px!important}.clk{font-size:19px!important}.ev{font-size:19px!important;min-height:24px!important}.lb li{font-size:24px}.lb .s{font-size:25px}}
+/* live commentary along the bottom */
+.ticker{display:flex;align-items:center;gap:16px;padding:10px 24px;background:rgba(0,0,0,.35);border-top:2px solid rgba(255,201,40,.45);min-height:58px}
+.ticker[hidden]{display:none}
+.tk-k{flex:none;font:700 16px var(--f-display);letter-spacing:.2em;text-transform:uppercase;background:var(--alarm);color:#fff;border-radius:5px;padding:3px 10px}
+.tk-m{font:600 26px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-m.fresh{animation:tkin .5s ease-out}
+@keyframes tkin{from{transform:translateY(14px);opacity:0}}
+/* idle attract loop */
+.att{position:relative;padding:18px 24px 24px;overflow:hidden}
+.att[hidden]{display:none}
+#att .att-p[hidden]{display:none!important}
+.att-p{position:absolute;inset:18px 24px 24px;animation:attin .8s ease-out}
+@keyframes attin{from{opacity:0;transform:scale(.98)}}
+.att-k{display:block;font:700 18px var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--zap)}
+#attDemo{display:grid;grid-template-columns:340px 1fr;gap:24px}
+.att-h h2{margin:6px 0 10px;font:700 76px/1 var(--f-display);text-transform:uppercase}
+.att-h p{font-size:24px;color:var(--navy-muted);margin:0}
+.att-frame{position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.4);border:3px solid var(--zap)}
+.att-frame iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.att-how{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.hw{background:rgba(255,255,255,.06);border:1px solid var(--navy-line);border-top:8px solid var(--c-storm);border-radius:16px;padding:24px 28px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;gap:0 20px}
+.hw.pc{border-top-color:#2f6fd6}
+.hw h2{margin:4px 0 12px;font:700 72px/1 var(--f-display);text-transform:uppercase}
+.hw ol{grid-column:1;margin:0;padding-left:34px;font-size:28px;line-height:1.35}
+.hw li{margin:0 0 14px}.hw li b{color:var(--zap)}
+.hw-qr{grid-column:2;grid-row:1/4;align-self:end;width:210px;height:210px;background:#fff;border-radius:12px;padding:10px}
+.hw-qr svg{width:100%;height:100%;display:block}
+.att-day{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+.att-lb{display:flex;flex-direction:column;gap:16px}
+/* today's totals */
+.day{background:rgba(255,255,255,.06);border:1px solid var(--navy-line);border-top:8px solid var(--zap);border-radius:16px;padding:22px 28px}
+.day h2{margin:0 0 4px;font:700 54px/1 var(--f-display);text-transform:uppercase}
+.day .sub{margin:0 0 18px;color:var(--navy-muted);font-size:20px}
+.day .nums{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.day .n{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:12px;padding:12px 16px}
+.day .n b{display:block;font:700 46px/1.05 var(--f-mono);color:#fff}
+.day .n span{font:600 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
+.day .n.tot{grid-column:1/-1}.day .n.tot b{font-size:60px;color:var(--zap)}
+.day .split{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:8px;background:#2a3d5e}
+.day .split i:first-child{background:#5b8cff}.day .split i:last-child{background:#ff7a6b}
+.day .key{font-size:15px;color:var(--navy-muted);margin-top:6px}.day .key b{display:inline;font:700 15px var(--f-body)}
+.day .best{margin-top:14px;font-size:20px;line-height:1.5}.day .best b{color:var(--zap)}
+.day-ov{width:min(980px,94vw)}
 .nm{font:700 28px/1.05 var(--f-display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sc{grid-row:span 2;text-align:right;line-height:1}
 .sc b{display:block;font:700 34px var(--f-mono)}
@@ -206,6 +254,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
           <button type="button" data-g="coop">Power Cut team game<small>Up to six players run one bigger network together</small></button></div></div>
       <button class="btn go" id="goBtn" type="button" hidden>Go!</button>
       <button class="btn" id="endBtn" type="button" hidden>End race</button>
+      <button class="btn" id="dayBtn" type="button" title="Today's totals (D)">Today</button>
       <button class="btn" id="clearBtn" type="button" title="Clear finished games off the wall">Clear</button>
       <button class="btn ibtn" id="fsBtn" type="button" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
@@ -216,6 +265,15 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
       <section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol id="lbSe"></ol></section>
       <section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol id="lbPc"></ol></section>
     </aside></div>
+<section class="att" id="att" hidden aria-live="polite">
+  <div class="att-p" id="attDemo" hidden><div class="att-h"><span class="att-k">Watch</span><h2 id="attDemoH">Storm Day</h2><p>How it's done. Then play it yourself: scan the code or ask at the stand.</p></div><div class="att-frame" id="attFrame"></div></div>
+  <div class="att-p att-how" id="attHow" hidden>
+    <article class="hw se"><span class="att-k">Flexibility · about 2½ minutes</span><h2>Storm Day</h2><ol><li>Keep the demand line inside the <b>green firm zone</b>.</li><li>Call your <b>flexibility providers</b>: battery, gas engine, demand response, curtailment.</li><li>Gales trip transformers and <b>shrink the zone</b>. Lose all three and it's game over.</li></ol><div class="hw-qr" id="hwQrSe"></div></article>
+    <article class="hw pc"><span class="att-k">Switching · about 2½ minutes</span><h2>Power Cut</h2><ol><li>A fault takes a feeder off. <b>Find it</b> with the fault indicators.</li><li><b>Isolate</b> it, then <b>backfeed</b> the healthy sections from a neighbour.</li><li>Send a <b>crew</b> to repair it, then put the network back to normal.</li></ol><div class="hw-qr" id="hwQrPc"></div></article>
+  </div>
+  <div class="att-p att-day" id="attDay" hidden><div class="day" id="attDayBox"></div><div class="att-lb" id="attLb"></div></div>
+</section>
+<div class="ticker" id="ticker" hidden><span class="tk-k">Live</span><span class="tk-m" id="tkM"></span></div>
   <main class="coop" id="coop" hidden>
     <section class="co-net"><div class="co-st"><span class="pill ok" id="coPill">All on</span><p class="co-adv" id="coAdv"></p></div>
       <div class="co-news" id="coNews">Team game starting.</div><div class="co-box" id="coNet"></div></section>
@@ -233,6 +291,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 <div class="ovl" id="coResOv" hidden><div class="res co-res"><h2>Team result</h2><div class="grade" id="coRG">A</div><div class="s num" id="coRS">0</div><p id="coRN"></p><p id="coRT"></p><button class="btn pri" id="coRClose" type="button">Close</button></div></div>
 <div class="ovl" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
 <p class="net" id="net" hidden>Can't reach the scoreboard: check the connection.</p>
+<div class="ovl" id="dayOv" hidden><div class="day day-ov" id="dayBox"></div></div>
 <p class="foot">© 2026 Steve Backhouse · Blackout Canyon and Canyon Primary are made up</p>
 <script>%%QRLIB%%</script>
 <script>%%SIM%%</script>
@@ -291,10 +350,11 @@ function chart(p){if(p.g==='pc')return pcNet(p);const START=p.g==='gn'?p.t0||300
   for(let i=0;i<hn.length;i++)pts.push({m:i===hn.length-1&&p.t?p.t:START+i*5,n:+hn[i]});
   for(let i=0;i<fn.length;i++)pts.push({m:p.t+i*10,n:+fn[i]});
   if(!pts.length)pts.push({m:START,n:3});
-  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#f6d6d1"/>`,runs=[];
+  // colour plus hatching, so the zones read without colour too: diagonal for at risk, cross-hatch for overload
+  let s=`<defs><pattern id="wA" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#b5730a" stroke-opacity=".16" stroke-width="4"/></pattern><pattern id="wR" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V12M0 0H12" stroke="#c4352b" stroke-opacity=".15" stroke-width="4"/></pattern></defs><rect x="0" y="0" width="${W}" height="${H}" fill="#f6d6d1"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#wR)"/>`,runs=[];
   pts.forEach(q=>{const r=runs[runs.length-1];if(r&&r.n===q.n)return;runs.push({a:q.m,n:q.n});});
   runs.forEach((r,i)=>{const a=X(r.a),b=i+1<runs.length?X(runs[i+1].a):W,w=Math.max(0,b-a)+.5;
-    if(r.n)s+=`<rect x="${a}" y="${Yv(r.n*R)}" width="${w}" height="${Yv(-r.n*R)-Yv(r.n*R)}" fill="#f7ead0"/>`;
+    if(r.n)s+=`<rect x="${a}" y="${Yv(r.n*R)}" width="${w}" height="${Yv(-r.n*R)-Yv(r.n*R)}" fill="#f7ead0"/><rect x="${a}" y="${Yv(r.n*R)}" width="${w}" height="${Yv(-r.n*R)-Yv(r.n*R)}" fill="url(#wA)"/>`;
     if(r.n>1)s+=`<rect x="${a}" y="${Yv(firmOf(r.n))}" width="${w}" height="${Yv(-firmOf(r.n))-Yv(firmOf(r.n))}" fill="#c6e8d0"/>`;});
   for(let h=Math.ceil(START/120)*120;h<END;h+=120)s+=`<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`;
   s+=`<line x1="0" x2="${W}" y1="${Yv(0)}" y2="${Yv(0)}" stroke="#5f5b78" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
@@ -314,7 +374,7 @@ function pillOf(p){if(p.stale)return['stale','Lost connection'];if(p.state==='re
 function render(){setQR();if(HOST)return;
   const ps=shown(),racing=raceOn(),g=$('grid'),n=ps.length;
   g.className='grid '+(n<=1?'n1':n<=2?'n2':n<=4?'n4':n<=6?'n6':n<=9?'n9':'n12')+(n&&ps.every(p=>p.g==='pc')?' allpc':'');
-  boardsRoom(n);
+  boardsRoom(n);commentary(ps);
   // race controls and strip
   $('openBtn').hidden=race.state==='open';$('openBtn').textContent=raceOn()?'New race ▾':'Start a race ▾';const GN={se:'Storm Day',pc:'Power Cut',coop:'Team game'}[race.g||'se'];
   $('goBtn').hidden=race.state!=='open';$('endBtn').hidden=!(race.state==='open'||raceOn());$('endBtn').textContent=race.state==='open'?'Cancel race':'End race';
@@ -460,14 +520,80 @@ function boardsRoom(n){const wide=innerWidth>=1500,room=n<=(wide?4:2)&&innerWidt
 async function fetchBoards(){if(lbBusy)return;lbBusy=true;LB.at=Date.now();const d=todayKey();
   try{const[a,b]=await Promise.all(['se','pc'].map(g=>fetchJ(SB(Q)+'?game='+g+'&mode='+g+'-daily-'+d).catch(()=>null)));
     if(a&&a.ok)LB.se=a.scores||[];if(b&&b.ok)LB.pc=b.scores||[];drawBoards();}finally{lbBusy=false;}}
-function drawBoards(){const now=Date.now();
+const lvTag=v=>v==='easy'||v==='pro'?`<span class="xk-tag ${v}">${v==='easy'?'Easy':'Pro'}</span>`:'';
+function drawBoards(){const now=Date.now();topScores();
   [['lbSe',LB.se,r=>`${r.firm}% firm`],['lbPc',LB.pc,r=>`${r.pct}% on`]].forEach(([id,rows,x])=>{const el=$(id);
     el.innerHTML=!rows?'<li class="empty">Loading…</li>':!rows.length?'<li class="empty">No scores yet today. Be the first!</li>':
-      rows.slice(0,10).map(r=>`<li class="${r.t&&now-r.t<120000?'new':''}"><span class="nm2">${esc(r.name)}</span><span class="x">${x(r)}</span><span class="s">${nf(r.score)}</span></li>`).join('');});}
+      rows.slice(0,10).map(r=>`<li class="${r.t&&now-r.t<120000?'new':''}"><span class="nm2">${esc(r.name)}${lvTag(r.level)}</span><span class="x">${x(r)}</span><span class="s">${nf(r.score)}</span></li>`).join('');});}
 addEventListener('resize',()=>render());
+/* ---------- Live commentary ----------
+ * Worked out on the wall from each poll: who's started, lost a transformer, overloaded, recovered, finished, and new
+ * top scores. The latest line shows along the bottom; lines older than ten minutes drop off. */
+let TK=[],tkShown=0,tkI=0;const prevP={};let prevTop={se:null,pc:null};
+function say(m){TK.push({m,t:Date.now()});TK=TK.slice(-12);tkShow(TK.length-1);}
+function tkShow(i){const x=TK[i];if(!x)return;tkI=i;tkShown=Date.now();const el=$('tkM');el.textContent=x.m;el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh');$('ticker').hidden=false;}
+function commentary(ps){const racing=raceOn();
+  ps.forEach(p=>{const was=prevP[p.id],nm=p.name||'Player',game=p.g==='pc'?'Power Cut':p.g==='gn'?'Firm Capacity':'Storm Day';
+    const now={state:p.state,zone:p.zone,n:p.n,score:p.score};prevP[p.id]=now;
+    if(!was){if(p.state==='play')say(`${nm} has started ${game}.`);return;}
+    if(p.state==='over'&&was.state!=='over')say(`Game over for ${nm}: all three transformers tripped.`);
+    else if(p.state==='done'&&was.state!=='done')say(`${nm} finished ${game} with ${nf(p.score)} points.`);
+    else if(p.state==='play'){
+      if(p.g!=='pc'&&p.n<was.n)say(`${nm} just lost a transformer! The firm zone shrinks.`);
+      else if(p.zone==='alarm'&&was.zone!=='alarm')say(p.g==='pc'?`${nm} has an overloaded feeder!`:`${nm} is overloading!`);
+      else if(p.zone==='ok'&&(was.zone==='warn'||was.zone==='alarm'))say(p.g==='pc'?`${nm} has everyone back on.`:`${nm} is back in the green.`);
+      else if(p.g==='pc'&&p.zone==='warn'&&was.zone==='ok')say(`${nm} has customers off. Find that fault!`);}});
+  if(racing){const lead=ps.filter(p=>p.state!=='ready').sort((a,b)=>b.score-a.score)[0];if(lead&&lead.id!==commentary.lead&&lead.score>0){if(commentary.lead)say(`${lead.name} takes the lead!`);commentary.lead=lead.id;}}else commentary.lead=null;}
+function topScores(){['se','pc'].forEach(g=>{const top=(LB[g]||[])[0];if(!top)return;if(prevTop[g]&&prevTop[g]!==top.id)say(`New top score on ${g==='se'?'Storm Day':'Power Cut'}: ${top.name} with ${nf(top.score)}!`);prevTop[g]=top.id;});}
+setInterval(()=>{TK=TK.filter(x=>Date.now()-x.t<600000);if(!TK.length){$('ticker').hidden=true;return;}
+  if(Date.now()-tkShown>6000&&TK.length>1)tkShow((tkI+1)%TK.length);},1000);
+
+/* ---------- Today's totals (anonymous play records, scoreboard version 31) ---------- */
+let DAY=null,dayAt=0;
+async function fetchDay(){dayAt=Date.now();try{const j=await fetchJ(SB(Q)+'?game=day&day='+todayKey());if(j&&j.ok&&j.stats){DAY=j.stats;drawDay();}}catch(e){}}
+function dayHtml(){const d=DAY;if(!d)return'<h2>Today at the stand</h2><p class="sub">Loading… (needs scoreboard version 31)</p>';
+  const games=d.se.games+d.pc.games,fl=d.se.secure+d.se.dynamic,sp=fl?Math.round(d.se.secure/fl*100):50;
+  const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  return`<h2>Today at the stand</h2><p class="sub">${dt}</p><div class="nums">
+    <div class="n tot"><b>${nf(games)}</b><span>Games played</span></div>
+    <div class="n"><b>${nf(fl)}</b><span>MWh of flexibility called</span><div class="split"><i style="width:${sp}%"></i><i style="width:${100-sp}%"></i></div><div class="key"><b style="color:#5b8cff">Secure</b> ${nf(d.se.secure)} · <b style="color:#ff7a6b">Dynamic</b> ${nf(d.se.dynamic)}</div></div>
+    <div class="n"><b>£${nf(d.se.cost)}</b><span>Paid to flexibility providers</span></div>
+    <div class="n"><b>${d.se.games?d.se.firm+'%':'–'}</b><span>Storm Day: average time in the firm zone</span></div>
+    <div class="n"><b>${d.pc.games?d.pc.pct+'%':'–'}</b><span>Power Cut: average homes kept on</span></div></div>
+    <p class="best">${d.best.se?`Storm Day best: <b>${esc(d.best.se.name)}</b> with ${nf(d.best.se.score)}`:'No Storm Day scores yet'}<br>${d.best.pc?`Power Cut best: <b>${esc(d.best.pc.name)}</b> with ${nf(d.best.pc.score)}`:'No Power Cut scores yet'}</p>`;}
+function drawDay(){$('dayBox').innerHTML=dayHtml();$('attDayBox').innerHTML=dayHtml();}
+$('dayBtn').addEventListener('click',()=>{$('dayOv').hidden=false;drawDay();fetchDay();});
+$('dayOv').addEventListener('click',()=>{$('dayOv').hidden=true;});
+
+/* ---------- Attract loop ----------
+ * With nobody playing (no tiles, no race, no team game) for 20 seconds, the wall cycles: a game's demo playing on its
+ * own (Storm Day and Power Cut in turn), how to play with QR codes, and today's totals with the top 10s. It stops the
+ * moment anyone starts. Turn it off with ?noattract; A starts it straight away. */
+const ATT=[['attDemo',50],['attHow',18],['attDay',22]];let attOn=false,attI=0,attAt=0,idleSince=Date.now(),demoG='pc';
+const demoUrl=g=>location.protocol==='file:'?(g==='pc'?'power-cut-exhibition.html':'storm-day-exhibition.html')+'?autodemo':(g==='pc'?'../../powercut/':'../')+'?autodemo';
+function qrInto(id,g){try{const q=qrcode(0,'M');q.addData(GAME_URL[g]+'?room='+ROOM);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){}}
+function attPanel(i){attI=i;attAt=Date.now();ATT.forEach(([id])=>{$(id).hidden=true;});const id=ATT[i][0];$(id).hidden=false;
+  const fr=$('attFrame');fr.innerHTML='';
+  if(id==='attDemo'){demoG=demoG==='pc'?'se':'pc';$('attDemoH').textContent=demoG==='pc'?'Power Cut':'Storm Day';const f=document.createElement('iframe');f.src=demoUrl(demoG);f.title='Demo';f.setAttribute('tabindex','-1');fr.appendChild(f);fitDemo();}
+  if(id==='attHow'){qrInto('hwQrSe','se');qrInto('hwQrPc','pc');}
+  if(id==='attDay'){fetchDay();$('attLb').innerHTML=`<section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol>${$('lbSe').innerHTML}</ol></section><section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol>${$('lbPc').innerHTML}</ol></section>`;}}
+function fitDemo(){const fr=$('attFrame'),f=fr.querySelector('iframe');if(!f)return;const w=fr.clientWidth,h=fr.clientHeight,k=Math.min(w/1920,h/1080);
+  f.style.transform=`translate(${(w-1920*k)/2}px,${(h-1080*k)/2}px) scale(${k})`;}
+addEventListener('resize',fitDemo);
+function attStart(){if(attOn)return;attOn=true;$('wbody').hidden=true;$('att').hidden=false;if(Date.now()-LB.at>30000)fetchBoards();attPanel(0);}
+function attStop(){if(!attOn)return;attOn=false;$('att').hidden=true;$('attFrame').innerHTML='';if(!HOST)$('wbody').hidden=false;idleSince=Date.now();render();}
+setInterval(()=>{const idle=!HOST&&race.state!=='open'&&!raceOn()&&shown().length===0&&!Q.has('noattract');
+  if(!idle){idleSince=Date.now();if(attOn)attStop();return;}
+  if(!attOn&&Date.now()-idleSince>20000)attStart();
+  if(attOn&&Date.now()-attAt>ATT[attI][1]*1000)attPanel((attI+1)%ATT.length);},1000);
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='a'){if(attOn)attStop();else attStart();}if(k==='d')$('dayBtn').click();if(k==='escape')$('dayOv').hidden=true;});
+setInterval(()=>{if(attOn||!$('dayOv').hidden)if(Date.now()-dayAt>60000)fetchDay();},5000);
+
 render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);requestAnimationFrame(coLoop);
 window.__wall={get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
+window.__wall.att=i=>{attStart();attPanel(i);};
 })();
 </script>
+<script>/* offline copy: the site's service worker (sw.js) saves this page when it's opened online */if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(function(){});});</script>
 </body>
 </html>

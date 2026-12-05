@@ -1,0 +1,130 @@
+<!-- Watts Up stand kit: shared by the exhibition games (Storm Day, Power Cut). Built into each page by its build.py.
+     Staff menu (five taps on the start screen logo), level chips, the opt-in flexibility sign-up, and the anonymous
+     play record each finished game sends to the scoreboard. -->
+<style>
+/* staff menu */
+.xk-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,14,26,.8);padding:20px;overflow:auto}
+.xk-ov[hidden]{display:none}
+.xk-box{width:min(760px,100%);background:#fff;color:var(--ink,#1a1730);border-radius:16px;border-top:8px solid var(--zap,#ffc928);padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.4);font:17px/1.4 var(--f-body,system-ui)}
+.xk-box h2{margin:0 0 4px;font:700 34px/1 var(--f-display,sans-serif);text-transform:uppercase;letter-spacing:.04em}
+.xk-box .xk-sub{margin:0 0 14px;color:var(--muted,#5f5b78);font-size:15px}
+.xk-row{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule,#d3d0e3)}
+.xk-row>b{font:700 17px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.xk-row small{display:block;font:500 13px var(--f-body,system-ui);color:var(--muted,#5f5b78);letter-spacing:0;text-transform:none}
+.xk-seg{display:inline-flex;border:2px solid var(--navy,#0B1F3A);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.xk-seg button{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border:0;background:#fff;color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-seg button+button{border-left:2px solid var(--navy,#0B1F3A)}
+.xk-seg button[aria-pressed="true"]{background:var(--navy,#0B1F3A);color:#fff}
+.xk-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xk-room input{font:700 24px var(--f-mono,monospace);letter-spacing:.2em;text-transform:uppercase;width:130px;padding:6px 10px;border-radius:8px;border:2px solid var(--navy,#0B1F3A)}
+.xk-btn{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:10px;border:2px solid var(--navy,#0B1F3A);background:#fff;color:var(--navy,#0B1F3A);cursor:pointer;text-decoration:none;display:inline-block}
+.xk-btn.pri{background:var(--navy,#0B1F3A);color:#fff}
+.xk-btn.warn{border-color:var(--alarm,#c4352b);color:var(--alarm,#c4352b)}
+.xk-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
+.xk-msg{min-height:20px;color:var(--ok,#2c8a57);font-weight:600;font-size:15px}
+/* level chips on the start screen */
+.xk-lv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.xk-lv>span{font:700 16px var(--f-display,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button{font:700 20px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:10px 18px;border-radius:999px;border:2px solid var(--navy-line,#475a75);background:transparent;color:#fff;cursor:pointer}
+.xk-lv button small{display:block;font:500 12px var(--f-body,system-ui);letter-spacing:0;text-transform:none;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button[aria-pressed="true"]{background:var(--zap,#ffc928);border-color:var(--zap,#ffc928);color:var(--navy,#0B1F3A)}
+.xk-lv button[aria-pressed="true"] small{color:var(--navy,#0B1F3A)}
+.xk-tag{display:inline-block;font:700 11px var(--f-display,sans-serif);letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:var(--navy-line,#475a75);color:#fff}
+.xk-tag.easy{background:#2c8a57}.xk-tag.pro{background:#c4352b}
+/* sign-up on the results screen */
+.xk-su{margin-top:22px;background:rgba(255,255,255,.06);border:1px solid var(--navy-line,#475a75);border-left:6px solid var(--zap,#ffc928);border-radius:12px;padding:14px 18px;text-align:left}
+.xk-su[hidden]{display:none}
+.xk-su h3{margin:0 0 4px;font:700 22px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--zap,#ffc928)}
+.xk-su p{margin:0 0 10px;font-size:16px;color:var(--navy-muted,#c3c9d3)}
+.xk-su .xk-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xk-su input,.xk-su select{font:600 18px var(--f-body,system-ui);padding:10px 12px;border-radius:8px;border:2px solid var(--navy-line,#475a75);background:#fff;color:var(--navy,#0B1F3A);min-width:0;-webkit-user-select:text;user-select:text}
+.xk-su .xk-wide{grid-column:1/-1}
+.xk-su label.xk-c{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#fff;margin:10px 0;cursor:pointer}
+.xk-su label.xk-c input{width:24px;height:24px;flex:none;margin:0}
+.xk-su .xk-go{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xk-su .xk-go button{font:700 18px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:11px 20px;border-radius:10px;border:0;background:var(--zap,#ffc928);color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-su .xk-st{font-size:15px;font-weight:600;color:var(--zap,#ffc928)}
+.xk-su.done .xk-f,.xk-su.done label.xk-c,.xk-su.done .xk-go button{display:none}
+</style>
+<div class="xk-ov" id="xkStaff" hidden role="dialog" aria-modal="true" aria-labelledby="xkH">
+  <div class="xk-box">
+    <h2 id="xkH">Staff settings</h2>
+    <p class="xk-sub">Saved on this device. Opened by five quick taps on the logo on the start screen.</p>
+    <div class="xk-row"><b>Wall code<small>Link this device to the big screen</small></b>
+      <div class="xk-room"><input id="xkRoom" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Wall code"><button class="xk-btn pri" type="button" id="xkLink">Link</button><button class="xk-btn" type="button" id="xkUnlink">Unlink</button></div></div>
+    <div class="xk-row"><b>Game length</b><div class="xk-seg" data-k="len"><button type="button" data-v="short">About 2½ min</button><button type="button" data-v="long">About 4 min</button></div></div>
+    <div class="xk-row"><b>Starting level<small>Players can still change it</small></b><div class="xk-seg" data-k="level"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="xk-row"><b>Sound</b><div class="xk-seg" data-k="sound"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Demo when idle<small>After 40 seconds on the start screen</small></b><div class="xk-seg" data-k="autodemo"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Flexibility sign-up<small>Opt-in email box on the results screen</small></b><div class="xk-seg" data-k="signup"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Today's board</b><div><button class="xk-btn warn" type="button" id="xkClear">Clear today's board on this device</button></div></div>
+    <p class="xk-msg" id="xkMsg" aria-live="polite"></p>
+    <div class="xk-foot"><span><a class="xk-btn" id="xkCheck" href="#" target="_blank" rel="noopener">Pre-show check</a> <button class="xk-btn" type="button" id="xkReload">Reload the game</button></span><button class="xk-btn pri" type="button" id="xkClose">Done</button></div>
+  </div>
+</div>
+<script>
+/*! Watts Up stand kit. © 2026 Steve Backhouse. All rights reserved. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
+const KEY='lc-expo',ROOMKEY='lc-storm-room';
+const DEF={len:'short',level:'normal',sound:'on',autodemo:'on',signup:'off'};
+let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}};
+const LEVELS={easy:{label:'Easy',sub:'More warning',mult:.8},normal:{label:'Normal',sub:'',mult:1},pro:{label:'Pro',sub:'Less help, score ×1.2',mult:1.2}};
+LEVELS.easy.sub='More help, score ×0.8';
+let level=LEVELS[Q.get('level')]?Q.get('level'):cfg.level,opts={},chips=[];
+function roomNow(){try{const v=JSON.parse(localStorage.getItem(ROOMKEY)||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))return v.r;}catch(e){}return'';}
+function post(body){const url=opts.scoreUrl;if(!url)return Promise.resolve(null);const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  return fetch(url,{method:'POST',body:JSON.stringify({site:location.hostname||'file',...body}),signal:c.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(t));}
+// anonymous play records: kept on the device if the scoreboard can't be reached, and sent later
+const PK='lc-expo-plays';
+function pend(){try{return JSON.parse(localStorage.getItem(PK)||'[]');}catch(e){return[];}}
+function setPend(a){try{localStorage.setItem(PK,JSON.stringify(a.slice(-200)));}catch(e){}}
+let flushing=false;
+async function flush(){if(flushing)return;flushing=true;try{for(const b of pend()){const j=await post(b);if(!j||!j.ok&&j.error!=='Invalid'&&j.error!=='site')break;setPend(pend().filter(x=>x.id!==b.id));}}finally{flushing=false;}}
+function playStat(b){const rec={type:'play',game:opts.game,level,len:cfg.len,room:roomNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),...b};
+  setPend(pend().concat([rec]));flush();}
+setInterval(flush,90000);addEventListener('online',flush);
+// staff menu
+function seg(){document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>{g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cfg[g.dataset.k]===b.dataset.v)));});}
+function msg(t){$('xkMsg').textContent=t;}
+function openStaff(){$('xkRoom').value=roomNow();seg();msg('');$('xkStaff').hidden=false;}
+function closeStaff(){$('xkStaff').hidden=true;if(opts.onChange)opts.onChange(cfg);}
+document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[g.dataset.k]=b.dataset.v;save();seg();
+  if(g.dataset.k==='level')setLevel(b.dataset.v);msg(g.dataset.k==='len'?'Game length changes from the next game.':'Saved.');}));
+$('xkRoom').addEventListener('input',()=>{const i=$('xkRoom'),c=i.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(i.value!==c)i.value=c;});
+$('xkLink').addEventListener('click',()=>{const c=$('xkRoom').value;if(!/^[A-Z]{4}$/.test(c)){msg('Type the four-letter code shown on the wall.');return;}
+  try{localStorage.setItem(ROOMKEY,JSON.stringify({r:c,at:Date.now(),keep:true}));}catch(e){}msg('Linked to wall '+c+'. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkUnlink').addEventListener('click',()=>{try{localStorage.removeItem(ROOMKEY);}catch(e){}msg('Unlinked. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkClear').addEventListener('click',()=>{if(confirm("Clear today's board on this device? Scores already online stay in the scoreboard sheet.")){if(opts.onClearBoard)opts.onClearBoard();msg("Today's board cleared on this device.");}});
+$('xkReload').addEventListener('click',()=>location.reload());
+$('xkClose').addEventListener('click',closeStaff);
+$('xkStaff').addEventListener('click',e=>{if(e.target.id==='xkStaff')closeStaff();});
+$('xkCheck').href=location.protocol==='file:'?'https://www.wattsupelectricity.co.uk/stand/check/':'../stand/check/';
+// level chips
+function setLevel(v){if(!LEVELS[v])return;level=v;chips.forEach(drawChips);if(opts.onLevel)opts.onLevel(v);}
+function drawChips(el){el.innerHTML='<span>Level</span>'+Object.keys(LEVELS).map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===level}">${LEVELS[k].label}${LEVELS[k].sub?`<small>${LEVELS[k].sub}</small>`:''}</button>`).join('');}
+function levelChips(el){el.classList.add('xk-lv');chips.push(el);drawChips(el);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();setLevel(b.dataset.v);});}
+function levelTag(v){v=LEVELS[v]?v:'normal';return v==='normal'?'':`<span class="xk-tag ${v}">${LEVELS[v].label}</span>`;}
+// opt-in sign-up on the results screen
+function signup(host,ctx){if(cfg.signup!=='on'){host.hidden=true;host.innerHTML='';return;}host.hidden=false;host.className='xk-su';
+  host.innerHTML=`<h3>Could you be a flexibility provider?</h3><p>Batteries, flexible demand, generation and EV chargers can all earn money helping the network. Leave your email and we'll send you more.</p>
+    <div class="xk-f"><input data-f="name" maxlength="40" placeholder="Your name" value="${(ctx&&ctx.name||'').replace(/[<>"&]/g,'')}" autocomplete="off"><input data-f="org" maxlength="60" placeholder="Organisation (optional)" autocomplete="off">
+    <input data-f="email" class="xk-wide" type="email" maxlength="120" placeholder="Email address" autocomplete="off" inputmode="email">
+    <select data-f="as" class="xk-wide" aria-label="I'm interested as"><option>Just curious</option><option>Battery or storage</option><option>Business with flexible demand</option><option>Generator</option><option>EV fleet or chargers</option></select></div>
+    <label class="xk-c"><input type="checkbox" data-f="ok"><span>I agree that Watts Up can email me about flexibility services. My details are only used for that, and I can ask for them to be deleted at any time.</span></label>
+    <div class="xk-go"><button type="button">Send me more</button><span class="xk-st" aria-live="polite"></span></div>`;
+  const f=k=>host.querySelector(`[data-f="${k}"]`),st=host.querySelector('.xk-st');
+  host.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{st.textContent='';if(opts.onTyping)opts.onTyping();}));
+  host.querySelector('.xk-go button').addEventListener('click',async()=>{const email=f('email').value.trim();
+    if(!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)){st.textContent='Please check the email address.';return;}
+    if(!f('ok').checked){st.textContent='Please tick the box to agree, so we can email you.';return;}
+    st.textContent='Sending…';const j=await post({type:'interest',game:opts.game,name:f('name').value,org:f('org').value,email,as:f('as').value,consent:true,room:roomNow()});
+    if(j&&j.ok){host.classList.add('done');st.textContent="Thanks! We'll be in touch.";}else st.textContent="Couldn't send just now. Please ask someone on the stand.";});}
+// five taps on the logo
+function bindLogo(el){let taps=0,tt=null;el.addEventListener('click',e=>{e.stopPropagation();taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;openStaff();}});}
+window.EXPO={init(o){opts=o||{};if(o.logo)bindLogo(o.logo);flush();},get cfg(){return cfg;},get level(){return level;},setLevel,resetLevel(){setLevel(cfg.level);},
+  levelChips,levelTag,levelMult:v=>(LEVELS[v]||LEVELS.normal).mult,signup,playStat,openStaff,room:roomNow,LEVELS};
+})();
+</script>

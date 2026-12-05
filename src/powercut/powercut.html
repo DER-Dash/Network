@@ -260,6 +260,7 @@ html.coop .kpi.hide-c{display:none}
         <li><i>2</i><span><b>Isolate</b> it: tap the switches either side of the faulty section to open them.</span></li>
         <li><i>3</i><span>Close the breaker, and a <b>normally open point</b> to a neighbour, to get the rest back on. Then send a <b>crew</b> to fix it.</span></li>
       </ul>
+      <div id="lvChips"></div>
       <div class="go-row"><button class="go" id="goBtn" type="button">Tap to start <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <button class="demo-btn" id="demoBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch how it's done</button></div>
     </div>
@@ -293,6 +294,7 @@ html.coop .kpi.hide-c{display:none}
         <div class="board"><h2 id="bdH2">Today's top 10 <small id="bdDate2"></small></h2><ol id="boardR"></ol></div>
         <div class="row" style="margin-top:18px"><button class="bbtn pri" id="againBtn" type="button">Next player</button></div>
       </div>
+      <div id="suBox" hidden></div>
       <p class="auto" id="autoTxt"></p>
       <div class="qr qr-res">%%QRHOME%%<span><b>More from Watts Up</b>Scan for all our games: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.<a class="site-link" href="https://www.wattsupelectricity.co.uk/" target="_blank" rel="noopener">wattsupelectricity.co.uk</a></span></div>
     </div>
@@ -312,6 +314,7 @@ html.coop .kpi.hide-c{display:none}
 <div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
 
 
+%%KIT%%
 <script>%%SIM%%</script>
 <script>
 /*! Losing Control · Power Cut (exhibition edition)
@@ -326,7 +329,8 @@ const fmtT=PC.fmtT,nf=PC.nf;
 function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 const setTxt=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t;};
 const Q=new URLSearchParams(location.search);
-const RATE=+Q.get('rate')||2,STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes
+let RATE=+Q.get('rate')||2;const STEP=.125,DEMO_SEED=7;// RATE: 16:00 to 21:00 in two and a half minutes (1.25, about 4 minutes, if staff choose the longer game)
+const rateNow=()=>+Q.get('rate')||(window.EXPO&&EXPO.cfg.len==='long'?1.25:2);
 let mode='attract',S=null,V=null,sel=-1,lastEvN=0,idleT=0,lastSecond=0,lastFrame=0,acc=0,botAcc=0,lastDraw='',demoCapK='';
 // co-op (the wall runs the game; this device is a pair of hands on it)
 let CO=null;
@@ -392,7 +396,7 @@ function toastMsg(text,lvl,t){const n=$('news');n.className='news '+(lvl||'');vo
 function takeEvent(e){const lvl=e.lvl==='act'?'':e.lvl;toastMsg(e.m,lvl,e.t);
   if(e.trip){strike();play('trip');}else if(e.onto)play('fault');else if(e.lvl==='ok')play('ok');else if(e.lvl==='warn')play('warn');else if(e.lvl==='alarm')play('emerg');}
 function pullEvents(){if(!S)return;S.ev.filter(e=>e.n>lastEvN).forEach(e=>{if(!(e.lvl==='act'&&!S.demo))takeEvent(e);});lastEvN=S.evN;}
-const SND={on:true,ctx:null};
+const SND={on:!window.EXPO||EXPO.cfg.sound!=='off',ctx:null};
 function audio(){if(!SND.on)return null;try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;}catch(e){return null;}}
 function tone(f,dur,when,type,vol,f2){const a=audio();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
@@ -405,11 +409,12 @@ function click(){tone(1400,.03,0,'square',.03);}
 
 /* ---------- Game flow ---------- */
 function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});document.documentElement.classList.toggle('playing',!id);}
-function newGame(seed){S=PC.make({seed,n:4,rate:RATE});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
+function newGame(seed,normal){RATE=rateNow();const lv=normal||!window.EXPO?'normal':EXPO.level;// demos and races are always normal
+ S=PC.make({seed,n:4,rate:RATE,level:lv,mult:window.EXPO?EXPO.levelMult(lv):1});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
 const daySeed=()=>PC.hashStr('pc-'+todayUK());
-function toAttract(){stopDemo();endCoop();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
+function toAttract(){stopDemo();endCoop();if(window.EXPO&&mode!=='attract'&&mode!=='play')EXPO.resetLevel();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
 function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();
-  newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed());S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
+  newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed(),!!o.race);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
   clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting.';show(null);mode='count';render(true);setTxt('countK','');
   let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();play('start');liveSend();
       toastMsg(`${S.race?'Race on! ':''}16:00. Storm coming in. Watch for breakers tripping.`,'warn',S.t);return;}
@@ -429,7 +434,7 @@ function demoCaption(k){if(k===demoCapK)return;demoCapK=k;const c=$('demoCap');c
 function demoAct(){if(!S||S.ended)return;if(Object.keys(S.ar).length){demoCaption('wait');return;}
   const cmds=PC.bot(S);if(!cmds.length){if(!S.secs.some(x=>!S.live[x.id]))demoCaption('hold');return;}
   demoCaption(cmds[0].why||'hold');cmds.forEach(c=>{PC.act(S,c);if(c.k)setTimeout(()=>{const g=document.querySelector(`[data-k="${c.k}"]`);if(g){g.classList.add('demo-press');}},30);});pullEvents();render(true);}
-function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame(DEMO_SEED);S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
+function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame(DEMO_SEED,true);S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCaption('start');mode='play';lastFrame=performance.now();render(true);}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
 function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.t-S.start<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
@@ -438,6 +443,7 @@ const GR={A:['Lights on','Fast, safe switching. Most homes were back on within m
   C:['Kept going','You got there, but homes were off for a while. Read the fault indicators and backfeed sooner.'],D:['Losing control','The storm won this one. Isolate the fault first, then get everyone else back on.']};
 function showResults(early){const sc=PC.score(S),g=PC.grade(S),pct=Math.round(S.sup/S.maxSup*1000)/10;
   S.final={score:sc,pct,grade:g};
+  if(!S.demo&&window.EXPO)EXPO.playStat({score:sc,pct,gameover:false,ci:S.ci,fixed:S.stats.fixed});
   setTxt('rGrade',early?'–':g);setTxt('rHead',early?'Shift ended':GR[g][0]);setTxt('rSub',early?'Shift ended early.':GR[g][1]);setTxt('rScore',nf(sc));
   $('rStats').innerHTML=[['Homes kept on',pct+'%'],['Customers interrupted',nf(S.ci)],['Customer minutes lost',nf(S.cml)],['Faults repaired',`${S.stats.fixed} of ${S.stats.perm}`],
     ['Closed onto a fault',String(S.stats.onto)],[S.normalBonus?'Back to normal':'Overload trips',S.normalBonus?'+500':String(S.stats.ovTrips)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -448,7 +454,10 @@ function showResults(early){const sc=PC.score(S),g=PC.grade(S),pct=Math.round(S.
   $('nameIn').value=S.pName||'';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
   setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','Find it, isolate it, backfeed, send a crew, then back to normal.');stopDemo();}
-  setTxt('saveP',`Score ${nf(sc)} · ${pct}% of homes kept on`);show('results');mode='results';resTimer=60;idleT=0;
+  setTxt('saveP',`Score ${nf(sc)} · ${pct}% of homes kept on`+(S.level!=='normal'?` · ${S.level==='easy'?'Easy':'Pro'} level`:''));
+  if(window.EXPO&&!S.demo)EXPO.signup($('suBox'),{name:S.pName});else $('suBox').hidden=true;
+  if(S.demo&&AUTODEMO){resTimer=999;setTimeout(()=>{toAttract();startDemo();},7000);}
+  show('results');mode='results';resTimer=60;idleT=0;
   if(!noSave)setTimeout(()=>{try{$('nameIn').focus({preventScroll:true});}catch(e){}},300);}
 let resTimer=0,myRow=null;
 const r13=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
@@ -473,7 +482,7 @@ function setBoard(b){try{localStorage.setItem(BK,JSON.stringify(b.slice(-500)));
 function clearedAt(d){try{const c=JSON.parse(localStorage.getItem(CK)||'{}');return c[d]||0;}catch(e){return 0;}}
 async function withTimeout(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms);})]).finally(()=>clearTimeout(t));}
 async function sendScore(r){
-  const body={game:'pc',site:location.hostname||'file',id:r.id,name:r.n,mode:pcMode(r.d),sup:r.sup,pen:r.pen,norm:r.norm,ci:r.ci,cml:r.cml,t:r.t};
+  const body={game:'pc',site:location.hostname||'file',id:r.id,name:r.n,mode:pcMode(r.d),level:r.lv||'normal',sup:r.sup,pen:r.pen,norm:r.norm,ci:r.ci,cml:r.cml,t:r.t};
   try{const res=await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),10000);const j=await res.json();
     if(j&&j.ok){const b=board(),x=b.find(y=>y.id===r.id);if(x){x.sent=true;setBoard(b);}netState='online';return true;}
     if(j&&j.error==='name'){setBoard(board().filter(y=>y.id!==r.id));return true;}
@@ -492,19 +501,21 @@ function saveScore(){const nm=cleanName($('nameIn').value);
   if(rude(nm)){setTxt('nameMsg','Please choose a different name.');$('nameIn').focus();return;}
   try{$('nameIn').blur();}catch(e){}
   const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:nm,s:F.score,f:F.pct,d:todayUK(),t:Date.now(),
-    sup:Math.round(S.sup),pen:Math.round(S.pen),norm:S.normalBonus?1:0,ci:S.ci,cml:Math.round(S.cml),sent:false};
+    sup:Math.round(S.sup),pen:Math.round(S.pen),norm:S.normalBonus?1:0,ci:S.ci,cml:Math.round(S.cml),lv:S.level,sent:false};
   const b=board();b.push(row);setBoard(b);
   myRow=row.id;$('saveBox').hidden=true;$('boardBox').hidden=false;renderBoard('boardR');resTimer=30;play('ok');sendPending();}
 function renderBoard(id){const d=todayUK(),cut=clearedAt(d);
-  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t}));
-  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.pct,t:r.t||0})):[];
+  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t,lv:r.lv}));
+  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.pct,t:r.t||0,lv:r.level})):[];
   const seen=new Set(online.map(r=>r.id)),rows=online.concat(mine.filter(r=>!seen.has(r.id))).sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,10);
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const st=netState==='online'&&remote.rows?' · shared online':netState==='offline'?' · this device (offline)':'';setTxt('bdDate',dt+st);setTxt('bdDate2',dt+st);
-  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}</span><span class="fz">${r.f}% on</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
+  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}${EXPO.levelTag(r.lv)}</span><span class="fz">${r.f}% on</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
 if(Q.has('reset')){try{localStorage.removeItem(BK);const c=JSON.parse(localStorage.getItem(CK)||'{}');c[todayUK()]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}history.replaceState(null,'',location.pathname);}
-{let taps=0,tt=null;$('logoTap').addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);
-  if(taps>=5){taps=0;if(confirm("Clear today's board on this screen?")){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}}});}
+// Staff menu (five quick taps on the logo), level chips, sign-up and play records: the shared stand kit.
+function clearToday(){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}
+EXPO.init({game:'pc',scoreUrl:SCORE_URL,logo:$('logoTap'),onClearBoard:clearToday,onTyping:()=>{idleT=0;resTimer=Math.max(resTimer,60);}});
+EXPO.levelChips($('lvChips'));
 setInterval(()=>{if(mode==='attract')sendPending().then(()=>{if(!board().some(r=>r.d===todayUK()))fetchBoard();});},60000);
 window.addEventListener('online',()=>sendPending());
 
@@ -512,8 +523,9 @@ window.addEventListener('online',()=>sendPending());
  * As Storm Day: open once with ?room=ABCD (the wall's code) and it stays linked for the day (?room=off forgets).
  * The wall can open a race (everyone plays the same storm from the same moment) or a co-op game: the team shares one
  * bigger network that the wall runs; each player gets a patch of feeders to switch. */
-let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
-  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
+const AUTODEMO=Q.has('autodemo');
+let ROOM='';if(!AUTODEMO)try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
+  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))ROOM=v.r;}catch(e){}
 let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
 const myRace=r=>r.g==='pc'||r.g==='coop';
 const raceOpen=()=>!!ROOM&&race.state==='open'&&myRace(race);
@@ -608,14 +620,14 @@ function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now
     if(S.demo){botAcc+=dt;if(botAcc>=2/RATE){botAcc=0;demoAct();}}// a move every 2 game minutes
     pullEvents();render(false);if(S.ended)endGame();}
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
-    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
+    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&EXPO.cfg.autodemo!=='off'&&!whoOpen&&!raceOpen())startDemo();
     if(whoOpen&&idleT>=45&&!joined)closeWho();
     if(mode==='results'){resTimer--;setTxt('autoTxt',resTimer>0?`Back to the start screen in ${resTimer}s`:'');if(resTimer<=0){setTxt('bdH2',"Today's top 10");$('againBtn').onclick=null;toAttract();}}}
   requestAnimationFrame(frame);}
 
 $('goBtn').addEventListener('click',e=>{e.stopPropagation();tapStart();});
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
-document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
+document.addEventListener('pointerdown',e=>{if(AUTODEMO){e.preventDefault();e.stopPropagation();return;}idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
 $('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))tapStart();});
 $('saveBtn').addEventListener('click',saveScore);
 $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox').hidden=false;myRow=null;renderBoard('boardR');fetchBoard();resTimer=20;});
@@ -624,12 +636,16 @@ $('quitBtn').addEventListener('click',()=>{if(confirm('End this game?'))quit();}
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-drawKey();toAttract();sendPending();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
+drawKey();toAttract();sendPending();
+// ?autodemo: the wall's attract loop shows this page playing its demo over and over: no sound, no taps, no wall link.
+if(AUTODEMO){SND.on=false;document.documentElement.classList.add('autodemo');const t=document.querySelector('.demo-tap');if(t)t.textContent='Play it at the stand';startDemo();}
+requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 // test hook
 window.__pc={get race(){return race;},get joined(){return joined;},room:()=>ROOM,startDemo,demoAct,get S(){return S;},get CO(){return CO;},mode:()=>mode,
   newGame:(seed)=>{newGame(seed||daySeed());mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)PC.step(S,STEP);pullEvents();render(true);},act:c=>doCmd(c),bot:()=>PC.bot(S),
   end:()=>{while(S&&!S.ended)PC.step(S,1);endGame();}};
 })();
 </script>
+<script>/* offline copy: the site's service worker (sw.js) saves this page when it's opened online */if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>
 </body>
 </html>

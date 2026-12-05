@@ -34,7 +34,8 @@ const pick=(r,a)=>a[Math.floor(r()*a.length)];
  * o.n: feeders (4 for one player, 6 for co-op); o.seed: same seed, same storm (races, the daily game); o.rate: game
  * minutes per second; o.crews. */
 function make(o){o=o||{};const n=o.n||4,r=rngFrom(o.seed|0||1);
-  const S={n,t:960,start:960,end:1260,rate:o.rate||2,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
+  const lv=o.level==='easy'||o.level==='pro'?o.level:'normal';
+  const S={level:lv,mult:o.mult||1,travel:lv==='easy'?8:lv==='pro'?16:TRAVEL,n,t:960,start:960,end:1260,rate:o.rate||2,secs:[],sw:[],ix:{},adj:[],faults:{},fid:0,ar:{},arLock:{},tripped:{},crews:[],
     own:[],par:[],load:[],ov:[],live:[],offAt:[],ciDone:[],sup:0,cml:0,ci:0,pen:0,prioOff:{},ev:[],evN:0,sched:[],ended:false,
     stats:{trips:0,onto:0,ovTrips:0,short:0,found:0,fixed:0,wrong:0,perm:0},maxSup:0,custTotal:0,rng:r,seed:o.seed|0,coop:!!o.coop,patch:null};
   for(let f=0;f<n;f++){const F=FEEDERS[f];F.secs.forEach((x,i)=>{S.secs.push({id:f*3+i,f,i,name:x[0],c:x[1],mw:x[2],prio:x[3]||null,oh:F.oh});S.custTotal+=x[1];});
@@ -53,6 +54,9 @@ function plan(S,r){const n=S.n,oh=S.secs.filter(s=>s.oh).map(s=>s.id),all=S.secs
   // Four faults for one player, spaced so each permanent one can be found, isolated, backfed and repaired before the
   // next: a transient, then three permanent (about 40 seconds apart at the stand's speed). Team games add three more.
   const P=[{t:975,kind:'trans',c:oh},{t:995,kind:'perm',c:cab},{t:1075,kind:'perm',c:all.filter(i=>i%3<2)},{t:1165,kind:'perm',c:oh}];
+  // Levels (one player): easy drops the last fault and crews arrive sooner; pro adds a late fault and crews take longer.
+  if(n<=4&&S.level==='easy')P.pop();
+  if(n<=4&&S.level==='pro')P.push({t:1210,kind:'perm',c:cab});
   if(n>4)P.push({t:1030,kind:'perm',c:all.filter(i=>i>=9)},{t:1120,kind:'perm',c:all},{t:1210,kind:'trans',c:oh});
   return P.sort((a,b)=>a.t-b.t).map(p=>({t:p.t+Math.floor(r()*6),kind:p.kind,c:p.c,r:r(),r2:r(),done:false}));}
 
@@ -133,7 +137,7 @@ function clearFault(S,F,fixed){delete S.faults[F.s];S.sw.forEach(w=>{if(w.flag==
 function finish(S){if(S.ended)return;S.ended=true;
   const normal=!Object.keys(S.faults).length&&S.sw.every(w=>!!w.closed===!!w.norm);if(normal){S.normalBonus=500;}
   say(S,'End of the shift.','info');}
-const score=S=>Math.max(0,Math.round(S.sup/100-S.pen+(S.normalBonus||0)));
+const score=S=>Math.max(0,Math.round((S.sup/100-S.pen+(S.normalBonus||0))*(S.mult||1)));// mult: the level (easy 0.8, pro 1.2)
 const supPct=S=>S.maxSup?S.sup/(S.custTotal*Math.max(1,S.t-S.start))*100:100;
 function grade(S){const p=S.sup/S.maxSup*100,G=S.n>4?[90,86,79]:[91,87,80];return p>=G[0]?'A':p>=G[1]?'B':p>=G[2]?'C':'D';}
 
@@ -156,7 +160,7 @@ function act(S,c,who){if(S.ended)return{ok:false};
   if(c.op==='crew'){const s=c.s|0,sec=S.secs[s];if(!sec)return{ok:false};
     if(S.crews.some(k=>k.st!=='free'&&k.at===s))return{ok:false,m:'A crew is already on its way there.'};
     const k=S.crews.find(k=>k.st==='free');if(!k){say(S,'No crews free: they’re all out on jobs.','warn');return{ok:false,m:'No crews free'};}
-    k.st='go';k.at=s;k.until=S.t+TRAVEL;say(S,`${k.name} heading to ${sec.name} (about ${TRAVEL} minutes).`,'act',{s,who});return{ok:true};}
+    k.st='go';k.at=s;k.until=S.t+S.travel;say(S,`${k.name} heading to ${sec.name} (about ${S.travel} minutes).`,'act',{s,who});return{ok:true};}
   return{ok:false};}
 function swName(S,w){const F=FEEDERS[w.f];if(w.type==='cb')return`${F.name} breaker`;if(w.type==='sw')return`${F.name} switch ${w.k.slice(-1)}`;
   return`${F.name}–${FEEDERS[w.g].name} ${w.k[0]==='m'?'middle':'end'} NOP`;}

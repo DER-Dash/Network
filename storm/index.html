@@ -96,6 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #chart .g0{stroke:var(--muted);stroke-width:1.5}
 #chart .b-red{fill:#f6d6d1}
 #chart .b-amb{fill:#f7ead0}
+#chart .p-amb{fill:url(#hAmb)}#chart .p-red{fill:url(#hRed)}
 #chart .b-grn{fill:#c6e8d0}
 #chart .gale{fill:var(--c-storm);opacity:.06}
 #chart .galebar{fill:var(--c-storm)}
@@ -159,12 +160,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dock-h h2{margin:0;font:700 18px var(--f-display);letter-spacing:.14em;text-transform:uppercase}
 .dock-h p{margin:0;font-size:16px;color:var(--muted)}
 .dock-h p b{color:var(--ink)}
+.dock-h .pt-s{color:#1f4fa8}.dock-h .pt-d{color:#a3271e}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .card{--tc:var(--navy);background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--tc);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;position:relative}
 .card.off{opacity:.6}
 .c-top{display:flex;align-items:center;gap:10px}
 .ico{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tc);flex:none}
 .ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ptag{margin-left:auto;align-self:flex-start;flex:none;font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 8px;background:#e6eefc;color:#1f4fa8;border:1px solid #b9cdf3;white-space:nowrap}
+.ptag.dyn{background:#fde9e6;color:#a3271e;border-color:#f0b9b2}
+.ptag:empty{display:none}
 .c-name{font:700 19px/1.1 var(--f-display);letter-spacing:.02em}
 .c-kind{font-size:13px;color:var(--muted);font-weight:600}
 .c-val{display:flex;align-items:baseline;gap:8px}
@@ -232,7 +237,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grade p{margin:8px 0 0;font-size:22px;color:var(--navy-muted)}
 .bigscore{margin:26px 0 8px;font:600 20px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--navy-muted)}
 .bigscore b{display:block;font:700 92px/1 var(--f-mono);color:var(--zap);letter-spacing:-.02em}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 0}
+.stats dd{font-size:24px!important}
+/* your flexibility bill */
+.bill{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.bill h3{margin:0 0 6px;font:700 20px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--zap)}
+.bill table{width:100%;border-collapse:collapse;font-size:17px}
+.bill th{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--navy-muted);text-align:right;padding:2px 6px}
+.bill th:first-child,.bill td:first-child{text-align:left}
+.bill td{padding:4px 6px;text-align:right;font-family:var(--f-mono);border-top:1px solid rgba(255,255,255,.08)}
+.bill td:first-child{font-family:var(--f-body);font-weight:600}
+.bill tr.tot td{font-weight:700;color:var(--zap);border-top:2px solid var(--navy-line)}
+.bill .s{color:#9cc0ff}.bill .d{color:#ff9f93}
+.bill p{margin:8px 0 0;font-size:14px;color:var(--navy-muted)}
+.bill:empty{display:none}
 .stats div{background:var(--navy-2);border:1px solid var(--navy-line);border-radius:10px;padding:10px 14px}
 .stats dt{font:600 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
 .stats dd{margin:2px 0 0;font:700 28px var(--f-mono)}
@@ -266,6 +284,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 html.demo .app{padding-bottom:78px}
 @media (max-height:780px){.demo-cap{font-size:17px}.demo-bar{padding:8px 14px}html.demo .app{padding-bottom:58px}}
 /* Linked to a wall: who's playing, and races */
+.room-chip[hidden]{display:none!important}
 .room-chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;font:700 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-on-navy);border:1px solid var(--navy-line);border-radius:999px;padding:5px 14px}
 .room-chip.race{color:var(--navy);background:var(--zap);border-color:var(--zap);animation:pulse 2s infinite}
 .who{z-index:22}
@@ -341,7 +360,7 @@ html.demo .app{padding-bottom:78px}
   </div>
 
   <section class="dock" aria-label="Generation and flexibility">
-    <div class="dock-h"><h2>Your flexibility providers</h2><p><b>+</b> pushes the demand line down · <b>−</b> pushes it up. Every MW costs money, so use only what you need.</p></div>
+    <div class="dock-h"><h2>Your flexibility providers</h2><p><b>+</b> pushes the demand line down · <b>−</b> pushes it up. Every MW costs money. Calls count as <b class="pt-s">Secure</b> with all transformers in, <b class="pt-d">Dynamic</b> after a fault.</p></div>
     <div class="cards" id="cards"></div>
   </section>
 </div>
@@ -358,6 +377,7 @@ html.demo .app{padding-bottom:78px}
         <li><i>2</i><span>Use your <b>flexibility providers</b>: battery, gas engine, demand response, and curtailing solar and wind.</span></li>
         <li><i>3</i><span>Gales trip transformers and <b>shrink the firm zone</b>. Lose all three and it's <b>game over</b>.</span></li>
       </ul>
+      <div id="lvChips"></div>
       <div class="go-row"><button class="go" id="goBtn" type="button">Tap to start <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <button class="demo-btn" id="demoBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch how it's done</button></div>
     </div>
@@ -378,6 +398,7 @@ html.demo .app{padding-bottom:78px}
       <div class="grade"><b id="rGrade">A</b><div><h2 id="rHead">Lights on</h2><p id="rSub"></p></div></div>
       <p class="bigscore">Score<b id="rScore">0</b></p>
       <dl class="stats" id="rStats"></dl>
+      <div class="bill" id="rBill"></div>
       <p class="lesson" id="rLesson"></p>
     </div>
     <div>
@@ -392,6 +413,7 @@ html.demo .app{padding-bottom:78px}
         <div class="board"><h2>Today's top 10 <small id="bdDate2"></small></h2><ol id="boardR"></ol></div>
         <div class="row" style="margin-top:18px"><button class="bbtn pri" id="againBtn" type="button">Next player</button></div>
       </div>
+      <div id="suBox" hidden></div>
       <p class="auto" id="autoTxt"></p>
       <div class="qr qr-res"><svg aria-label="QR code for wattsupelectricity.co.uk" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0b1f3a" d="M2 2.5h7m2 0h1m3 0h4m1 0h2m2 0h7m-29 1h1m5 0h1m1 0h1m2 0h1m2 0h3m2 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m8 0h2m5 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h2m4 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h4m1 0h5m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h1m1 0h1m1 0h3m1 0h2m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m-24 1h2m1 0h4m5 0h3m1 0h1m1 0h1m2 0h1m2 0h1m-28 1h2m3 0h1m1 0h6m2 0h3m2 0h2m3 0h3m-20 1h1m2 0h1m3 0h2m1 0h2m1 0h1m1 0h1m2 0h1m-26 1h1m1 0h4m2 0h1m4 0h3m2 0h3m2 0h1m1 0h2m-28 1h3m1 0h1m3 0h5m6 0h4m1 0h1m2 0h1m-29 1h1m2 0h1m2 0h2m3 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m-28 1h2m1 0h2m1 0h2m1 0h1m1 0h3m1 0h4m5 0h1m1 0h1m-26 1h1m3 0h1m1 0h2m1 0h2m1 0h4m3 0h3m1 0h1m1 0h2m-28 1h2m1 0h2m1 0h1m3 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h1m-29 1h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h3m3 0h2m-28 1h2m1 0h1m2 0h1m2 0h3m4 0h5m3 0h1m1 0h1m-28 1h1m1 0h2m2 0h3m1 0h1m5 0h2m2 0h5m-17 1h1m3 0h2m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m2 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h5m1 0h3m1 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h4m2 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h3m1 0h1m7 0h2m1 0h3m2 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h1m2 0h1m3 0h1m2 0h1m-28 1h7m1 0h1m1 0h2m3 0h1m1 0h1m1 0h2m1 0h4m1 0h2"/></svg>
 <span><b>More from Watts Up</b>Scan for all our games: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.<a class="site-link" href="https://www.wattsupelectricity.co.uk/" target="_blank" rel="noopener">wattsupelectricity.co.uk →</a></span></div>
@@ -399,7 +421,7 @@ html.demo .app{padding-bottom:78px}
   </div>
 </div>
 <div class="gameover" id="gameover" hidden role="alert"><div class="go-band"><p class="go-k">All three transformers have tripped</p><h2>Game over</h2><p class="go-s" id="goSub"></p></div></div>
-<div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap">Tap anywhere to play</span></div>
+<div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap" id="demoTap">Tap anywhere to play</span></div>
 <div class="screen who" id="who" hidden>
   <div class="who-box">
     <p class="who-k" id="whoK">On the big screen</p>
@@ -411,6 +433,137 @@ html.demo .app{padding-bottom:78px}
   </div>
 </div>
 <div class="count" id="count" hidden><div><small id="countK"></small><b id="countN">3</b></div></div>
+
+<!-- Watts Up stand kit: shared by the exhibition games (Storm Day, Power Cut). Built into each page by its build.py.
+     Staff menu (five taps on the start screen logo), level chips, the opt-in flexibility sign-up, and the anonymous
+     play record each finished game sends to the scoreboard. -->
+<style>
+/* staff menu */
+.xk-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,14,26,.8);padding:20px;overflow:auto}
+.xk-ov[hidden]{display:none}
+.xk-box{width:min(760px,100%);background:#fff;color:var(--ink,#1a1730);border-radius:16px;border-top:8px solid var(--zap,#ffc928);padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.4);font:17px/1.4 var(--f-body,system-ui)}
+.xk-box h2{margin:0 0 4px;font:700 34px/1 var(--f-display,sans-serif);text-transform:uppercase;letter-spacing:.04em}
+.xk-box .xk-sub{margin:0 0 14px;color:var(--muted,#5f5b78);font-size:15px}
+.xk-row{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule,#d3d0e3)}
+.xk-row>b{font:700 17px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase}
+.xk-row small{display:block;font:500 13px var(--f-body,system-ui);color:var(--muted,#5f5b78);letter-spacing:0;text-transform:none}
+.xk-seg{display:inline-flex;border:2px solid var(--navy,#0B1F3A);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.xk-seg button{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border:0;background:#fff;color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-seg button+button{border-left:2px solid var(--navy,#0B1F3A)}
+.xk-seg button[aria-pressed="true"]{background:var(--navy,#0B1F3A);color:#fff}
+.xk-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xk-room input{font:700 24px var(--f-mono,monospace);letter-spacing:.2em;text-transform:uppercase;width:130px;padding:6px 10px;border-radius:8px;border:2px solid var(--navy,#0B1F3A)}
+.xk-btn{font:700 16px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border-radius:10px;border:2px solid var(--navy,#0B1F3A);background:#fff;color:var(--navy,#0B1F3A);cursor:pointer;text-decoration:none;display:inline-block}
+.xk-btn.pri{background:var(--navy,#0B1F3A);color:#fff}
+.xk-btn.warn{border-color:var(--alarm,#c4352b);color:var(--alarm,#c4352b)}
+.xk-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
+.xk-msg{min-height:20px;color:var(--ok,#2c8a57);font-weight:600;font-size:15px}
+/* level chips on the start screen */
+.xk-lv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.xk-lv>span{font:700 16px var(--f-display,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button{font:700 20px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:10px 18px;border-radius:999px;border:2px solid var(--navy-line,#475a75);background:transparent;color:#fff;cursor:pointer}
+.xk-lv button small{display:block;font:500 12px var(--f-body,system-ui);letter-spacing:0;text-transform:none;color:var(--navy-muted,#c3c9d3)}
+.xk-lv button[aria-pressed="true"]{background:var(--zap,#ffc928);border-color:var(--zap,#ffc928);color:var(--navy,#0B1F3A)}
+.xk-lv button[aria-pressed="true"] small{color:var(--navy,#0B1F3A)}
+.xk-tag{display:inline-block;font:700 11px var(--f-display,sans-serif);letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:var(--navy-line,#475a75);color:#fff}
+.xk-tag.easy{background:#2c8a57}.xk-tag.pro{background:#c4352b}
+/* sign-up on the results screen */
+.xk-su{margin-top:22px;background:rgba(255,255,255,.06);border:1px solid var(--navy-line,#475a75);border-left:6px solid var(--zap,#ffc928);border-radius:12px;padding:14px 18px;text-align:left}
+.xk-su[hidden]{display:none}
+.xk-su h3{margin:0 0 4px;font:700 22px var(--f-display,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:var(--zap,#ffc928)}
+.xk-su p{margin:0 0 10px;font-size:16px;color:var(--navy-muted,#c3c9d3)}
+.xk-su .xk-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xk-su input,.xk-su select{font:600 18px var(--f-body,system-ui);padding:10px 12px;border-radius:8px;border:2px solid var(--navy-line,#475a75);background:#fff;color:var(--navy,#0B1F3A);min-width:0;-webkit-user-select:text;user-select:text}
+.xk-su .xk-wide{grid-column:1/-1}
+.xk-su label.xk-c{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35;color:#fff;margin:10px 0;cursor:pointer}
+.xk-su label.xk-c input{width:24px;height:24px;flex:none;margin:0}
+.xk-su .xk-go{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xk-su .xk-go button{font:700 18px var(--f-display,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:11px 20px;border-radius:10px;border:0;background:var(--zap,#ffc928);color:var(--navy,#0B1F3A);cursor:pointer}
+.xk-su .xk-st{font-size:15px;font-weight:600;color:var(--zap,#ffc928)}
+.xk-su.done .xk-f,.xk-su.done label.xk-c,.xk-su.done .xk-go button{display:none}
+</style>
+<div class="xk-ov" id="xkStaff" hidden role="dialog" aria-modal="true" aria-labelledby="xkH">
+  <div class="xk-box">
+    <h2 id="xkH">Staff settings</h2>
+    <p class="xk-sub">Saved on this device. Opened by five quick taps on the logo on the start screen.</p>
+    <div class="xk-row"><b>Wall code<small>Link this device to the big screen</small></b>
+      <div class="xk-room"><input id="xkRoom" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Wall code"><button class="xk-btn pri" type="button" id="xkLink">Link</button><button class="xk-btn" type="button" id="xkUnlink">Unlink</button></div></div>
+    <div class="xk-row"><b>Game length</b><div class="xk-seg" data-k="len"><button type="button" data-v="short">About 2½ min</button><button type="button" data-v="long">About 4 min</button></div></div>
+    <div class="xk-row"><b>Starting level<small>Players can still change it</small></b><div class="xk-seg" data-k="level"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="xk-row"><b>Sound</b><div class="xk-seg" data-k="sound"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Demo when idle<small>After 40 seconds on the start screen</small></b><div class="xk-seg" data-k="autodemo"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Flexibility sign-up<small>Opt-in email box on the results screen</small></b><div class="xk-seg" data-k="signup"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+    <div class="xk-row"><b>Today's board</b><div><button class="xk-btn warn" type="button" id="xkClear">Clear today's board on this device</button></div></div>
+    <p class="xk-msg" id="xkMsg" aria-live="polite"></p>
+    <div class="xk-foot"><span><a class="xk-btn" id="xkCheck" href="#" target="_blank" rel="noopener">Pre-show check</a> <button class="xk-btn" type="button" id="xkReload">Reload the game</button></span><button class="xk-btn pri" type="button" id="xkClose">Done</button></div>
+  </div>
+</div>
+<script>
+/*! Watts Up stand kit. © 2026 Steve Backhouse. All rights reserved. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
+const KEY='lc-expo',ROOMKEY='lc-storm-room';
+const DEF={len:'short',level:'normal',sound:'on',autodemo:'on',signup:'off'};
+let cfg={...DEF};try{cfg={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}};
+const LEVELS={easy:{label:'Easy',sub:'More warning',mult:.8},normal:{label:'Normal',sub:'',mult:1},pro:{label:'Pro',sub:'Less help, score ×1.2',mult:1.2}};
+LEVELS.easy.sub='More help, score ×0.8';
+let level=LEVELS[Q.get('level')]?Q.get('level'):cfg.level,opts={},chips=[];
+function roomNow(){try{const v=JSON.parse(localStorage.getItem(ROOMKEY)||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))return v.r;}catch(e){}return'';}
+function post(body){const url=opts.scoreUrl;if(!url)return Promise.resolve(null);const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  return fetch(url,{method:'POST',body:JSON.stringify({site:location.hostname||'file',...body}),signal:c.signal}).then(r=>r.json()).catch(()=>null).finally(()=>clearTimeout(t));}
+// anonymous play records: kept on the device if the scoreboard can't be reached, and sent later
+const PK='lc-expo-plays';
+function pend(){try{return JSON.parse(localStorage.getItem(PK)||'[]');}catch(e){return[];}}
+function setPend(a){try{localStorage.setItem(PK,JSON.stringify(a.slice(-200)));}catch(e){}}
+let flushing=false;
+async function flush(){if(flushing)return;flushing=true;try{for(const b of pend()){const j=await post(b);if(!j||!j.ok&&j.error!=='Invalid'&&j.error!=='site')break;setPend(pend().filter(x=>x.id!==b.id));}}finally{flushing=false;}}
+function playStat(b){const rec={type:'play',game:opts.game,level,len:cfg.len,room:roomNow(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),...b};
+  setPend(pend().concat([rec]));flush();}
+setInterval(flush,90000);addEventListener('online',flush);
+// staff menu
+function seg(){document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>{g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cfg[g.dataset.k]===b.dataset.v)));});}
+function msg(t){$('xkMsg').textContent=t;}
+function openStaff(){$('xkRoom').value=roomNow();seg();msg('');$('xkStaff').hidden=false;}
+function closeStaff(){$('xkStaff').hidden=true;if(opts.onChange)opts.onChange(cfg);}
+document.querySelectorAll('#xkStaff .xk-seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[g.dataset.k]=b.dataset.v;save();seg();
+  if(g.dataset.k==='level')setLevel(b.dataset.v);msg(g.dataset.k==='len'?'Game length changes from the next game.':'Saved.');}));
+$('xkRoom').addEventListener('input',()=>{const i=$('xkRoom'),c=i.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(i.value!==c)i.value=c;});
+$('xkLink').addEventListener('click',()=>{const c=$('xkRoom').value;if(!/^[A-Z]{4}$/.test(c)){msg('Type the four-letter code shown on the wall.');return;}
+  try{localStorage.setItem(ROOMKEY,JSON.stringify({r:c,at:Date.now(),keep:true}));}catch(e){}msg('Linked to wall '+c+'. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkUnlink').addEventListener('click',()=>{try{localStorage.removeItem(ROOMKEY);}catch(e){}msg('Unlinked. Reloading…');setTimeout(()=>location.replace(location.pathname),700);});
+$('xkClear').addEventListener('click',()=>{if(confirm("Clear today's board on this device? Scores already online stay in the scoreboard sheet.")){if(opts.onClearBoard)opts.onClearBoard();msg("Today's board cleared on this device.");}});
+$('xkReload').addEventListener('click',()=>location.reload());
+$('xkClose').addEventListener('click',closeStaff);
+$('xkStaff').addEventListener('click',e=>{if(e.target.id==='xkStaff')closeStaff();});
+$('xkCheck').href=location.protocol==='file:'?'https://www.wattsupelectricity.co.uk/stand/check/':'../stand/check/';
+// level chips
+function setLevel(v){if(!LEVELS[v])return;level=v;chips.forEach(drawChips);if(opts.onLevel)opts.onLevel(v);}
+function drawChips(el){el.innerHTML='<span>Level</span>'+Object.keys(LEVELS).map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===level}">${LEVELS[k].label}${LEVELS[k].sub?`<small>${LEVELS[k].sub}</small>`:''}</button>`).join('');}
+function levelChips(el){el.classList.add('xk-lv');chips.push(el);drawChips(el);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();setLevel(b.dataset.v);});}
+function levelTag(v){v=LEVELS[v]?v:'normal';return v==='normal'?'':`<span class="xk-tag ${v}">${LEVELS[v].label}</span>`;}
+// opt-in sign-up on the results screen
+function signup(host,ctx){if(cfg.signup!=='on'){host.hidden=true;host.innerHTML='';return;}host.hidden=false;host.className='xk-su';
+  host.innerHTML=`<h3>Could you be a flexibility provider?</h3><p>Batteries, flexible demand, generation and EV chargers can all earn money helping the network. Leave your email and we'll send you more.</p>
+    <div class="xk-f"><input data-f="name" maxlength="40" placeholder="Your name" value="${(ctx&&ctx.name||'').replace(/[<>"&]/g,'')}" autocomplete="off"><input data-f="org" maxlength="60" placeholder="Organisation (optional)" autocomplete="off">
+    <input data-f="email" class="xk-wide" type="email" maxlength="120" placeholder="Email address" autocomplete="off" inputmode="email">
+    <select data-f="as" class="xk-wide" aria-label="I'm interested as"><option>Just curious</option><option>Battery or storage</option><option>Business with flexible demand</option><option>Generator</option><option>EV fleet or chargers</option></select></div>
+    <label class="xk-c"><input type="checkbox" data-f="ok"><span>I agree that Watts Up can email me about flexibility services. My details are only used for that, and I can ask for them to be deleted at any time.</span></label>
+    <div class="xk-go"><button type="button">Send me more</button><span class="xk-st" aria-live="polite"></span></div>`;
+  const f=k=>host.querySelector(`[data-f="${k}"]`),st=host.querySelector('.xk-st');
+  host.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{st.textContent='';if(opts.onTyping)opts.onTyping();}));
+  host.querySelector('.xk-go button').addEventListener('click',async()=>{const email=f('email').value.trim();
+    if(!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)){st.textContent='Please check the email address.';return;}
+    if(!f('ok').checked){st.textContent='Please tick the box to agree, so we can email you.';return;}
+    st.textContent='Sending…';const j=await post({type:'interest',game:opts.game,name:f('name').value,org:f('org').value,email,as:f('as').value,consent:true,room:roomNow()});
+    if(j&&j.ok){host.classList.add('done');st.textContent="Thanks! We'll be in touch.";}else st.textContent="Couldn't send just now. Please ask someone on the stand.";});}
+// five taps on the logo
+function bindLogo(el){let taps=0,tt=null;el.addEventListener('click',e=>{e.stopPropagation();taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;openStaff();}});}
+window.EXPO={init(o){opts=o||{};if(o.logo)bindLogo(o.logo);flush();},get cfg(){return cfg;},get level(){return level;},setLevel,resetLevel(){setLevel(cfg.level);},
+  levelChips,levelTag,levelMult:v=>(LEVELS[v]||LEVELS.normal).mult,signup,playStat,openStaff,room:roomNow,LEVELS};
+})();
+</script>
 
 <script>
 /*! Losing Control · Storm Day (exhibition edition)
@@ -437,7 +590,9 @@ function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/
 // The shift is 07:00 to 22:00 and runs at RATE game minutes a second (two and a half minutes a game). The first gale arrives
 // soon after the start: a transformer fault and a wind farm cut-out in the morning peak, so players have to act about 14 seconds in.
 const Q=new URLSearchParams(location.search);
-const START=420,END=1320,RATE=+Q.get('rate')||6,R=60,SOC_MAX=60,CUST_TOTAL=60000,Y=200;
+// RATE: 6 game minutes a second (about 2½ minutes a game), or 4 (about 4 minutes) when staff choose the longer game
+let RATE=+Q.get('rate')||6;const rateNow=()=>+Q.get('rate')||(window.EXPO&&EXPO.cfg.len==='long'?4:6);
+const START=420,END=1320,R=60,SOC_MAX=60,CUST_TOTAL=60000,Y=200;
 const EMERG=1.2,EMERG_MIN=30,SHORT=1.5,SHORT_MIN=5,TRIP_OUT=90;
 const SC={title:'Storm day',when:'Monday 2 November',soc0:30,
   demand:[[0,72],[4,64],[6,70],[7.5,98],[9,112],[12,102],[15,106],[16.5,124],[17.5,142],[18.5,140],[20,124],[22,96],[24,74]],
@@ -468,7 +623,7 @@ let S=null,mode='attract',speedAcc=0,lastFrame=0,idleT=0,lastSecond=-1;
 
 function comps(m,fc){
   const h=m/60,sc=SC,N=S.N;
-  let demand=interp(sc.demand,clamp(h,0,24));if(!fc)demand*=1+.025*N.d(m);
+  let demand=interp(sc.demand,clamp(h,0,24))*(S.level==='easy'?.97:1);if(!fc)demand*=1+.025*N.d(m);
   let solar=0;const f=(h-sc.solar.start)/(sc.solar.end-sc.solar.start);
   if(f>0&&f<1){const clear=sc.solar.peak*Math.pow(Math.sin(Math.PI*f),1.4);const red=sc.solar.cloud*(fc?1:1+.7*N.c1(m)+.3*N.c2(m));solar=Math.max(0,clear*(1-red));}
   const edge=(w,m,r)=>clamp(Math.min((m-w.start)/r,(w.end-m)/r),0,1);
@@ -521,15 +676,16 @@ function makeWinnable(){
       if(!best||(g&&t.m>=g.start&&t.m<g.end))best=t;}
     if(best){f.m=best.m;f.dur=best.dur;}else S.faults.splice(S.faults.indexOf(f),1);});
   S.faults.sort((a,b)=>a.m-b.m);}
-function newGame(){
+function newGame(force){
+  RATE=rateNow();const level=force||(window.EXPO?EXPO.level:'normal');// races and demos are always normal
   const date=todayUK(),seed=Q.has('random')?((Math.random()*2**31)|0):hashStr(date+'|storm|expo1');
   const rng=rngFrom(seed),b=SC.build(rng);
-  S={t:START,seed,date,N:{d:makeNoise(rng,15),c1:makeNoise(rng,25),c2:makeNoise(rng,6),w1:makeNoise(rng,40),w2:makeNoise(rng,5)},
+  S={level,t:START,seed,date,N:{d:makeNoise(rng,15),c1:makeNoise(rng,25),c2:makeNoise(rng,6),w1:makeNoise(rng,40),w2:makeNoise(rng,5)},
     risk:b.risk,sunny:b.sunny,loss:b.loss,cutouts:b.cutouts.map(c=>({...c,fired:false,done:false})),rngF:rngFrom(seed^0x5bd1e995),
     tx:[0,1,2].map(()=>({out:null})),em:0,sh:0,soc:SC.soc0,
     val:{batt:0,chp:0,dsr:0,solar:null,wind:null},act:{batt:0,chp:0,dsr:0,curtS:0,curtW:0},
     called:{},failUntil:{},failed:{},allow:{solar:PV.solar.allow,wind:PV.wind.allow},allowGone:{},
-    spend:{batt:0,chp:0,dsr:0,solar:0,wind:0},pts:0,min:{firm:0,risk:0,over:0,dark:0},custMin:0,peakOff:0,
+    spend:{batt:0,chp:0,dsr:0,solar:0,wind:0},bill:Object.fromEntries(['batt','chp','dsr','solar','wind'].map(k=>[k,{secure:0,dynamic:0,cost:0}])),pts:0,min:{firm:0,risk:0,over:0,dark:0},custMin:0,peakOff:0,
     hist:[],marks:[],galeSaid:{},zone:'ok',outSince:null,ended:false,c:null,net:0,n:3};
   S.faults=genFaults(rng,S.risk,b.early,b.mid);
   makeWinnable();
@@ -584,7 +740,7 @@ function step(){
   S.c=comps(m,false);
   // first call on a provider: it may not respond (once per game each, as a reminder that flexibility isn't guaranteed)
   ['chp','dsr','batt'].forEach(id=>{const p=PV[id],on=S.val[id]!==0;
-    if(on&&!S.called[id]){S.called[id]=true;if(p.fail&&!S.failed[id]&&S.rngF()<p.fail){S.failed[id]=true;S.failUntil[id]=m+30;S.val[id]=0;
+    if(on&&!S.called[id]){S.called[id]=true;const fp=failP(p);if(fp&&!S.failed[id]&&S.rngF()<fp){S.failed[id]=true;S.failUntil[id]=m+30;S.val[id]=0;
       toast(`${p.name} didn't ${id==='chp'?'start':'respond'}. It's unavailable until ${fmtT(m+30)}.`,'alarm');play('warn');}}
     if(!on)S.called[id]=false;});
   // ramp everything towards its setting
@@ -606,9 +762,12 @@ function step(){
   [['solar','curtS'],['wind','curtW']].forEach(([id,k])=>{if(S.allow[id]<=0)return;S.allow[id]=Math.max(0,S.allow[id]-S.act[k]/60);
     if(S.allow[id]<=0&&!S.allowGone[id]){S.allowGone[id]=true;toast(`${PV[id].name} has used its curtailment allowance. It can't be turned down again today.`,'warn');}});
   // spend (£/MWh × MW for one minute)
-  S.spend.batt+=(b>0?b*PV.batt.price.dis:-b*PV.batt.price.chg)/60;
-  S.spend.chp+=S.act.chp*PV.chp.price/60;S.spend.dsr+=S.act.dsr*PV.dsr.price/60;
-  S.spend.solar+=S.act.curtS*PV.solar.price/60;S.spend.wind+=S.act.curtW*PV.wind.price/60;
+  // Flexibility products, as DSOs buy them: a call with all three transformers in is Secure (pre-fault: keeping the
+  // network ready for the next fault); a call while one is out is Dynamic (post-fault).
+  const prod=S.n===3?'secure':'dynamic';
+  [['batt',Math.abs(b),b>0?PV.batt.price.dis:PV.batt.price.chg],['chp',S.act.chp,PV.chp.price],['dsr',S.act.dsr,PV.dsr.price],
+   ['solar',S.act.curtS,PV.solar.price],['wind',S.act.curtW,PV.wind.price]].forEach(([id,mw,pr])=>{if(mw<=0)return;const cost=mw*pr/60;
+    S.spend[id]+=cost;S.bill[id][prod]+=mw/60;S.bill[id].cost+=cost;});
   // score: 10 points a minute in the firm zone, -10 at risk, -20 overloaded, -50 in a blackout
   const z=zoneOf(S.net,S.n);
   if(z==='ok'){S.pts+=10;S.min.firm++;}else if(z==='warn'){S.pts-=10;S.min.risk++;}else if(z==='alarm'){S.pts-=20;S.min.over++;}else{S.pts-=50;S.min.dark++;S.custMin+=CUST_TOTAL;}
@@ -618,8 +777,10 @@ function step(){
   S.t++;
   if(S.t>=END)endGame();
 }
+// Levels: easy, no provider ever fails to respond; pro, twice the chance (and the battery can fail too).
+const failP=p=>S.level==='easy'?0:S.level==='pro'?Math.max(.05,p.fail*2):p.fail;
 const spendTot=()=>Object.values(S.spend).reduce((a,v)=>a+v,0);
-const scoreNow=()=>Math.max(0,Math.round(S.pts-Math.round(spendTot())/25));// same sum as the scoreboard does
+const scoreNow=()=>Math.max(0,Math.round((S.pts-Math.round(spendTot())/25)*(window.EXPO?EXPO.levelMult(S.level):1)));// same sum as the scoreboard does
 
 /* ---------- Forecast: the shift ahead with today's settings ---------- */
 function outsAhead(m){return S.tx.filter(t=>t.out&&t.out.until>m).length;}
@@ -638,13 +799,15 @@ function drawChart(force){
   if(!force&&key===lastChart)return;lastChart=key;
   const L=58,Rr=18,T=34,B=30,span=END-START;
   const X=m=>L+(clamp(m,START,END)-START)/span*(W-L-Rr),Yv=v=>T+(Y-clamp(v,-Y,Y))/(2*Y)*(H-T-B);
-  const fc=forecast();let s='';
+  const fc=forecast().filter(p=>S.level!=='pro'||p.m<=S.t+90);
+  // hatching as well as colour: diagonal lines for at risk, cross-hatch for overload
+  let s='<defs><pattern id="hAmb" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#b5730a" stroke-opacity=".13" stroke-width="3"/></pattern><pattern id="hRed" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V10M0 0H10" stroke="#c4352b" stroke-opacity=".12" stroke-width="3"/></pattern></defs>';
   // the zones, as runs of the same number of transformers: past from history, future from the known outages
   const runs=[];const push=(m,n)=>{const r=runs[runs.length-1];if(r&&r.n===n)r.b=m;else runs.push({a:m,b:m,n});};
   S.hist.forEach(h=>push(h.m,h.n));fc.forEach(p=>push(p.m,p.n));
   runs.forEach((r,i)=>{const nx=runs[i+1],a=X(r.a),b=X(nx?nx.a:END+1),w=Math.max(0,b-a)+.6;
-    s+=`<rect class="b-red" x="${a.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${H-T-B}"/>`;
-    if(r.n)s+=`<rect class="b-amb" x="${a.toFixed(1)}" y="${Yv(r.n*R).toFixed(1)}" width="${w.toFixed(1)}" height="${(Yv(-r.n*R)-Yv(r.n*R)).toFixed(1)}"/>`;
+    s+=`<rect class="b-red" x="${a.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${H-T-B}"/><rect class="p-red" x="${a.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${H-T-B}"/>`;
+    if(r.n)s+=`<rect class="b-amb" x="${a.toFixed(1)}" y="${Yv(r.n*R).toFixed(1)}" width="${w.toFixed(1)}" height="${(Yv(-r.n*R)-Yv(r.n*R)).toFixed(1)}"/><rect class="p-amb" x="${a.toFixed(1)}" y="${Yv(r.n*R).toFixed(1)}" width="${w.toFixed(1)}" height="${(Yv(-r.n*R)-Yv(r.n*R)).toFixed(1)}"/>`;
     if(r.n>1)s+=`<rect class="b-grn" x="${a.toFixed(1)}" y="${Yv(firmOf(r.n)).toFixed(1)}" width="${w.toFixed(1)}" height="${(Yv(-firmOf(r.n))-Yv(firmOf(r.n))).toFixed(1)}"/>`;});
   // gales
   {const r=S.sunny,a=X(r.start),b=X(r.end);s+=`<rect class="sunny" x="${a}" y="${T}" width="${b-a}" height="${H-T-B}"/><svg x="${a}" y="6" width="${b-a}" height="22"><rect class="sunnybar" width="100%" height="22" rx="4"/><text class="galetxt" x="8" y="16">SUNNY BREAK</text></svg>`;}
@@ -662,7 +825,7 @@ function drawChart(force){
   // forecast
   if(fc.length>1){s+=`<path class="fc" d="${fc.map((p,i)=>(i?'L':'M')+X(p.m).toFixed(1)+' '+Yv(p.net).toFixed(1)).join(' ')}"/>`;
     const ex=fc.find(p=>p.m>S.t+10&&zoneOf(p.net,p.n)!=='ok');
-    if(ex&&S.zone==='ok'){const x=X(ex.m),y=Yv(ex.net);s+=`<circle class="exit" cx="${x}" cy="${y}" r="7"/><text class="exittxt" x="${x}" y="${y+(ex.net>0?-14:26)}" text-anchor="middle">leaves the firm zone ~${fmtT(ex.m)}</text>`;}}
+    if(ex&&S.zone==='ok'&&S.level!=='pro'){const x=X(ex.m),y=Yv(ex.net);s+=`<circle class="exit" cx="${x}" cy="${y}" r="7"/><text class="exittxt" x="${x}" y="${y+(ex.net>0?-14:26)}" text-anchor="middle">leaves the firm zone ~${fmtT(ex.m)}</text>`;}}
   // history, coloured by zone
   let seg=null;const segs=[];S.hist.forEach(h=>{const z=h.z==='dark'?'dark':h.z;if(!seg||seg.z!==z){const prev=seg&&seg.p[seg.p.length-1];seg={z,p:prev?[prev]:[]};segs.push(seg);}seg.p.push([X(h.m),Yv(h.net)]);});
   segs.forEach(g=>{if(g.p.length>1)s+=`<path class="h h-${g.z==='dark'?'dark':g.z}" d="${g.p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')}"/>`;});
@@ -675,7 +838,7 @@ function drawChart(force){
 /* ---------- Controls ---------- */
 function buildCards(){
   $('cards').innerHTML=PROV.map(p=>`<article class="card" id="card_${p.id}" style="--tc:${p.tc}">
-    <div class="c-top"><span class="ico"><svg viewBox="0 0 24 24">${ICON[p.id]}</svg></span><div><div class="c-name">${esc(p.name)}</div><div class="c-kind">${esc(p.kind)}</div></div></div>
+    <div class="c-top"><span class="ico"><svg viewBox="0 0 24 24">${ICON[p.id]}</svg></span><div><div class="c-name">${esc(p.name)}</div><div class="c-kind">${esc(p.kind)}</div></div><span class="ptag" id="pt_${p.id}"></span></div>
     <div class="c-val"><b class="num" id="v_${p.id}">0</b><span id="u_${p.id}">MW</span></div>
     <div class="c-sub" id="s_${p.id}"></div>
     <div class="meter"><i id="m_${p.id}"></i></div>
@@ -739,15 +902,17 @@ function render(force){if(!S)return;
       sub=fail?`<span class="bad">Not responding until ${fmtT(S.failUntil[id])}</span>`:S.val[id]>a+.5?`Ramping up to ${S.val[id]} MW`:S.val[id]<a-.5?`Ramping down to ${S.val[id]} MW`:a>.5?'Running':'Standing by';
       dn=S.val[id]>0;up=!fail&&S.val[id]<p.max;}
     setTxt('v_'+id,String(v));setTxt('u_'+id,u);const se=$('s_'+id);if(se.innerHTML!==sub)se.innerHTML=sub;$('m_'+id).style.width=clamp(pct,0,100).toFixed(1)+'%';
+    {const running=p.gen?(S.act[id==='solar'?'curtS':'curtW']>.5):Math.abs(S.act[id])>.5,pt=$('pt_'+id),txt=running?(S.n===3?'Secure call':'Dynamic call'):'';if(pt.textContent!==txt){pt.textContent=txt;pt.className='ptag'+(S.n<3?' dyn':'');}}
     $('dn_'+id).disabled=!dn;$('up_'+id).disabled=!up;setTxt('c_'+id,money(S.spend[id]));
     $('card_'+id).classList.toggle('off',!!(fail||(p.gen&&S.allow[id]<=0)));});
   drawChart(force);
 }
-function adviceHtml(z){if(z==='dark')return'Lights out. Bring demand right down so the transformers can come back.<small>Every minute in the dark costs 50 points.</small>';
+function adviceHtml(z){const h=adviceFull(z);return S.level==='pro'?h.replace(/<small>[\s\S]*?<\/small>/,''):h;}
+function adviceFull(z){if(z==='dark')return'Lights out. Bring demand right down so the transformers can come back.<small>Every minute in the dark costs 50 points.</small>';
   if(z==='alarm')return`Over what the transformers can carry! ${S.net>0?'Cut demand now: battery, CHP and demand response.':'Curtail solar and wind, or charge the battery, now.'}<small>Overloaded transformers trip.</small>`;
   if(z==='warn')return`${S.net>0?'Too much demand':'Too much generation'}: if another transformer trips, the rest overload.<small>${S.net>0?'Press + on the battery, CHP or demand response.':'Curtail solar or wind, or charge the battery.'}</small>`;
   const fc=forecast(),ex=fc.find(p=>p.m>S.t+10&&zoneOf(p.net,p.n)!=='ok');
-  if(ex)return`Safe for now. The forecast leaves the firm zone at ${fmtT(ex.m)}.<small>${ex.net>0?'Charge the battery and get flexibility ready.':'Plan to curtail generation.'}</small>`;
+  if(ex&&S.level!=='pro')return`Safe for now. The forecast leaves the firm zone at ${fmtT(ex.m)}.<small>${ex.net>0?'Charge the battery and get flexibility ready.':'Plan to curtail generation.'}</small>`;
   return'Safe: one transformer could trip and the others would cope.<small>Keep spend down, and watch the dotted forecast.</small>';}
 
 /* ---------- Messages, flash and sound ---------- */
@@ -756,7 +921,7 @@ let newsTimer=null;
 function toast(text,lvl){if(!S||mode!=='play')return;const n=$('news');n.className='news '+(lvl||'');void n.offsetWidth;n.classList.add('fresh');
   $('newsT').textContent=fmtT(S.t);$('newsM').textContent=text;n.title=text;clearTimeout(newsTimer);newsTimer=setTimeout(()=>{n.className='news';},lvl==='alarm'?9000:6000);}
 function strike(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
-const SND={on:true,ctx:null};
+const SND={on:!window.EXPO||EXPO.cfg.sound!=='off',ctx:null};
 function audio(){if(!SND.on)return null;try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A();}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;}catch(e){return null;}}
 function tone(f,dur,when,type,vol,f2){const a=audio();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
@@ -770,8 +935,8 @@ function click(){tone(1400,.03,0,'square',.03);}
 
 /* ---------- Game flow ---------- */
 function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});}
-function toAttract(){stopDemo();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();if(typeof roomChip==='function')roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
-function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();newGame();S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);setTxt('countK','');
+function toAttract(){stopDemo();if(window.EXPO&&mode!=='attract'&&mode!=='play')EXPO.resetLevel();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();if(typeof roomChip==='function')roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
+function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();newGame(o.race?'normal':null);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);setTxt('countK','');
   let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();speedAcc=0;play('start');liveSend();
       toast(`${S.race?'Race on! ':''}07:00 Monday 2 November. Two bands of severe gale today (${S.risk.map(r=>fmtT(r.start)+'–'+fmtT(r.end)).join(' and ')}), with a sunny break in between.`,'warn');return;}
     b.textContent=n;b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');n--;setTimeout(tick,800);};tick();}
@@ -822,7 +987,7 @@ function demoAct(){if(!S||S.ended)return;const v=S.val,fc=forecast().slice(0,4),
     if(pre&&v.batt>-15&&demoPress('batt',-1))return demoCap('pre');
     if(!pre&&v.batt<0&&(S.soc>=SOC_MAX-2||S.t>=930)&&demoPress('batt',1))return demoCap('relax');}
   demoCap('hold');}
-function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame();S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
+function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame('normal');S.demo=true;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Demo shift starting.';
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCap('start');mode='play';lastFrame=performance.now();speedAcc=0;demoTick=0;render(true);
   toast(`Demo · 07:00 Monday 2 November. Two bands of severe gale today, with a sunny break in between.`,'warn');}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
@@ -830,8 +995,19 @@ function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.hist.length<30
 
 const GR=[[97,'A','Rock solid','Inside the firm zone almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the storm.'],
   [80,'C','Weathered it','The storm pushed you out of the firm zone for a while. Plan ahead with the dotted forecast.'],[65,'D','Blown about','Too long outside the firm zone. One more trip and customers would have gone off.'],[0,'E','Losing control','The storm won this one. Try getting flexibility in before the line leaves the green.']];
+// Your flexibility bill: what each provider delivered, as Secure (pre-fault) or Dynamic (post-fault) calls, and was paid.
+function billTot(){const t={secure:0,dynamic:0,cost:0};Object.values(S.bill).forEach(b=>{t.secure+=b.secure;t.dynamic+=b.dynamic;t.cost+=b.cost;});
+  ['secure','dynamic','cost'].forEach(k=>t[k]=Math.round(t[k]*10)/10);return t;}
+function drawBill(){const rows=PROV.filter(p=>S.bill[p.id].cost>1),f=v=>v>=.05?(Math.round(v*10)/10).toFixed(1):'–';
+  if(!rows.length){$('rBill').innerHTML='';return;}const T=billTot();
+  $('rBill').innerHTML=`<h3>Your flexibility bill</h3><table><tr><th>Provider</th><th class="s">Secure MWh</th><th class="d">Dynamic MWh</th><th>Paid</th></tr>`+
+    rows.map(p=>{const b=S.bill[p.id];return`<tr><td>${esc(p.name)}</td><td class="s">${f(b.secure)}</td><td class="d">${f(b.dynamic)}</td><td>${money(b.cost)}</td></tr>`;}).join('')+
+    `<tr class="tot"><td>Total</td><td>${f(T.secure)}</td><td>${f(T.dynamic)}</td><td>${money(T.cost)}</td></tr></table>
+    <p><b class="s">Secure</b>: called with all three transformers in, to keep the network ready for a fault. <b class="d">Dynamic</b>: called after a fault, to keep customers on.</p>`;}
 function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=GR.find(x=>fp>=x[0]);
   S.final={score:sc,firm:fp,grade:g[1]};
+  drawBill();
+  if(!S.demo&&window.EXPO){const T=billTot();EXPO.playStat({score:sc,pct:fp,gameover:!!S.over,overAt:S.over?S.over.m:0,mwh:T.secure+T.dynamic,cost:T.cost,secure:T.secure,dynamic:T.dynamic});}
   $('rGrade').textContent=(S.over?GR[4]:g)[1];if(S.over)g=GR[4];setTxt('rHead',S.over?'Game over':g[2]);setTxt('rSub',early?'Shift ended early.':S.over?`All three transformers tripped at ${fmtT(S.over.m)}, ${Math.floor((END-S.over.m)/60)} h ${(END-S.over.m)%60} min before the end of the shift.`:g[3]);setTxt('rScore',nf(sc));
   const sp=spendTot();
   $('rStats').innerHTML=[['In the firm zone',fp+'%'],['Minutes at risk',nf(S.min.risk)],['Minutes overloaded',nf(S.min.over)],['Shift survived',S.over?fmtT(START)+'–'+fmtT(S.over.m):'Whole shift'],['Flexibility spend',money(sp)],S.over?['Game over penalty','−2,000']:['Transformer trips',String(S.marks.filter(k=>/overload trip/.test(k.label)).length)]]
@@ -843,10 +1019,14 @@ function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length)
   // name: starts empty for each player (it's a shared screen)
   $('nameIn').value=S.pName||'';setTxt('nameMsg','');const noSave=early||sc<=0||S.demo;$('saveBox').hidden=noSave;$('boardBox').hidden=!noSave;if(noSave){renderBoard('boardR');fetchBoard();}
   setTxt('againBtn',S.demo?'Your turn: play now':'Next player');
+  if(S.demo&&AUTODEMO){resTimer=999;setTimeout(()=>{toAttract();startDemo();},7000);}
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','That\'s how it\'s done: act early, cheapest flexibility first, and turn it off when you don\'t need it.');stopDemo();}
-  setTxt('saveP',`Score ${nf(sc)} · ${fp}% in the firm zone`);show('results');mode='results';resTimer=60;idleT=0;
+  setTxt('saveP',`Score ${nf(sc)} · ${fp}% in the firm zone`+(S.level!=='normal'?` · ${S.level==='easy'?'Easy':'Pro'} level`:''));
+  if(window.EXPO&&!S.demo)EXPO.signup($('suBox'),{name:S.pName});else $('suBox').hidden=true;
+  show('results');mode='results';resTimer=60;idleT=0;
   if(!noSave)setTimeout(()=>{try{$('nameIn').focus({preventScroll:true});}catch(e){}},300);}
 let resTimer=0,myRow=null;
+const AUTODEMO=Q.has('autodemo');
 // Names: letters, numbers, spaces and a little punctuation, up to 16 characters, and the same rude-word filter as the
 // scoreboard (kept in ROT13 so the word list isn't plain text in the code).
 const r13=t=>t.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
@@ -874,7 +1054,7 @@ function setBoard(b){try{localStorage.setItem(BK,JSON.stringify(b.slice(-500)));
 function clearedAt(d){try{const c=JSON.parse(localStorage.getItem(CK)||'{}');return c[d]||0;}catch(e){return 0;}}
 async function withTimeout(p,ms){let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms);})]).finally(()=>clearTimeout(t));}
 async function sendScore(r){
-  const body={game:'se',site:location.hostname||'file',id:r.id,name:r.n,mode:seMode(r.d),firm:r.firm,risk:r.risk,over:r.over,dark:r.dark,spend:r.spend,gameover:!!r.go,t:r.t};
+  const body={game:'se',site:location.hostname||'file',id:r.id,name:r.n,mode:seMode(r.d),level:r.lv||'normal',firm:r.firm,risk:r.risk,over:r.over,dark:r.dark,spend:r.spend,gameover:!!r.go,t:r.t};
   try{const res=await withTimeout(fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}),10000);const j=await res.json();
     if(j&&j.ok){const b=board(),x=b.find(y=>y.id===r.id);if(x){x.sent=true;setBoard(b);}netState='online';return true;}
     if(j&&j.error==='name'){setBoard(board().filter(y=>y.id!==r.id));return true;}// the scoreboard refused the name
@@ -894,21 +1074,21 @@ function saveScore(){const nm=cleanName($('nameIn').value);
   if(rude(nm)){setTxt('nameMsg','Please choose a different name.');$('nameIn').focus();return;}
   try{$('nameIn').blur();}catch(e){}
   const F=S.final,row={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:nm,s:F.score,f:F.firm,d:todayUK(),t:Date.now(),
-    firm:S.min.firm,risk:S.min.risk,over:S.min.over,dark:S.min.dark,spend:Math.round(spendTot()),go:!!S.over,sent:false};
+    firm:S.min.firm,risk:S.min.risk,over:S.min.over,dark:S.min.dark,spend:Math.round(spendTot()),go:!!S.over,lv:S.level,sent:false};
   const b=board();b.push(row);setBoard(b);
   myRow=row.id;$('saveBox').hidden=true;$('boardBox').hidden=false;renderBoard('boardR');resTimer=30;play('ok');sendPending();}
 function renderBoard(id){const d=todayUK(),cut=clearedAt(d);
-  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t}));
-  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.firm,t:r.t||0})):[];
+  const mine=board().filter(r=>r.d===d&&r.t>cut).map(r=>({id:r.id,n:r.n,s:r.s,f:r.f,t:r.t,lv:r.lv}));
+  const online=remote.d===d&&remote.rows?remote.rows.filter(r=>(r.t||0)>cut).map(r=>({id:r.id,n:r.name,s:r.score,f:r.firm,t:r.t||0,lv:r.level})):[];
   const seen=new Set(online.map(r=>r.id)),rows=online.concat(mine.filter(r=>!seen.has(r.id))).sort((a,b)=>b.s-a.s||a.t-b.t).slice(0,10);
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const st=netState==='online'&&remote.rows?' · shared online':netState==='offline'?' · this device (offline)':'';setTxt('bdDate',dt+st);setTxt('bdDate2',dt+st);
-  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}</span><span class="fz">${r.f}% firm</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
+  $(id).innerHTML=rows.length?rows.map(r=>`<li class="${r.id===myRow?'me':''}"><span class="nm">${esc(r.n)}${EXPO.levelTag(r.lv)}</span><span class="fz">${r.f}% firm</span><span class="sc">${nf(r.s)}</span></li>`).join(''):'<li class="empty">No scores yet today. Be the first!</li>';}
 if(Q.has('reset')){try{localStorage.removeItem(BK);const c=JSON.parse(localStorage.getItem(CK)||'{}');c[todayUK()]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}history.replaceState(null,'',location.pathname);}
-// Staff: tap the logo on the start screen five times quickly to clear today's board on this screen. Scores already
-// online stay in the scoreboard sheet (delete rows there to remove them for everyone); this screen just hides them.
-{let taps=0,tt=null;$('logoTap').addEventListener('click',()=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);
-  if(taps>=5){taps=0;if(confirm("Clear today's board on this screen?")){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}}});}
+// Staff menu (five quick taps on the logo), level chips, sign-up and play records: the shared stand kit.
+function clearToday(){const d=todayUK();try{setBoard(board().filter(r=>r.d!==d||!r.sent));const c=JSON.parse(localStorage.getItem(CK)||'{}');c[d]=Date.now();localStorage.setItem(CK,JSON.stringify(c));}catch(e){}renderBoard('boardA');}
+EXPO.init({game:'se',scoreUrl:SCORE_URL,logo:$('logoTap'),onClearBoard:clearToday,onTyping:()=>{idleT=0;resTimer=Math.max(resTimer,60);}});
+EXPO.levelChips($('lvChips'));
 // keep the board fresh on the start screen, and send anything waiting: on load, every minute, and when the connection returns
 setInterval(()=>{if(mode==='attract')sendPending().then(()=>{if(!board().some(r=>r.d===todayUK()))fetchBoard();});},60000);
 window.addEventListener('online',()=>sendPending());
@@ -920,8 +1100,8 @@ window.addEventListener('online',()=>sendPending());
 // and every joined device starts together on the wall's countdown.
 // The link lasts a day (a phone that scanned the wall's code isn't linked for ever); a stand device re-links each morning
 // by opening its bookmarked ?room= address.
-let ROOM='';try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
-  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&Date.now()-v.at<20*3600000)ROOM=v.r;}catch(e){}
+let ROOM='';if(!Q.has('autodemo'))try{const q=(Q.get('room')||'').toUpperCase();if(q==='OFF')localStorage.removeItem('lc-storm-room');else if(/^[A-Z]{4}$/.test(q))localStorage.setItem('lc-storm-room',JSON.stringify({r:q,at:Date.now()}));
+  const v=JSON.parse(localStorage.getItem('lc-storm-room')||'null');if(v&&/^[A-Z]{4}$/.test(v.r)&&(v.keep||Date.now()-v.at<20*3600000))ROOM=v.r;}catch(e){}
 let liveId='',lastLive=0,lastPoll=0,race={state:'idle',seq:0},srvOff=0,joined=null,dismissed=0,whoOpen=false,whoMode='',readyN=0,polling=false;
 const raceOpen=()=>!!ROOM&&race.state==='open'&&(race.g||'se')==='se';// the wall can also open Power Cut races and team games
 function roomChip(){const c=$('roomChip');if(!ROOM){c.hidden=true;return;}c.hidden=false;
@@ -980,14 +1160,14 @@ function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now
   if(mode==='play'&&S&&!S.ended){speedAcc+=dt*RATE;let k=0;while(speedAcc>=1&&k<12&&!S.ended){if(S.demo)demoAct();step();speedAcc-=1;k++;}render(false);}
   // idle timers: results screen returns to the start screen on its own
   const sec=Math.floor(now/1000);if(sec!==lastSecond){lastSecond=sec;idleT++;
-    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&!whoOpen&&!raceOpen())startDemo();
+    if(mode==='attract'&&idleT>=40&&!Q.has('nodemo')&&EXPO.cfg.autodemo!=='off'&&!whoOpen&&!raceOpen())startDemo();
     if(whoOpen&&idleT>=45&&!joined)closeWho();
     if(mode==='results'){resTimer--;setTxt('autoTxt',resTimer>0?`Back to the start screen in ${resTimer}s`:'');if(resTimer<=0)toAttract();}}
   requestAnimationFrame(frame);}
 
 $('goBtn').addEventListener('click',e=>{e.stopPropagation();tapStart();});
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
-document.addEventListener('pointerdown',e=>{idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
+document.addEventListener('pointerdown',e=>{if(AUTODEMO){e.preventDefault();e.stopPropagation();return;}idleT=0;if(mode==='play'&&S&&S.demo){e.preventDefault();e.stopPropagation();toAttract();tapStart();}},true);
 $('attract').addEventListener('click',e=>{if(e.target.closest('#logoTap,.board,.qr'))return;if(!e.target.closest('#goBtn,#demoBtn'))tapStart();});
 $('saveBtn').addEventListener('click',saveScore);
 $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox').hidden=false;myRow=null;renderBoard('boardR');fetchBoard();resTimer=20;});
@@ -997,10 +1177,14 @@ $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttrib
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 window.addEventListener('resize',()=>{lastChart='';if(S)drawChart(true);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-bindHold();toAttract();sendPending();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
+bindHold();toAttract();sendPending();
+// ?autodemo: the wall's attract loop shows this page playing its demo over and over: no sound, no taps, no wall link.
+if(AUTODEMO){SND.on=false;document.documentElement.classList.add('autodemo');setTxt('demoTap','Play it at the stand');startDemo();}
+requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 // test hook
 window.__expo={get race(){return race;},get joined(){return joined;},room:()=>ROOM,startDemo,demoAct,get S(){return S;},newGame:()=>{newGame();mode='play';render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode};
 })();
 </script>
+<script>/* offline copy: the site's service worker (sw.js) saves this page when it's opened online */if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>
 </body>
 </html>

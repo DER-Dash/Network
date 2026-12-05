@@ -81,6 +81,7 @@ code{font:600 14px var(--f-mono);color:var(--zap)}
       <a data-p="../powercut/" aria-disabled="true">Power Cut, linked</a><a data-p="../storm/" aria-disabled="true">Storm Day, linked</a><a data-p="../generation/" aria-disabled="true">Firm Capacity, linked</a><a data-p="../storm/wall/" aria-disabled="true">This wall</a><a data-p="../powercut/" data-off="1">Unlink this device</a>
     </div>
   </section>
+  <p class="fine"><a href="check/" style="color:var(--zap)">Before the doors open: run the pre-show check</a> on each tablet and on the wall. Five quick taps on a game's logo open its staff menu.</p>
   <p class="fine">© 2026 Steve Backhouse. Every place in these games is made up.</p>
 </div>
 <script>
@@ -89,5 +90,6 @@ code{font:600 14px var(--f-mono);color:var(--zap)}
     L.forEach(a=>{if(a.dataset.off){a.href=a.dataset.p+'?room=off';return;}a.setAttribute('aria-disabled',String(!ok));if(ok)a.href=a.dataset.p+'?room='+c;else a.removeAttribute('href');});}
   i.addEventListener('input',upd);upd();})();
 </script>
+<script>if('serviceWorker' in navigator&&/^https:/.test(location.protocol))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});</script>
 </body>
 </html>

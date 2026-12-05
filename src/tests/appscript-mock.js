@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('cry
 function makeAppsScript(){
   const sheets={},cache={},props={};
   function sheet(name){const rows=[];const sh={name,rows,
-    appendRow(r){rows.push(r.map(v=>v));},getLastRow(){return rows.length;},setFrozenRows(){},
+    appendRow(r){rows.push(r.map(v=>v));},getLastRow(){return rows.length;},getLastColumn(){return rows.reduce((m,r)=>Math.max(m,(r||[]).length),0);},setFrozenRows(){},
     getRange(r,c,nr,nc){if(typeof r==='string')return{setNumberFormat(){return this;},setFontWeight(){return this;}};nr=nr||1;nc=nc||1;
       return{getValues(){return Array.from({length:nr},(_,i)=>Array.from({length:nc},(_,j)=>{const row=rows[r-1+i]||[];const v=row[c-1+j];return v===undefined?'':v;}));},
         setValues(v){v.forEach((row,i)=>row.forEach((x,j)=>{(rows[r-1+i]=rows[r-1+i]||[])[c-1+j]=x;}));return this;},
@@ -17,7 +17,7 @@ function makeAppsScript(){
     CacheService:{getScriptCache:()=>({get:k=>k in cache?cache[k]:null,getAll:ks=>{const o={};ks.forEach(k=>{if(k in cache)o[k]=cache[k];});return o;},put:(k,v)=>{cache[k]=String(v);},remove:k=>{delete cache[k];}})},
     LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
     PropertiesService:{getScriptProperties:()=>({getProperty:k=>k in props?props[k]:null,setProperty:(k,v)=>{props[k]=v;}})},
-    Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},getUuid:()=>crypto.randomUUID(),
+    Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},getUuid:()=>crypto.randomUUID(),formatDate:(d,tz)=>new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(d),
       computeDigest:(alg,s)=>[...crypto.createHash('sha256').update(s,'utf8').digest()].map(b=>b>127?b-256:b)},// signed bytes, like Apps Script
     Session:{getEffectiveUser:()=>({getEmail:()=>'owner@test'})},MailApp:{sendEmail(){}},
     console,Date,JSON,Math,String,Number,Object,Array};

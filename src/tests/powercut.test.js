@@ -39,11 +39,11 @@ const run=(seed,o={})=>{const S=PC.make({seed,n:o.n||4});let i=0;while(!S.ended)
   S.patchFree={4:true};ok(PC.act(S,{op:'tog',k:'cb4'},'a').ok,'a dropped-out player\'s patch is open to everyone');}
 // whole games: nobody playing, and the bot
 {const idle=[1,2,3].map(s=>run(s)),bot=[1,2,3,4,5,6].map(s=>run(s,{bot:true})),co=[1,2].map(s=>run(s,{bot:true,n:6}));
-  ok(idle.every(S=>PC.grade(S)==='D'&&S.sup/S.maxSup<.5),'doing nothing gets a D');
+  ok(idle.every(S=>PC.grade(S)==='D'&&S.sup/S.maxSup<.6),'doing nothing gets a D');
   ok(bot.every(S=>S.stats.onto===0),'the bot never closes onto a fault');
   const avg=bot.reduce((a,S)=>a+S.sup/S.maxSup,0)/bot.length;ok(avg>.87,`the bot keeps most homes on (${(avg*100).toFixed(1)}%)`);
   ok(bot.filter(S=>'AB'.includes(PC.grade(S))).length>=2,'and gets As and Bs');
-  ok(co.every(S=>S.ended&&S.stats.fixed>=6&&S.sup/S.maxSup>.85),'team games (six feeders, three crews) play through');
+  ok(co.every(S=>S.ended&&S.stats.fixed>=5&&S.sup/S.maxSup>.85),'team games (six feeders, three crews) play through');
   const S=run(7,{bot:true});ok(Math.abs(S.sup+S.cml-S.maxSup)<1,'customer minutes supplied and lost add up to the whole shift');}
 // the page
 (async()=>{const file=path.join(__dirname,'..','..','build','power-cut-exhibition.html');

@@ -246,6 +246,23 @@ mode. Live games are kept in the script's cache for 15 minutes, not in the sheet
 Replace the code with the new `Code.gs`, save, then **Deploy → Manage deployments → pencil → Version: New version →
 Deploy** (same URL). It includes versions 24 and 28.
 
+## Updating to version 31 (levels, stand totals and the flexibility sign-up)
+
+Version 31 backs the exhibition improvements. Replace the code with the new `Code.gs`, save, then **Deploy → Manage
+deployments → pencil → Version: New version → Deploy** (same URL). The pre-show check (`/stand/check/`) says which
+version is running.
+
+- **Levels:** Storm Day and Power Cut have Easy, Normal and Pro. The level is sent with each score and the server
+  multiplies the score the same way the game does (Easy × 0.8, Pro × 1.2). A **Level** column is added to both score
+  tabs (old rows count as Normal), and the boards show an Easy or Pro tag.
+- **Exhibition plays:** every finished stand game sends an anonymous record (no name): game, level, score, % firm or
+  homes kept on, game over or not, MWh of flexibility called (Secure and Dynamic), what it cost, wall code and game
+  length. They go on a new **Exhibition plays** tab. `GET ?game=day` adds them up for the wall's **Today** totals.
+- **Flexibility interest:** an optional "send me more" form on the results screen, **off by default** (turn it on in
+  a game's staff menu: five quick taps on the logo). It is only saved if the player ticks the consent box, on a new
+  **Flexibility interest** tab. Check the consent wording and how the list is kept against UK Power Networks' data
+  protection rules before switching it on at an event.
+
 ## Updating to version 30 (Power Cut, mixed walls and team games)
 
 Version 30 adds **Power Cut**, the switching exhibition game (`/powercut/`, or `build/power-cut-exhibition.html` from a
