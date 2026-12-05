@@ -821,7 +821,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 // played on the Storm Day screen. Storm day is the exhibition version: the sunny break, the paper mill and set faults.
 // Every shift runs 05:00 to 23:00 at RATE game minutes a second (four and a half minutes a shift).
 const Q=new URLSearchParams(location.search);
-const START=300,END=1380,SHIFT=END-START,RATE=+Q.get('rate')||4,SOC_MAX=60,CUST_TOTAL=60000,Y=200;
+const START=300,END=1380,SHIFT=END-START,RATE=+Q.get('rate')||4,DEMO_SPEED=2.5,/* the demo and display mode run faster than a real shift (about 1 min 50 s a day) */SOC_MAX=60,CUST_TOTAL=60000,Y=200;
 let R=60;// each transformer's rating (MW): 51 on the Heatwave, when everything is derated by 15%
 const EMERG=1.2,EMERG_MIN=30,SHORT=1.5,SHORT_MIN=5,TRIP_OUT=90;
 const COLD_EVE=[[0,80],[4,72],[6,78],[7.5,106],[9,116],[11,112],[13,110],[15,114],[16.5,134],[17.5,150],[18.5,146],[20,130],[21.5,112],[23,94],[24,84]];
@@ -1570,7 +1570,7 @@ const DEMO_CAP={start:'Watch how a DSO keeps Blackout Canyon in the firm zone.',
   market:'Prices spike tonight: arming the battery now, so the owner keeps it for us instead of selling to the market.',
   hold:'Inside the firm zone, with nothing to do but watch the forecast.'};
 let demoCapK='',demoCapT=0;
-function demoCap(k){if(!S||!S.demo)return;if(k===demoCapK&&k!=='start')return;const now=performance.now();if(k==='hold'&&now-demoCapT<4000)return;demoCapK=k;demoCapT=now;
+function demoCap(k){if(!S||!S.demo)return;if(k===demoCapK&&k!=='start')return;const now=performance.now();if(k==='hold'&&now-demoCapT<4000)return;if(k!=='start'&&now-demoCapT<2600)return;// at demo speed, each caption stays up long enough to readdemoCapK=k;demoCapT=now;
   const c=$('demoCap');c.textContent=DEMO_CAP[k];c.classList.remove('fresh');void c.offsetWidth;c.classList.add('fresh');}
 function demoPress(id,d){if(!adjust(id,d))return false;const b=$((d>0?'up_':'dn_')+id);if(b){b.classList.add('demo-press');setTimeout(()=>b.classList.remove('demo-press'),260);}return true;}
 function demoArm(id,on){if(S.armed[id]===on)return false;toggleArm(id);const b=$('arm_'+id);if(b){b.classList.add('demo-press');setTimeout(()=>b.classList.remove('demo-press'),260);}return true;}
@@ -1745,7 +1745,7 @@ function liveSend(state){if(!LROOM||!S||S.demo||S.gm==='tut')return;if(!liveId)l
   try{fetch(SCORE_URL,{method:'POST',body:JSON.stringify(body)}).catch(()=>{});}catch(e){}}
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now;
   if(LROOM&&mode==='play'&&S&&!S.ended&&!S.paused&&performance.now()-lastLive>3000)liveSend();
-  if(mode==='play'&&S&&!S.ended){tutTick();if(!S.paused){speedAcc+=dt*RATE*(S.demo?1:speedMul)*(tut.on&&TUT[tut.i]&&TUT[tut.i].run?.5:1);let k=0;while(speedAcc>=1&&k<12&&!S.ended&&!S.paused){if(S.demo)demoAct();step();speedAcc-=1;k++;tutTick();}}render(false);}
+  if(mode==='play'&&S&&!S.ended){tutTick();if(!S.paused){speedAcc+=dt*RATE*(S.demo?DEMO_SPEED:speedMul)*(tut.on&&TUT[tut.i]&&TUT[tut.i].run?.5:1);let k=0;while(speedAcc>=1&&k<12&&!S.ended&&!S.paused){if(S.demo)demoAct();step();speedAcc-=1;k++;tutTick();}}render(false);}
   requestAnimationFrame(frame);}
 
 /* ---------- Slides of the Watts Up games (end of the demo, and display mode between days) ---------- */

@@ -117,8 +117,36 @@ def redirect(target,title):
 # The generation game used to live at the main address and at /generation/. Both now open the one game.
 # The main address: the Watts Up games home page (src/home/home.html). Old links with a #hash or ?mode= still go to Losing Control.
 wr('index.html',rd(os.path.join('home','home.html')))
-# The demo to send to people: /demo/ opens Losing Control's demo once (?watch), then the Fault Lines and Gatekeeper slides
-wr('demo/index.html',rd(os.path.join('home','demo.html')))
+# The demo (/demo/, "Watch the demo" on the home page): a quick look at every game, round and round. Its slides come from
+# the home page's game cards (art, kind, name, blurb, features, link), in the same order, so the two stay in step.
+def demo_page():
+    import re
+    home=rd(os.path.join('home','home.html'))
+    hero=re.search(r'<div class="hero-art">.*?(<svg viewBox="0 0 560 400".*?</svg>)',home,re.S).group(1)
+    COL={'lc':'#6fb0ff','fcap':'#5fd38d','fl':'#ff8a55','gk':'#52b886'}
+    cards=[]
+    for m in re.finditer(r'<article class="card (\w+)">(.*?)</article>',home,re.S):
+        k,body=m.group(1),m.group(2)
+        g=lambda r,body=body:re.search(r,body,re.S).group(1).strip()
+        cards.append(dict(k=k,c=COL.get(k,'#FFD23F'),art=re.search(r'<div class="art">\s*(<svg.*?</svg>)',body,re.S).group(1),
+          kind=g(r'<p class="kind">(.*?)</p>'),name=g(r'<h3>(.*?)</h3>'),blurb=g(r'<h3>.*?</h3>\s*<p>(.*?)</p>'),
+          feats=re.findall(r'<li>(.*?)</li>',g(r'<ul class="feat">(.*?)</ul>')),href=g(r'class="btn btn-play" href="([^"]*)"')))
+    assert len(cards)>=4,len(cards)
+    games=[];picks=[]
+    for i,c in enumerate(cards):
+        li=''.join('<li>'+t+'</li>' for t in c['feats']);path=c['href'].strip('/')
+        games.append('  <section class="scene split" style="--c:'+c['c']+'" data-ms="12000" data-name="'+c['name']+'">\n'
+          '    <div class="art">'+c['art']+'</div>\n'
+          '    <div class="txt"><p class="eb">Game '+str(i+1)+' of '+str(len(cards))+'</p><p class="kind">'+c['kind']+'</p><h2 class="h">'+c['name']+'</h2>'
+          '<p class="d">'+c['blurb']+'</p><ul class="f">'+li+'</ul>\n'
+          '      <div class="cta"><a class="play" href="../'+c['href']+'">Play '+c['name']+' →</a><span class="url">wattsupelectricity.co.uk<b>/'+path+'</b></span></div></div>\n'
+          '  </section>')
+        picks.append('<a class="pick" style="--c:'+c['c']+'" href="../'+c['href']+'">'+c['art']+'<b>'+c['name']+'</b><span>'+c['kind']+'</span></a>')
+    n={1:'One',2:'Two',3:'Three',4:'Four',5:'Five',6:'Six'}.get(len(cards),str(len(cards)))
+    s=rd(os.path.join('home','demo.html'))
+    for k in ('%%HERO%%','%%GAMES%%','%%PICKS%%','%%COUNT%%'):assert s.count(k)==1,k
+    return s.replace('%%HERO%%',hero).replace('%%GAMES%%','\n'.join(games)).replace('%%PICKS%%',''.join(picks)).replace('%%COUNT%%',n)
+wr('demo/index.html',demo_page())
 # The generation shifts: their own page at /generation/ (src/gen), on the Storm Day screen. ?mode=gen on the game redirects there.
 exec(open(os.path.join(HERE,'gen','build.py'),encoding='utf-8').read(),{'__file__':os.path.join(HERE,'gen','build.py'),'__name__':'gen_build'})
 

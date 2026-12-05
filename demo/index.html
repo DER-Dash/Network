@@ -1,28 +1,632 @@
 <!doctype html>
 <!-- © 2026 Steve Backhouse. All rights reserved. Not open source: see https://github.com/DER-Dash/Network/blob/main/LICENSE -->
+<!-- The Watts Up demo (/demo/, "Watch the demo" on the home page): a quick look at every game, round and round.
+     Built by src/build.py, which fills in the home page's Blackout Canyon cartoon, one slide per game card on the home
+     page (in the same order), the closing card's game buttons and the number of games. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watts Up: watch the demo</title>
-<meta name="description" content="Watch Losing Control play itself through a cold evening peak in the Blackout Canyon control room, then meet Fault Lines and Gatekeeper. Free electricity network games from Watts Up.">
+<meta name="description" content="A quick look at the Watts Up games: Losing Control, Firm Capacity, Fault Lines and Gatekeeper. Free games about running an electricity network.">
 <link rel="canonical" href="https://www.wattsupelectricity.co.uk/demo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
 <meta property="og:title" content="Watts Up: can you keep the lights on?">
-<meta property="og:description" content="Watch the demo: a control room shift in Losing Control, then Fault Lines and Gatekeeper. Free games about running an electricity network.">
+<meta property="og:description" content="A quick look at four free games about running an electricity network: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.">
 <meta property="og:url" content="https://www.wattsupelectricity.co.uk/demo/">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-demo.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Watts Up: can you keep the lights on? Cartoons of Losing Control, Fault Lines and Gatekeeper">
+<meta property="og:image:alt" content="Watts Up: can you keep the lights on? Cartoons of the Watts Up games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.wattsupelectricity.co.uk/og-demo.png">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="../icons/cr-192.png">
-<meta http-equiv="refresh" content="0; url=../control-room/?watch">
-<script>location.replace('../control-room/?watch');</script>
-<style>body{font:17px/1.5 system-ui,sans-serif;background:#0B1F3A;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box;text-align:center}a{color:#FFD23F}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A; --zap:#FFD23F; --ink:#ffffff; --muted:#c3cee0; --line:rgba(255,255,255,.16);
+  --sky:#cfe7f7; --sky-2:#eaf5fc; --rock:#e7955a; --rock-2:#d0743f; --rock-3:#f4b27e; --grass:#8fc27f; --grass-2:#6fae63; --outline:#0B1F3A; --win:#FFD23F;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 30% 35%,#1d4f8a,var(--navy) 70%) fixed,var(--navy);color:var(--ink);font:17px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--zap);outline-offset:3px;border-radius:6px}
+
+/* top: back to the games */
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:44px;height:44px;flex:none}
+.logo b{font:800 26px/.9 var(--f-display)}.logo b span{color:var(--zap)}
+.logo small{display:block;margin-top:4px;font:600 10.5px var(--f-display);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.all{font:700 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+.all:hover{border-color:var(--zap)}
+
+/* the stage: one scene at a time */
+.stage{position:relative;min-height:100svh;display:grid;place-items:center;padding:88px max(16px,4vw) 120px}
+.scene{grid-area:1/1;width:min(1400px,100%);display:none}
+.scene.on{display:grid}
+.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center}
+.art svg{width:100%;height:auto;display:block;border-radius:clamp(16px,2vw,28px);border:5px solid var(--zap);box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--sky)}
+.eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--zap)}
+.kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.h{margin:4px 0 0;font:800 clamp(44px,7vw,112px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.55vw,23px);line-height:1.45;color:#d6deea;max-width:34em}
+.f{margin:clamp(12px,2vh,20px) 0 0;padding:0;list-style:none;display:grid;gap:9px;font-size:clamp(15px,1.4vw,21px)}
+.f li{display:flex;gap:10px;align-items:flex-start}
+.f li::before{content:"";flex:none;width:.8em;height:.8em;margin-top:.32em;border-radius:3px;background:var(--c)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:clamp(16px,2.6vh,30px)}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 24px;border-radius:12px;background:var(--zap);color:var(--navy);font:800 clamp(18px,1.6vw,22px) var(--f-display);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 0 #c99400}
+.play:hover{transform:translateY(-2px);box-shadow:0 6px 0 #c99400}
+.url{font:700 clamp(16px,1.6vw,24px) var(--f-display);letter-spacing:.02em;color:#c9d3e0}.url b{color:var(--zap)}
+
+/* intro */
+.intro .art svg{border:0;box-shadow:none;background:none;border-radius:0}
+.intro .q{margin:18px 0 0;font:800 clamp(48px,7.4vw,118px)/.9 var(--f-display);text-transform:uppercase;text-wrap:balance}
+.intro .q em{font-style:normal;color:var(--zap)}
+.lock{display:flex;align-items:center;gap:16px}
+.lock svg{width:clamp(58px,6vw,92px);height:auto}
+.lock b{display:block;font:800 clamp(38px,4.6vw,72px)/.9 var(--f-display)}.lock b span{color:var(--zap)}
+.lock small{display:block;margin-top:8px;font:600 clamp(11px,1vw,15px) var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+
+/* closing card */
+.outro{justify-items:center;text-align:center;gap:clamp(16px,3vh,30px)}
+.outro .h{font-size:clamp(40px,6vw,92px)}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);width:100%}
+.pick{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#fff;border-radius:18px;padding:10px 10px 14px;background:rgba(255,255,255,.06);border:2px solid var(--line);transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-3px);border-color:var(--c)}
+.pick svg{width:100%;height:auto;display:block;border-radius:12px;border:3px solid var(--zap);background:var(--sky)}
+.pick b{display:flex;align-items:center;justify-content:center;gap:8px;font:800 clamp(18px,1.9vw,28px) var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.pick b::before{content:"";width:.6em;height:.6em;border-radius:3px;background:var(--c)}
+.pick span{font-size:clamp(13px,1.1vw,16px);color:var(--muted);line-height:1.35}
+.out-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 34px}
+.qr{display:flex;align-items:center;gap:14px;background:#fff;color:var(--navy);border:4px solid var(--zap);border-radius:18px;padding:10px 16px 10px 10px;font:800 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.qr img{width:clamp(96px,9vw,140px);height:auto;display:block}
+.out-foot .url{font-size:clamp(24px,3vw,44px);color:#fff}
+
+/* entrances, replayed each time a scene comes round */
+.scene.on .art{animation:pop .8s cubic-bezier(.2,1.2,.4,1) both}
+.scene.on .txt>*{animation:up .7s both}
+.scene.on .txt>:nth-child(2){animation-delay:.1s}.scene.on .txt>:nth-child(3){animation-delay:.2s}.scene.on .txt>:nth-child(4){animation-delay:.35s}
+.scene.on .txt>:nth-child(5){animation-delay:.5s}.scene.on .txt>:nth-child(6){animation-delay:.65s}.scene.on .txt>:nth-child(7){animation-delay:.8s}
+.outro.on>*{animation:up .7s both}.outro.on>:nth-child(2){animation-delay:.15s}.outro.on>:nth-child(3){animation-delay:.3s}
+.outro.on .pick{animation:pop .7s both}.outro.on .pick:nth-child(2){animation-delay:.1s}.outro.on .pick:nth-child(3){animation-delay:.2s}.outro.on .pick:nth-child(4){animation-delay:.3s}
+@keyframes pop{from{opacity:0;transform:scale(.88) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* the cartoons' own motion */
+.ol{stroke:var(--outline);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.spin{animation:spin 5s linear infinite}.spin.s2{animation-duration:6.5s}.spin.s3{animation-duration:4.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blink{animation:blink 1.4s steps(2,jump-none) infinite}@keyframes blink{50%{opacity:.25}}
+.spark{transform-box:fill-box;transform-origin:center;animation:spark 1.6s ease-in-out infinite}@keyframes spark{0%,100%{transform:scale(.85);opacity:.85}50%{transform:scale(1.15);opacity:1}}
+.bob{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.flow{stroke-dasharray:6 10;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
+
+/* controls: a segment per scene (tap to jump), back, pause, next */
+.ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(6,16,32,.85) 40%)}
+.segs{flex:1;display:flex;gap:6px;min-width:0}
+.seg{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:6px 0;color:var(--muted);cursor:pointer;text-align:left;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.seg i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.seg i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--zap)}
+.seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg[aria-current="true"]{color:#fff}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.ib:hover{border-color:var(--zap)}
+.ib svg{width:20px;height:20px}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;gap:18px}
+  .art{max-width:560px}
+  .picks{grid-template-columns:1fr 1fr}
+  .seg span{display:none}
+  .stage{padding-top:80px}
+  .top .logo small{display:none}
+}
+@media (max-width:420px){.all{padding:7px 10px;font-size:13px}.logo b{font-size:22px}.logo svg{width:38px;height:38px}}
+@media (max-height:560px) and (orientation:landscape){.split{grid-template-columns:1fr 1.2fr}.d{display:none}.stage{padding-top:70px;padding-bottom:84px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body><p>Starting the Watts Up demo… <a href="../control-room/?watch">Watch it here →</a></p></body>
+<body>
+<header class="top">
+  <a class="logo" href="../" aria-label="Watts Up games home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#FFD23F" stroke-width="7"/><path d="M58 18 L30 56 H47 L41 84 L71 44 H54 L61 18 Z" fill="#FFD23F"/></svg>
+    <span><b>Watts <span>Up</span></b><small>Electricity Distribution</small></span>
+  </a>
+  <a class="all" href="../">All games</a>
+</header>
+
+<main class="stage" id="stage" aria-live="polite">
+  <section class="scene split intro" data-ms="7000" data-name="Watts Up">
+    <div class="txt">
+      <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#FFD23F" stroke-width="7"/><path d="M58 18 L30 56 H47 L41 84 L71 44 H54 L61 18 Z" fill="#FFD23F"/></svg><div><b>Watts <span>Up</span></b><small>Electricity Distribution</small></div></div>
+      <h1 class="q">Can you keep the <em>lights on?</em></h1>
+      <p class="d">Four free games about running an electricity network, all set in Blackout Canyon. Here's a quick look at each one.</p>
+    </div>
+    <div class="art"><svg viewBox="0 0 560 400" role="img" aria-label="Cartoon of Blackout Canyon: red rock mesas, wind turbines, a pylon line, a substation and a small town with its lights on">
+        <defs>
+          <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4a7c"/><stop offset="1" stop-color="#5d8fc0"/></linearGradient>
+          <clipPath id="hClip"><rect x="10" y="10" width="540" height="400" rx="28"/></clipPath>
+        </defs>
+        <g clip-path="url(#hClip)">
+          <rect x="10" y="10" width="540" height="400" fill="url(#hSky)"/>
+          <!-- sun / moon glow -->
+          <circle cx="455" cy="88" r="44" fill="#FFD23F" opacity=".25"/>
+          <circle cx="455" cy="88" r="30" fill="#FFD23F" class="ol"/>
+          <!-- stars -->
+          <g fill="#fff" opacity=".8"><circle cx="70" cy="50" r="2"/><circle cx="150" cy="80" r="1.6"/><circle cx="250" cy="40" r="2"/><circle cx="330" cy="70" r="1.4"/><circle cx="530" cy="150" r="1.6"/></g>
+          <!-- clouds -->
+          <g class="bob"><path d="M78 128c-2-16 20-24 30-12 6-14 30-12 32 4 14-2 20 16 6 20H86c-10 0-14-8-8-12z" fill="#fff" class="ol"/></g>
+          <!-- far mesas -->
+          <path d="M10 250 L60 250 L70 200 L150 200 L162 250 L230 250 L240 215 L300 215 L312 250 L560 250 L560 410 L10 410Z" fill="var(--rock-3)" class="ol"/>
+          <path d="M70 200h80M240 215h60" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+          <!-- wind turbines on the far mesa -->
+          <g>
+            <path d="M112 200 L116 112 L120 200Z" fill="#fff" class="ol"/>
+            <g transform="translate(116 112)"><g class="spin"><path d="M0 0 L-4 -46 Q0 -50 4 -46Z M0 0 L41 21 Q41 27 36 27Z M0 0 L-37 27 Q-41 23 -38 20Z" fill="#fff" class="ol"/></g><circle r="6" fill="#FFD23F" class="ol"/></g>
+            <path d="M268 215 L271 150 L274 215Z" fill="#fff" class="ol"/>
+            <g transform="translate(271 150)"><g class="spin s2"><path d="M0 0 L-3 -34 Q0 -37 3 -34Z M0 0 L30 16 Q30 20 26 20Z M0 0 L-27 20 Q-30 17 -28 14Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g>
+          </g>
+          <!-- near canyon -->
+          <path d="M10 300 C80 290 120 270 170 276 C230 284 260 300 330 292 C400 284 460 270 560 280 L560 410 L10 410Z" fill="var(--rock)" class="ol"/>
+          <path d="M40 330c40-8 70-4 110 2M300 330c50-6 90-10 150-4" stroke="var(--rock-2)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- pylon line -->
+          <g fill="none">
+            <path d="M60 196 Q140 214 222 200 Q300 188 380 206" stroke="var(--outline)" stroke-width="2.5"/>
+            <path d="M60 196 Q140 214 222 200 Q300 188 380 206" stroke="#FFD23F" stroke-width="2.5" class="flow"/>
+          </g>
+          <g class="ol" fill="none">
+            <path d="M48 296 L60 190 L72 296 M52 258 L68 258 M55 228 L65 228 M46 196 L74 196"/>
+            <path d="M210 288 L222 194 L234 288 M214 252 L230 252 M217 222 L227 222 M208 200 L236 200"/>
+          </g>
+          <!-- substation -->
+          <g>
+            <rect x="350" y="232" width="86" height="58" rx="6" fill="#e9eef7" class="ol"/>
+            <path d="M350 232 l8-14 h70 l8 14" fill="#cfd8e6" class="ol"/>
+            <circle cx="380" cy="262" r="12" fill="#fff" class="ol"/><circle cx="380" cy="276" r="12" fill="#fff" class="ol"/>
+            <rect x="404" y="252" width="18" height="18" rx="3" fill="#0B1F3A" class="ol"/>
+            <path d="M380 206 V250" class="ol"/>
+            <path d="M409 258 l6 -4 -2 6 6 -2 -9 8 2 -5z" fill="#FFD23F"/>
+            <rect x="358" y="292" width="72" height="6" rx="3" fill="#0B1F3A"/>
+          </g>
+          <!-- town -->
+          <g>
+            <path d="M436 300 l20-18 20 18v34h-40z" fill="#fff" class="ol"/>
+            <rect x="447" y="306" width="10" height="10" fill="var(--win)" class="ol blink"/>
+            <path d="M472 304 l26-24 26 24v40h-52z" fill="#ffe9d6" class="ol"/>
+            <rect x="484" y="312" width="10" height="10" fill="var(--win)" class="ol"/><rect x="500" y="312" width="10" height="10" fill="var(--win)" class="ol"/>
+            <rect x="520" y="290" width="40" height="56" fill="#dfe7f3" class="ol"/>
+            <rect x="528" y="298" width="8" height="8" fill="var(--win)" class="ol"/><rect x="542" y="298" width="8" height="8" fill="var(--win)" class="ol"/><rect x="528" y="314" width="8" height="8" fill="var(--win)" class="ol"/>
+            <path d="M436 290 Q420 280 420 262" class="ol" fill="none"/>
+          </g>
+          <!-- solar farm in front -->
+          <g>
+            <path d="M70 352 l30-12 h56 l-30 12z" fill="#2f5fa8" class="ol"/>
+            <path d="M84 346 h56 M100 340 l-30 12 M118 340 l-30 12 M136 340 l-30 12" stroke="#9cc3f0" stroke-width="2"/>
+            <path d="M92 352 v12 M140 352 v12" class="ol"/>
+            <path d="M170 368 l30-12 h56 l-30 12z" fill="#2f5fa8" class="ol"/>
+            <path d="M184 362 h56 M200 356 l-30 12 M218 356 l-30 12 M236 356 l-30 12" stroke="#9cc3f0" stroke-width="2"/>
+            <path d="M192 368 v12 M240 368 v12" class="ol"/>
+          </g>
+          <!-- canyon sign -->
+          <g transform="translate(300 330) rotate(-3)">
+            <path d="M14 22 v40 M106 22 v40" class="ol"/>
+            <rect x="0" y="0" width="120" height="34" rx="6" fill="#FFD23F" class="ol"/>
+            <text x="60" y="23" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="16" fill="#0B1F3A" letter-spacing="1" textLength="104" lengthAdjust="spacingAndGlyphs">BLACKOUT CANYON</text>
+          </g>
+        </g>
+        <rect x="10" y="10" width="540" height="420" rx="28" fill="none" stroke="#FFD23F" stroke-width="4"/>
+      </svg></div>
+  </section>
+  <section class="scene split" style="--c:#6fb0ff" data-ms="12000" data-name="Losing Control">
+    <div class="art"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a control engineer with a headset at a desk, in front of a big network diagram with a flashing red alarm">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <!-- big wall screen -->
+            <rect x="40" y="26" width="320" height="128" rx="12" fill="#0B1F3A" class="ol"/>
+            <g fill="none" stroke-width="4" stroke-linecap="round">
+              <path d="M70 60 H330" stroke="#c46ab0"/>
+              <path d="M110 60 V92 M200 60 V92 M290 60 V92" stroke="#5db3d6"/>
+              <path d="M80 98 H140 M170 98 H230 M260 98 H320" stroke="#5db3d6"/>
+              <path d="M140 98 H170" stroke="#5db3d6" stroke-dasharray="3 6"/>
+              <path d="M230 98 H260" stroke="#ff8a55"/>
+              <path d="M100 98 V128 M120 98 V128 M190 98 V128 M210 98 V128 M280 98 V128 M300 98 V128" stroke="#5db3d6"/>
+            </g>
+            <g fill="#fff"><rect x="104" y="72" width="12" height="12" rx="2"/><rect x="194" y="72" width="12" height="12" rx="2"/><rect x="284" y="72" width="12" height="12" rx="2" fill="#ff6b5a" class="blink"/></g>
+            <circle cx="243" cy="98" r="9" fill="#FFD23F" class="spark"/>
+            <text x="54" y="46" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="12" fill="#FFD23F" letter-spacing="1.5" textLength="150" lengthAdjust="spacingAndGlyphs">BLACKOUT CANYON 33 kV</text>
+            <!-- alarm beacon -->
+            <g transform="translate(346 18)"><circle r="16" fill="#ff6b5a" opacity=".35" class="blink"/><path d="M-9 4 a9 9 0 0 1 18 0 v4 h-18z" fill="#ff6b5a" class="ol"/></g>
+            <!-- desk -->
+            <rect x="20" y="178" width="360" height="20" rx="4" fill="#9a6a45" class="ol"/>
+            <rect x="20" y="198" width="360" height="42" fill="#7d5536"/>
+            <!-- monitors -->
+            <rect x="40" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ol"/>
+            <path d="M50 170 l12 -10 10 6 14 -14 14 8" fill="none" stroke="#2f7fd6" stroke-width="3" stroke-linecap="round"/>
+            <rect x="292" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ol"/>
+            <path d="M302 152 h50 M302 162 h36 M302 172 h44" stroke="#c4352b" stroke-width="3" stroke-linecap="round"/>
+            <!-- engineer -->
+            <g class="bob">
+              <path d="M150 182 c0-34 18-48 50-48 s50 14 50 48z" fill="#2f7fd6" class="ol"/>
+              <path d="M188 136 l12 14 12-14" fill="#fff" class="ol"/>
+              <circle cx="200" cy="104" r="28" fill="#f2c39c" class="ol"/>
+              <path d="M172 98 c0-24 56-24 56 0 c-8-10-48-10-56 0z" fill="#5b3a29" class="ol"/>
+              <circle cx="190" cy="106" r="3.5" fill="#0B1F3A"/><circle cx="210" cy="106" r="3.5" fill="#0B1F3A"/>
+              <path d="M192 118 q8 6 16 0" fill="none" class="ol"/>
+              <!-- headset -->
+              <path d="M170 104 a30 30 0 0 1 60 0" fill="none" stroke="#e9eef7" stroke-width="5"/>
+              <rect x="163" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ol" stroke-width="2"/><rect x="225" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ol" stroke-width="2"/>
+              <path d="M170 116 q2 12 16 11" fill="none" stroke="#e9eef7" stroke-width="3"/><circle cx="187" cy="127" r="3" fill="#e9eef7"/>
+              <!-- arm on the switch -->
+              <path d="M236 160 q20 4 26 18" fill="none" stroke="#2f7fd6" stroke-width="14" stroke-linecap="round"/>
+              <path d="M236 160 q20 4 26 18" fill="none" class="ol" stroke-width="2"/>
+            </g>
+            <!-- mug -->
+            <path d="M120 162 h20 v18 h-20z" fill="#FFD23F" class="ol"/><path d="M140 166 q8 0 8 6 t-8 6" fill="none" class="ol"/>
+            <path d="M126 156 q4 -6 0 -10 M134 156 q4 -6 0 -10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="bob"/>
+            <!-- big red/green switch -->
+            <rect x="252" y="168" width="28" height="14" rx="4" fill="#c4352b" class="ol"/>
+          </svg></div>
+    <div class="txt"><p class="eb">Game 1 of 4</p><p class="kind">Real-time control room</p><h2 class="h">Losing Control</h2><p class="d">You're the control engineer for Blackout Canyon's network for one shift. Transformers trip, feeders fault, storms roll in and demand peaks at teatime. Switch load between substations, send out field crews, bring in generators and get every customer back on supply. At the end of the shift, the regulator marks your work.</p><ul class="f"><li>Shifts from a quiet Monday to storms and busbar faults</li><li>A daily challenge, a career and a scoreboard</li><li>Faults, field crews and mobile generators</li></ul>
+      <div class="cta"><a class="play" href="../control-room/">Play Losing Control →</a><span class="url">wattsupelectricity.co.uk<b>/control-room</b></span></div></div>
+  </section>
+  <section class="scene split" style="--c:#5fd38d" data-ms="12000" data-name="Firm Capacity">
+    <div class="art"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a solar farm, a wind turbine and a battery feeding a town, with a big gauge whose needle sits in the green zone">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="60" cy="46" r="22" fill="#FFD23F" class="ol"/>
+            <path d="M0 178 C90 166 170 172 250 168 C320 164 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- solar farm -->
+            <g transform="translate(22 150)"><g class="ol"><path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/><path d="M48 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/></g>
+              <path d="M6 11 h40 M54 11 h40" stroke="#9cc3f0" stroke-width="2"/><path d="M16 22 v10 M36 22 v10 M64 22 v10 M84 22 v10" class="ol"/></g>
+            <!-- wind turbine -->
+            <g transform="translate(150 70)"><path d="M-3 104 L0 24 L3 104Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 24)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g></g>
+            <!-- battery -->
+            <g transform="translate(186 138)"><rect x="0" y="6" width="36" height="42" rx="6" fill="#a68bff" class="ol"/><rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 13 l-8 15 h7 l-3 13 10 -17 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/></g>
+            <!-- the gauge: firm zone in green -->
+            <g transform="translate(316 116)">
+              <path d="M-62 0 A62 62 0 0 1 62 0" fill="none" stroke="#f6d6d1" stroke-width="18"/>
+              <path d="M-48 -40 A62 62 0 0 1 48 -40" fill="none" stroke="#f5e6c6" stroke-width="18"/>
+              <path d="M-30 -54 A62 62 0 0 1 30 -54" fill="none" stroke="#52b886" stroke-width="18"/>
+              <path d="M-71 0 A71 71 0 0 1 71 0" fill="none" class="ol"/><path d="M-53 0 A53 53 0 0 1 53 0" fill="none" class="ol"/>
+              <g class="bob"><path d="M0 0 L8 -50" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/></g><circle r="9" fill="#0B1F3A" class="ol"/>
+              <rect x="-58" y="14" width="116" height="26" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="0" y="32" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#FFD23F" letter-spacing="1" textLength="96" lengthAdjust="spacingAndGlyphs">IN THE GREEN</text>
+            </g>
+          </svg></div>
+    <div class="txt"><p class="eb">Game 2 of 4</p><p class="kind">Generation and flexibility</p><h2 class="h">Firm Capacity</h2><p class="d">Keep Blackout Canyon inside its firm capacity, so it could lose a transformer and still keep the lights on. Sun, wind and demand swing all day: call on batteries, a gas engine and demand response, curtail solar and wind, and spend as little as you can.</p><ul class="f"><li>Eighteen days, from a sunny Sunday to a two-day storm</li><li>A daily challenge, a career and a scoreboard</li><li>Arm flexibility to switch in by itself when a transformer trips</li></ul>
+      <div class="cta"><a class="play" href="../generation/">Play Firm Capacity →</a><span class="url">wattsupelectricity.co.uk<b>/generation</b></span></div></div>
+  </section>
+  <section class="scene split" style="--c:#ff8a55" data-ms="12000" data-name="Fault Lines">
+    <div class="art"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of an overhead line on wooden poles with a spark where the fault is, a crew van and an engineer in a hard hat pointing at it">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="60" cy="48" r="22" fill="#FFD23F" class="ol"/>
+            <g class="bob"><path d="M268 54c-2-14 18-20 26-10 6-12 26-10 28 4 12-2 16 14 4 16h-50c-9 0-12-6-8-10z" fill="#fff" class="ol"/></g>
+            <!-- hills -->
+            <path d="M0 170 C80 150 140 160 200 166 C270 172 330 150 400 156 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <path d="M0 200 C90 186 180 196 260 204 C320 210 360 198 400 200 V240 H0Z" fill="var(--grass-2)"/>
+            <!-- line + poles -->
+            <path d="M0 84 Q50 96 100 86 Q170 76 220 88 Q280 100 330 86 Q370 78 400 84" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+            <g class="ol" fill="#9a6a45">
+              <rect x="94" y="80" width="10" height="92"/><rect x="214" y="84" width="10" height="88"/><rect x="324" y="80" width="10" height="84"/>
+            </g>
+            <g class="ol"><path d="M82 84 H116 M202 88 H236 M312 84 H346"/></g>
+            <!-- section switch on a pole (square = remote) -->
+            <rect x="207" y="104" width="24" height="18" rx="3" fill="#fff" class="ol"/>
+            <!-- FPI -->
+            <circle cx="99" cy="128" r="9" fill="#FFD23F" class="ol blink"/>
+            <!-- fault spark between poles -->
+            <g transform="translate(276 94)"><path class="spark" d="M0 -26 L8 -6 L26 -10 L10 4 L20 22 L0 10 L-20 22 L-10 4 L-26 -10 L-8 -6Z" fill="#FFD23F" stroke="#dc5a24" stroke-width="3" stroke-linejoin="round"/></g>
+            <!-- crew van -->
+            <g transform="translate(20 170)">
+              <path d="M0 10 h92 l20 18 v20 h-112z" fill="#fff" class="ol"/>
+              <rect x="0" y="30" width="112" height="8" fill="#FFD23F"/>
+              <path d="M92 10 l20 18 h-20z" fill="#bcdcf3" class="ol"/>
+              <rect x="6" y="2" width="22" height="8" rx="3" fill="#FFC928" class="ol"/>
+              <rect x="10" y="4" width="14" height="4" fill="#ff8a55" class="blink"/>
+              <text x="42" y="26" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="12" fill="#0B1F3A" letter-spacing=".5" textLength="46" lengthAdjust="spacingAndGlyphs">WATTS UP</text>
+              <circle cx="24" cy="50" r="10" fill="#0B1F3A" class="ol"/><circle cx="90" cy="50" r="10" fill="#0B1F3A" class="ol"/>
+              <circle cx="24" cy="50" r="4" fill="#ccd"/><circle cx="90" cy="50" r="4" fill="#ccd"/>
+            </g>
+            <!-- engineer pointing -->
+            <g transform="translate(300 150)">
+              <path d="M-16 66 v-34 c0-12 8-18 16-18 s16 6 16 18 v34z" fill="#ff8a55" class="ol"/>
+              <path d="M-16 40 h32" stroke="#FFD23F" stroke-width="5"/>
+              <circle cx="0" cy="0" r="15" fill="#f2c39c" class="ol"/>
+              <path d="M-18 -4 a18 16 0 0 1 36 0 h4 v5 h-44 v-5z" fill="#FFD23F" class="ol"/>
+              <circle cx="-5" cy="4" r="2.5" fill="#0B1F3A"/><circle cx="5" cy="4" r="2.5" fill="#0B1F3A"/>
+              <path d="M-5 9 q5 4 10 0" fill="none" class="ol" stroke-width="2"/>
+              <path d="M12 24 L34 -4" stroke="#ff8a55" stroke-width="10" stroke-linecap="round"/>
+              <path d="M12 24 L34 -4" class="ol" stroke-width="2"/>
+              <circle cx="36" cy="-7" r="6" fill="#f2c39c" class="ol"/>
+            </g>
+            <!-- clue bubble -->
+            <g transform="translate(130 22)">
+              <path d="M0 0 h84 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-50 l-10 10 v-10 h-24 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8z" fill="#fff" class="ol"/>
+              <text x="42" y="24" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="13" fill="#0B1F3A">☎ No power!</text>
+            </g>
+          </svg></div>
+    <div class="txt"><p class="eb">Game 3 of 4</p><p class="kind">Fault-finding puzzle</p><h2 class="h">Fault Lines</h2><p class="d">An 11 kV feeder has tripped and locked out, and everyone on it is off. Read the clues (protection flags, fault passage indicators and customer calls), then open and close switches to find the faulted section in as few steps as you can. Isolate it and get everyone else back on.</p><ul class="f"><li>A new puzzle every day, the same for everyone. Share your result grid</li><li>A 30-puzzle career, from trainee to senior control engineer</li><li>Unlimited practice at easy, medium and hard</li></ul>
+      <div class="cta"><a class="play" href="../fault-lines/">Play Fault Lines →</a><span class="url">wattsupelectricity.co.uk<b>/fault-lines</b></span></div></div>
+  </section>
+  <section class="scene split" style="--c:#52b886" data-ms="12000" data-name="Gatekeeper">
+    <div class="art"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a gate marked Connections, with a queue of a solar panel, a wind turbine, a battery, an electric car charger and a data centre waiting to get through">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="350" cy="44" r="20" fill="#FFD23F" class="ol"/>
+            <path d="M0 176 C100 166 180 172 260 168 C320 165 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- the gate -->
+            <g>
+              <rect x="40" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="126" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="30" y="40" width="120" height="30" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="90" y="61" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="17" fill="#FFD23F" letter-spacing="1.5" textLength="104" lengthAdjust="spacingAndGlyphs">CONNECTIONS</text>
+              <g class="ol" fill="none"><path d="M54 92 H126 M54 120 H126 M54 148 H126 M64 92 V170 M90 92 V170 M116 92 V170"/></g>
+              <circle cx="122" cy="132" r="5" fill="#FFD23F" class="ol"/>
+            </g>
+            <!-- gatekeeper with clipboard -->
+            <g transform="translate(24 132)"><g class="bob">
+              <circle cx="0" cy="0" r="12" fill="#c98f66" class="ol"/>
+              <path d="M-14 -3 a14 12 0 0 1 28 0 h3 v4 h-34 v-4z" fill="#fff" class="ol"/>
+              <path d="M-12 46 v-26 c0-8 6-12 12-12 s12 4 12 12 v26z" fill="#2c8a57" class="ol"/>
+              <rect x="6" y="18" width="14" height="18" rx="2" fill="#fff" class="ol"/>
+            </g></g>
+            <!-- queue -->
+            <!-- solar panel -->
+            <g transform="translate(160 136)">
+              <path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8" class="ol"/>
+              <path d="M6 11 h40 M25 0 l-12 22 M39 0 l-12 22" stroke="#9cc3f0" stroke-width="2"/>
+              <path d="M16 22 v12 M36 22 v12" class="ol"/>
+              <circle cx="20" cy="28" r="0"/>
+            </g>
+            <!-- wind turbine -->
+            <g transform="translate(236 72)">
+              <path d="M-3 100 L0 22 L3 100Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 22)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g>
+            </g>
+            <!-- battery -->
+            <g transform="translate(262 130)">
+              <rect x="0" y="6" width="36" height="46" rx="6" fill="#a68bff" class="ol"/>
+              <rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 14 l-8 16 h7 l-3 14 10 -18 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/>
+            </g>
+            <!-- EV charger -->
+            <g transform="translate(308 124)">
+              <rect x="0" y="0" width="26" height="58" rx="6" fill="#e9eef7" class="ol"/>
+              <rect x="5" y="8" width="16" height="12" rx="2" fill="#52b886" class="ol"/>
+              <path d="M26 30 q14 0 14 14 v10" fill="none" class="ol"/>
+            </g>
+            <!-- data centre -->
+            <g transform="translate(350 104)">
+              <rect x="0" y="0" width="44" height="78" rx="4" fill="#3a4a66" class="ol"/>
+              <g fill="#52b886"><rect x="8" y="10" width="28" height="5" class="blink"/><rect x="8" y="24" width="28" height="5"/><rect x="8" y="38" width="28" height="5" class="blink"/><rect x="8" y="52" width="28" height="5"/></g>
+            </g>
+            <!-- waiting dots -->
+            <g fill="#0B1F3A"><circle cx="188" cy="128" r="3"/><circle cx="182" cy="121" r="3.5"/></g>
+            <g transform="translate(140 84)">
+              <path d="M0 0 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#fff" class="ol"/>
+              <text x="32" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#0B1F3A">Me next?</text>
+            </g>
+          </svg></div>
+    <div class="txt"><p class="eb">Game 4 of 4</p><p class="kind">Ten-year planning game</p><h2 class="h">Gatekeeper</h2><p class="d">Ten years as Blackout Canyon's connections and planning engineer. Solar farms, batteries, EV hubs and data centres all want a connection. Offer firm or flexible terms, reinforce the network or say not yet, and keep the lights on as the queue grows.</p><ul class="f"><li>A report card each year on connections, security, curtailment and cost</li><li>Queue reform, cold winters, storms and a big customer who pulls out</li><li>A new canyon every week, with its own scoreboard</li></ul>
+      <div class="cta"><a class="play" href="../gatekeeper/">Play Gatekeeper →</a><span class="url">wattsupelectricity.co.uk<b>/gatekeeper</b></span></div></div>
+  </section>
+  <section class="scene outro" data-ms="11000" data-name="Pick a game">
+    <h2 class="h">Pick a game and play</h2>
+    <div class="picks"><a class="pick" style="--c:#6fb0ff" href="../control-room/"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a control engineer with a headset at a desk, in front of a big network diagram with a flashing red alarm">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <!-- big wall screen -->
+            <rect x="40" y="26" width="320" height="128" rx="12" fill="#0B1F3A" class="ol"/>
+            <g fill="none" stroke-width="4" stroke-linecap="round">
+              <path d="M70 60 H330" stroke="#c46ab0"/>
+              <path d="M110 60 V92 M200 60 V92 M290 60 V92" stroke="#5db3d6"/>
+              <path d="M80 98 H140 M170 98 H230 M260 98 H320" stroke="#5db3d6"/>
+              <path d="M140 98 H170" stroke="#5db3d6" stroke-dasharray="3 6"/>
+              <path d="M230 98 H260" stroke="#ff8a55"/>
+              <path d="M100 98 V128 M120 98 V128 M190 98 V128 M210 98 V128 M280 98 V128 M300 98 V128" stroke="#5db3d6"/>
+            </g>
+            <g fill="#fff"><rect x="104" y="72" width="12" height="12" rx="2"/><rect x="194" y="72" width="12" height="12" rx="2"/><rect x="284" y="72" width="12" height="12" rx="2" fill="#ff6b5a" class="blink"/></g>
+            <circle cx="243" cy="98" r="9" fill="#FFD23F" class="spark"/>
+            <text x="54" y="46" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="12" fill="#FFD23F" letter-spacing="1.5" textLength="150" lengthAdjust="spacingAndGlyphs">BLACKOUT CANYON 33 kV</text>
+            <!-- alarm beacon -->
+            <g transform="translate(346 18)"><circle r="16" fill="#ff6b5a" opacity=".35" class="blink"/><path d="M-9 4 a9 9 0 0 1 18 0 v4 h-18z" fill="#ff6b5a" class="ol"/></g>
+            <!-- desk -->
+            <rect x="20" y="178" width="360" height="20" rx="4" fill="#9a6a45" class="ol"/>
+            <rect x="20" y="198" width="360" height="42" fill="#7d5536"/>
+            <!-- monitors -->
+            <rect x="40" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ol"/>
+            <path d="M50 170 l12 -10 10 6 14 -14 14 8" fill="none" stroke="#2f7fd6" stroke-width="3" stroke-linecap="round"/>
+            <rect x="292" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ol"/>
+            <path d="M302 152 h50 M302 162 h36 M302 172 h44" stroke="#c4352b" stroke-width="3" stroke-linecap="round"/>
+            <!-- engineer -->
+            <g class="bob">
+              <path d="M150 182 c0-34 18-48 50-48 s50 14 50 48z" fill="#2f7fd6" class="ol"/>
+              <path d="M188 136 l12 14 12-14" fill="#fff" class="ol"/>
+              <circle cx="200" cy="104" r="28" fill="#f2c39c" class="ol"/>
+              <path d="M172 98 c0-24 56-24 56 0 c-8-10-48-10-56 0z" fill="#5b3a29" class="ol"/>
+              <circle cx="190" cy="106" r="3.5" fill="#0B1F3A"/><circle cx="210" cy="106" r="3.5" fill="#0B1F3A"/>
+              <path d="M192 118 q8 6 16 0" fill="none" class="ol"/>
+              <!-- headset -->
+              <path d="M170 104 a30 30 0 0 1 60 0" fill="none" stroke="#e9eef7" stroke-width="5"/>
+              <rect x="163" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ol" stroke-width="2"/><rect x="225" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ol" stroke-width="2"/>
+              <path d="M170 116 q2 12 16 11" fill="none" stroke="#e9eef7" stroke-width="3"/><circle cx="187" cy="127" r="3" fill="#e9eef7"/>
+              <!-- arm on the switch -->
+              <path d="M236 160 q20 4 26 18" fill="none" stroke="#2f7fd6" stroke-width="14" stroke-linecap="round"/>
+              <path d="M236 160 q20 4 26 18" fill="none" class="ol" stroke-width="2"/>
+            </g>
+            <!-- mug -->
+            <path d="M120 162 h20 v18 h-20z" fill="#FFD23F" class="ol"/><path d="M140 166 q8 0 8 6 t-8 6" fill="none" class="ol"/>
+            <path d="M126 156 q4 -6 0 -10 M134 156 q4 -6 0 -10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="bob"/>
+            <!-- big red/green switch -->
+            <rect x="252" y="168" width="28" height="14" rx="4" fill="#c4352b" class="ol"/>
+          </svg><b>Losing Control</b><span>Real-time control room</span></a><a class="pick" style="--c:#5fd38d" href="../generation/"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a solar farm, a wind turbine and a battery feeding a town, with a big gauge whose needle sits in the green zone">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="60" cy="46" r="22" fill="#FFD23F" class="ol"/>
+            <path d="M0 178 C90 166 170 172 250 168 C320 164 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- solar farm -->
+            <g transform="translate(22 150)"><g class="ol"><path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/><path d="M48 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/></g>
+              <path d="M6 11 h40 M54 11 h40" stroke="#9cc3f0" stroke-width="2"/><path d="M16 22 v10 M36 22 v10 M64 22 v10 M84 22 v10" class="ol"/></g>
+            <!-- wind turbine -->
+            <g transform="translate(150 70)"><path d="M-3 104 L0 24 L3 104Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 24)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g></g>
+            <!-- battery -->
+            <g transform="translate(186 138)"><rect x="0" y="6" width="36" height="42" rx="6" fill="#a68bff" class="ol"/><rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 13 l-8 15 h7 l-3 13 10 -17 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/></g>
+            <!-- the gauge: firm zone in green -->
+            <g transform="translate(316 116)">
+              <path d="M-62 0 A62 62 0 0 1 62 0" fill="none" stroke="#f6d6d1" stroke-width="18"/>
+              <path d="M-48 -40 A62 62 0 0 1 48 -40" fill="none" stroke="#f5e6c6" stroke-width="18"/>
+              <path d="M-30 -54 A62 62 0 0 1 30 -54" fill="none" stroke="#52b886" stroke-width="18"/>
+              <path d="M-71 0 A71 71 0 0 1 71 0" fill="none" class="ol"/><path d="M-53 0 A53 53 0 0 1 53 0" fill="none" class="ol"/>
+              <g class="bob"><path d="M0 0 L8 -50" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/></g><circle r="9" fill="#0B1F3A" class="ol"/>
+              <rect x="-58" y="14" width="116" height="26" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="0" y="32" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#FFD23F" letter-spacing="1" textLength="96" lengthAdjust="spacingAndGlyphs">IN THE GREEN</text>
+            </g>
+          </svg><b>Firm Capacity</b><span>Generation and flexibility</span></a><a class="pick" style="--c:#ff8a55" href="../fault-lines/"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of an overhead line on wooden poles with a spark where the fault is, a crew van and an engineer in a hard hat pointing at it">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="60" cy="48" r="22" fill="#FFD23F" class="ol"/>
+            <g class="bob"><path d="M268 54c-2-14 18-20 26-10 6-12 26-10 28 4 12-2 16 14 4 16h-50c-9 0-12-6-8-10z" fill="#fff" class="ol"/></g>
+            <!-- hills -->
+            <path d="M0 170 C80 150 140 160 200 166 C270 172 330 150 400 156 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <path d="M0 200 C90 186 180 196 260 204 C320 210 360 198 400 200 V240 H0Z" fill="var(--grass-2)"/>
+            <!-- line + poles -->
+            <path d="M0 84 Q50 96 100 86 Q170 76 220 88 Q280 100 330 86 Q370 78 400 84" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+            <g class="ol" fill="#9a6a45">
+              <rect x="94" y="80" width="10" height="92"/><rect x="214" y="84" width="10" height="88"/><rect x="324" y="80" width="10" height="84"/>
+            </g>
+            <g class="ol"><path d="M82 84 H116 M202 88 H236 M312 84 H346"/></g>
+            <!-- section switch on a pole (square = remote) -->
+            <rect x="207" y="104" width="24" height="18" rx="3" fill="#fff" class="ol"/>
+            <!-- FPI -->
+            <circle cx="99" cy="128" r="9" fill="#FFD23F" class="ol blink"/>
+            <!-- fault spark between poles -->
+            <g transform="translate(276 94)"><path class="spark" d="M0 -26 L8 -6 L26 -10 L10 4 L20 22 L0 10 L-20 22 L-10 4 L-26 -10 L-8 -6Z" fill="#FFD23F" stroke="#dc5a24" stroke-width="3" stroke-linejoin="round"/></g>
+            <!-- crew van -->
+            <g transform="translate(20 170)">
+              <path d="M0 10 h92 l20 18 v20 h-112z" fill="#fff" class="ol"/>
+              <rect x="0" y="30" width="112" height="8" fill="#FFD23F"/>
+              <path d="M92 10 l20 18 h-20z" fill="#bcdcf3" class="ol"/>
+              <rect x="6" y="2" width="22" height="8" rx="3" fill="#FFC928" class="ol"/>
+              <rect x="10" y="4" width="14" height="4" fill="#ff8a55" class="blink"/>
+              <text x="42" y="26" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="12" fill="#0B1F3A" letter-spacing=".5" textLength="46" lengthAdjust="spacingAndGlyphs">WATTS UP</text>
+              <circle cx="24" cy="50" r="10" fill="#0B1F3A" class="ol"/><circle cx="90" cy="50" r="10" fill="#0B1F3A" class="ol"/>
+              <circle cx="24" cy="50" r="4" fill="#ccd"/><circle cx="90" cy="50" r="4" fill="#ccd"/>
+            </g>
+            <!-- engineer pointing -->
+            <g transform="translate(300 150)">
+              <path d="M-16 66 v-34 c0-12 8-18 16-18 s16 6 16 18 v34z" fill="#ff8a55" class="ol"/>
+              <path d="M-16 40 h32" stroke="#FFD23F" stroke-width="5"/>
+              <circle cx="0" cy="0" r="15" fill="#f2c39c" class="ol"/>
+              <path d="M-18 -4 a18 16 0 0 1 36 0 h4 v5 h-44 v-5z" fill="#FFD23F" class="ol"/>
+              <circle cx="-5" cy="4" r="2.5" fill="#0B1F3A"/><circle cx="5" cy="4" r="2.5" fill="#0B1F3A"/>
+              <path d="M-5 9 q5 4 10 0" fill="none" class="ol" stroke-width="2"/>
+              <path d="M12 24 L34 -4" stroke="#ff8a55" stroke-width="10" stroke-linecap="round"/>
+              <path d="M12 24 L34 -4" class="ol" stroke-width="2"/>
+              <circle cx="36" cy="-7" r="6" fill="#f2c39c" class="ol"/>
+            </g>
+            <!-- clue bubble -->
+            <g transform="translate(130 22)">
+              <path d="M0 0 h84 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-50 l-10 10 v-10 h-24 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8z" fill="#fff" class="ol"/>
+              <text x="42" y="24" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="13" fill="#0B1F3A">☎ No power!</text>
+            </g>
+          </svg><b>Fault Lines</b><span>Fault-finding puzzle</span></a><a class="pick" style="--c:#52b886" href="../gatekeeper/"><svg viewBox="0 0 400 240" role="img" aria-label="Cartoon of a gate marked Connections, with a queue of a solar panel, a wind turbine, a battery, an electric car charger and a data centre waiting to get through">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="350" cy="44" r="20" fill="#FFD23F" class="ol"/>
+            <path d="M0 176 C100 166 180 172 260 168 C320 165 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- the gate -->
+            <g>
+              <rect x="40" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="126" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="30" y="40" width="120" height="30" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="90" y="61" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="17" fill="#FFD23F" letter-spacing="1.5" textLength="104" lengthAdjust="spacingAndGlyphs">CONNECTIONS</text>
+              <g class="ol" fill="none"><path d="M54 92 H126 M54 120 H126 M54 148 H126 M64 92 V170 M90 92 V170 M116 92 V170"/></g>
+              <circle cx="122" cy="132" r="5" fill="#FFD23F" class="ol"/>
+            </g>
+            <!-- gatekeeper with clipboard -->
+            <g transform="translate(24 132)"><g class="bob">
+              <circle cx="0" cy="0" r="12" fill="#c98f66" class="ol"/>
+              <path d="M-14 -3 a14 12 0 0 1 28 0 h3 v4 h-34 v-4z" fill="#fff" class="ol"/>
+              <path d="M-12 46 v-26 c0-8 6-12 12-12 s12 4 12 12 v26z" fill="#2c8a57" class="ol"/>
+              <rect x="6" y="18" width="14" height="18" rx="2" fill="#fff" class="ol"/>
+            </g></g>
+            <!-- queue -->
+            <!-- solar panel -->
+            <g transform="translate(160 136)">
+              <path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8" class="ol"/>
+              <path d="M6 11 h40 M25 0 l-12 22 M39 0 l-12 22" stroke="#9cc3f0" stroke-width="2"/>
+              <path d="M16 22 v12 M36 22 v12" class="ol"/>
+              <circle cx="20" cy="28" r="0"/>
+            </g>
+            <!-- wind turbine -->
+            <g transform="translate(236 72)">
+              <path d="M-3 100 L0 22 L3 100Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 22)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g>
+            </g>
+            <!-- battery -->
+            <g transform="translate(262 130)">
+              <rect x="0" y="6" width="36" height="46" rx="6" fill="#a68bff" class="ol"/>
+              <rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 14 l-8 16 h7 l-3 14 10 -18 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/>
+            </g>
+            <!-- EV charger -->
+            <g transform="translate(308 124)">
+              <rect x="0" y="0" width="26" height="58" rx="6" fill="#e9eef7" class="ol"/>
+              <rect x="5" y="8" width="16" height="12" rx="2" fill="#52b886" class="ol"/>
+              <path d="M26 30 q14 0 14 14 v10" fill="none" class="ol"/>
+            </g>
+            <!-- data centre -->
+            <g transform="translate(350 104)">
+              <rect x="0" y="0" width="44" height="78" rx="4" fill="#3a4a66" class="ol"/>
+              <g fill="#52b886"><rect x="8" y="10" width="28" height="5" class="blink"/><rect x="8" y="24" width="28" height="5"/><rect x="8" y="38" width="28" height="5" class="blink"/><rect x="8" y="52" width="28" height="5"/></g>
+            </g>
+            <!-- waiting dots -->
+            <g fill="#0B1F3A"><circle cx="188" cy="128" r="3"/><circle cx="182" cy="121" r="3.5"/></g>
+            <g transform="translate(140 84)">
+              <path d="M0 0 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#fff" class="ol"/>
+              <text x="32" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#0B1F3A">Me next?</text>
+            </g>
+          </svg><b>Gatekeeper</b><span>Ten-year planning game</span></a></div>
+    <div class="out-foot"><div class="qr"><img src="../brand/watts-up-qr.svg" alt="QR code for wattsupelectricity.co.uk" width="140" height="140"><span>Scan<br>to play</span></div><p class="url">wattsupelectricity<b>.co.uk</b></p></div>
+  </section>
+</main>
+
+<nav class="ctl" aria-label="Demo">
+  <button type="button" class="ib" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="ib" id="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button type="button" class="ib" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="segs" id="segs"></div>
+</nav>
+
+<script>
+(function(){
+  // One scene at a time, round and round. Each scene's data-ms is how long it stays up. Tapping a segment jumps to
+  // that scene; arrows and space work too; the demo pauses while the page is hidden.
+  const scenes=[...document.querySelectorAll('.scene')],segs=document.getElementById('segs');
+  const PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+        PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='seg';b.innerHTML='<i></i><span></span>';
+    b.querySelector('span').textContent=s.dataset.name;b.setAttribute('aria-label',s.dataset.name);b.addEventListener('click',()=>go(i));segs.appendChild(b);});
+  const bars=[...segs.children];let cur=-1,t0=0,held=0,paused=false;
+  function go(i){cur=(i+scenes.length)%scenes.length;scenes.forEach((s,j)=>s.classList.toggle('on',j===cur));
+    const on=scenes[cur];on.classList.remove('on');void on.offsetWidth;on.classList.add('on');
+    bars.forEach((b,j)=>{b.setAttribute('aria-current',String(j===cur));b.style.setProperty('--p',j<cur?'100%':'0%');});held=0;t0=performance.now();if(scrollY>0)scrollTo({top:0});}
+  function setPaused(p){paused=p;const b=document.getElementById('pause');b.innerHTML=p?PLAY:PAUSE;b.setAttribute('aria-label',p?'Play':'Pause');b.setAttribute('aria-pressed',String(p));
+    if(p)held+=performance.now()-t0;else t0=performance.now();}
+  function tick(now){if(!paused){const ms=+scenes[cur].dataset.ms||10000,el=held+now-t0;bars[cur].style.setProperty('--p',Math.min(100,el/ms*100)+'%');if(el>=ms)go(cur+1);}
+    requestAnimationFrame(tick);}
+  document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+  document.getElementById('next').addEventListener('click',()=>go(cur+1));
+  document.getElementById('pause').addEventListener('click',()=>setPaused(!paused));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+    else if(e.key===' '&&!/BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();setPaused(!paused);}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused){setPaused(true);paused='auto';}else if(!document.hidden&&paused==='auto')setPaused(false);});
+  go(0);requestAnimationFrame(tick);
+})();
+</script>
+</body>
 </html>

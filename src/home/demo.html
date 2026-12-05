@@ -1,28 +1,196 @@
 <!doctype html>
 <!-- © 2026 Steve Backhouse. All rights reserved. Not open source: see https://github.com/DER-Dash/Network/blob/main/LICENSE -->
+<!-- The Watts Up demo (/demo/, "Watch the demo" on the home page): a quick look at every game, round and round.
+     Built by src/build.py, which fills in the home page's Blackout Canyon cartoon, one slide per game card on the home
+     page (in the same order), the closing card's game buttons and the number of games. -->
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watts Up: watch the demo</title>
-<meta name="description" content="Watch Losing Control play itself through a cold evening peak in the Blackout Canyon control room, then meet Fault Lines and Gatekeeper. Free electricity network games from Watts Up.">
+<meta name="description" content="A quick look at the Watts Up games: Losing Control, Firm Capacity, Fault Lines and Gatekeeper. Free games about running an electricity network.">
 <link rel="canonical" href="https://www.wattsupelectricity.co.uk/demo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
 <meta property="og:title" content="Watts Up: can you keep the lights on?">
-<meta property="og:description" content="Watch the demo: a control room shift in Losing Control, then Fault Lines and Gatekeeper. Free games about running an electricity network.">
+<meta property="og:description" content="A quick look at four free games about running an electricity network: Losing Control, Firm Capacity, Fault Lines and Gatekeeper.">
 <meta property="og:url" content="https://www.wattsupelectricity.co.uk/demo/">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-demo.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Watts Up: can you keep the lights on? Cartoons of Losing Control, Fault Lines and Gatekeeper">
+<meta property="og:image:alt" content="Watts Up: can you keep the lights on? Cartoons of the Watts Up games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.wattsupelectricity.co.uk/og-demo.png">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="../icons/cr-192.png">
-<meta http-equiv="refresh" content="0; url=../control-room/?watch">
-<script>location.replace('../control-room/?watch');</script>
-<style>body{font:17px/1.5 system-ui,sans-serif;background:#0B1F3A;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box;text-align:center}a{color:#FFD23F}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B1F3A; --zap:#FFD23F; --ink:#ffffff; --muted:#c3cee0; --line:rgba(255,255,255,.16);
+  --sky:#cfe7f7; --sky-2:#eaf5fc; --rock:#e7955a; --rock-2:#d0743f; --rock-3:#f4b27e; --grass:#8fc27f; --grass-2:#6fae63; --outline:#0B1F3A; --win:#FFD23F;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 30% 35%,#1d4f8a,var(--navy) 70%) fixed,var(--navy);color:var(--ink);font:17px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--zap);outline-offset:3px;border-radius:6px}
+
+/* top: back to the games */
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:44px;height:44px;flex:none}
+.logo b{font:800 26px/.9 var(--f-display)}.logo b span{color:var(--zap)}
+.logo small{display:block;margin-top:4px;font:600 10.5px var(--f-display);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.all{font:700 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:8px 14px}
+.all:hover{border-color:var(--zap)}
+
+/* the stage: one scene at a time */
+.stage{position:relative;min-height:100svh;display:grid;place-items:center;padding:88px max(16px,4vw) 120px}
+.scene{grid-area:1/1;width:min(1400px,100%);display:none}
+.scene.on{display:grid}
+.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center}
+.art svg{width:100%;height:auto;display:block;border-radius:clamp(16px,2vw,28px);border:5px solid var(--zap);box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--sky)}
+.eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--zap)}
+.kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.h{margin:4px 0 0;font:800 clamp(44px,7vw,112px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.55vw,23px);line-height:1.45;color:#d6deea;max-width:34em}
+.f{margin:clamp(12px,2vh,20px) 0 0;padding:0;list-style:none;display:grid;gap:9px;font-size:clamp(15px,1.4vw,21px)}
+.f li{display:flex;gap:10px;align-items:flex-start}
+.f li::before{content:"";flex:none;width:.8em;height:.8em;margin-top:.32em;border-radius:3px;background:var(--c)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:clamp(16px,2.6vh,30px)}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 24px;border-radius:12px;background:var(--zap);color:var(--navy);font:800 clamp(18px,1.6vw,22px) var(--f-display);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;box-shadow:0 4px 0 #c99400}
+.play:hover{transform:translateY(-2px);box-shadow:0 6px 0 #c99400}
+.url{font:700 clamp(16px,1.6vw,24px) var(--f-display);letter-spacing:.02em;color:#c9d3e0}.url b{color:var(--zap)}
+
+/* intro */
+.intro .art svg{border:0;box-shadow:none;background:none;border-radius:0}
+.intro .q{margin:18px 0 0;font:800 clamp(48px,7.4vw,118px)/.9 var(--f-display);text-transform:uppercase;text-wrap:balance}
+.intro .q em{font-style:normal;color:var(--zap)}
+.lock{display:flex;align-items:center;gap:16px}
+.lock svg{width:clamp(58px,6vw,92px);height:auto}
+.lock b{display:block;font:800 clamp(38px,4.6vw,72px)/.9 var(--f-display)}.lock b span{color:var(--zap)}
+.lock small{display:block;margin-top:8px;font:600 clamp(11px,1vw,15px) var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+
+/* closing card */
+.outro{justify-items:center;text-align:center;gap:clamp(16px,3vh,30px)}
+.outro .h{font-size:clamp(40px,6vw,92px)}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);width:100%}
+.pick{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#fff;border-radius:18px;padding:10px 10px 14px;background:rgba(255,255,255,.06);border:2px solid var(--line);transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-3px);border-color:var(--c)}
+.pick svg{width:100%;height:auto;display:block;border-radius:12px;border:3px solid var(--zap);background:var(--sky)}
+.pick b{display:flex;align-items:center;justify-content:center;gap:8px;font:800 clamp(18px,1.9vw,28px) var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.pick b::before{content:"";width:.6em;height:.6em;border-radius:3px;background:var(--c)}
+.pick span{font-size:clamp(13px,1.1vw,16px);color:var(--muted);line-height:1.35}
+.out-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 34px}
+.qr{display:flex;align-items:center;gap:14px;background:#fff;color:var(--navy);border:4px solid var(--zap);border-radius:18px;padding:10px 16px 10px 10px;font:800 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.qr img{width:clamp(96px,9vw,140px);height:auto;display:block}
+.out-foot .url{font-size:clamp(24px,3vw,44px);color:#fff}
+
+/* entrances, replayed each time a scene comes round */
+.scene.on .art{animation:pop .8s cubic-bezier(.2,1.2,.4,1) both}
+.scene.on .txt>*{animation:up .7s both}
+.scene.on .txt>:nth-child(2){animation-delay:.1s}.scene.on .txt>:nth-child(3){animation-delay:.2s}.scene.on .txt>:nth-child(4){animation-delay:.35s}
+.scene.on .txt>:nth-child(5){animation-delay:.5s}.scene.on .txt>:nth-child(6){animation-delay:.65s}.scene.on .txt>:nth-child(7){animation-delay:.8s}
+.outro.on>*{animation:up .7s both}.outro.on>:nth-child(2){animation-delay:.15s}.outro.on>:nth-child(3){animation-delay:.3s}
+.outro.on .pick{animation:pop .7s both}.outro.on .pick:nth-child(2){animation-delay:.1s}.outro.on .pick:nth-child(3){animation-delay:.2s}.outro.on .pick:nth-child(4){animation-delay:.3s}
+@keyframes pop{from{opacity:0;transform:scale(.88) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* the cartoons' own motion */
+.ol{stroke:var(--outline);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.spin{animation:spin 5s linear infinite}.spin.s2{animation-duration:6.5s}.spin.s3{animation-duration:4.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blink{animation:blink 1.4s steps(2,jump-none) infinite}@keyframes blink{50%{opacity:.25}}
+.spark{transform-box:fill-box;transform-origin:center;animation:spark 1.6s ease-in-out infinite}@keyframes spark{0%,100%{transform:scale(.85);opacity:.85}50%{transform:scale(1.15);opacity:1}}
+.bob{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.flow{stroke-dasharray:6 10;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
+
+/* controls: a segment per scene (tap to jump), back, pause, next */
+.ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(6,16,32,.85) 40%)}
+.segs{flex:1;display:flex;gap:6px;min-width:0}
+.seg{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:6px 0;color:var(--muted);cursor:pointer;text-align:left;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.seg i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.seg i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--zap)}
+.seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg[aria-current="true"]{color:#fff}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.ib:hover{border-color:var(--zap)}
+.ib svg{width:20px;height:20px}
+
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;gap:18px}
+  .art{max-width:560px}
+  .picks{grid-template-columns:1fr 1fr}
+  .seg span{display:none}
+  .stage{padding-top:80px}
+  .top .logo small{display:none}
+}
+@media (max-width:420px){.all{padding:7px 10px;font-size:13px}.logo b{font-size:22px}.logo svg{width:38px;height:38px}}
+@media (max-height:560px) and (orientation:landscape){.split{grid-template-columns:1fr 1.2fr}.d{display:none}.stage{padding-top:70px;padding-bottom:84px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body><p>Starting the Watts Up demo… <a href="../control-room/?watch">Watch it here →</a></p></body>
+<body>
+<header class="top">
+  <a class="logo" href="../" aria-label="Watts Up games home">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#FFD23F" stroke-width="7"/><path d="M58 18 L30 56 H47 L41 84 L71 44 H54 L61 18 Z" fill="#FFD23F"/></svg>
+    <span><b>Watts <span>Up</span></b><small>Electricity Distribution</small></span>
+  </a>
+  <a class="all" href="../">All games</a>
+</header>
+
+<main class="stage" id="stage" aria-live="polite">
+  <section class="scene split intro" data-ms="7000" data-name="Watts Up">
+    <div class="txt">
+      <div class="lock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#FFD23F" stroke-width="7"/><path d="M58 18 L30 56 H47 L41 84 L71 44 H54 L61 18 Z" fill="#FFD23F"/></svg><div><b>Watts <span>Up</span></b><small>Electricity Distribution</small></div></div>
+      <h1 class="q">Can you keep the <em>lights on?</em></h1>
+      <p class="d">%%COUNT%% free games about running an electricity network, all set in Blackout Canyon. Here's a quick look at each one.</p>
+    </div>
+    <div class="art">%%HERO%%</div>
+  </section>
+%%GAMES%%
+  <section class="scene outro" data-ms="11000" data-name="Pick a game">
+    <h2 class="h">Pick a game and play</h2>
+    <div class="picks">%%PICKS%%</div>
+    <div class="out-foot"><div class="qr"><img src="../brand/watts-up-qr.svg" alt="QR code for wattsupelectricity.co.uk" width="140" height="140"><span>Scan<br>to play</span></div><p class="url">wattsupelectricity<b>.co.uk</b></p></div>
+  </section>
+</main>
+
+<nav class="ctl" aria-label="Demo">
+  <button type="button" class="ib" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="ib" id="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button type="button" class="ib" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="segs" id="segs"></div>
+</nav>
+
+<script>
+(function(){
+  // One scene at a time, round and round. Each scene's data-ms is how long it stays up. Tapping a segment jumps to
+  // that scene; arrows and space work too; the demo pauses while the page is hidden.
+  const scenes=[...document.querySelectorAll('.scene')],segs=document.getElementById('segs');
+  const PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+        PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  scenes.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='seg';b.innerHTML='<i></i><span></span>';
+    b.querySelector('span').textContent=s.dataset.name;b.setAttribute('aria-label',s.dataset.name);b.addEventListener('click',()=>go(i));segs.appendChild(b);});
+  const bars=[...segs.children];let cur=-1,t0=0,held=0,paused=false;
+  function go(i){cur=(i+scenes.length)%scenes.length;scenes.forEach((s,j)=>s.classList.toggle('on',j===cur));
+    const on=scenes[cur];on.classList.remove('on');void on.offsetWidth;on.classList.add('on');
+    bars.forEach((b,j)=>{b.setAttribute('aria-current',String(j===cur));b.style.setProperty('--p',j<cur?'100%':'0%');});held=0;t0=performance.now();if(scrollY>0)scrollTo({top:0});}
+  function setPaused(p){paused=p;const b=document.getElementById('pause');b.innerHTML=p?PLAY:PAUSE;b.setAttribute('aria-label',p?'Play':'Pause');b.setAttribute('aria-pressed',String(p));
+    if(p)held+=performance.now()-t0;else t0=performance.now();}
+  function tick(now){if(!paused){const ms=+scenes[cur].dataset.ms||10000,el=held+now-t0;bars[cur].style.setProperty('--p',Math.min(100,el/ms*100)+'%');if(el>=ms)go(cur+1);}
+    requestAnimationFrame(tick);}
+  document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+  document.getElementById('next').addEventListener('click',()=>go(cur+1));
+  document.getElementById('pause').addEventListener('click',()=>setPaused(!paused));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+    else if(e.key===' '&&!/BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();setPaused(!paused);}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused){setPaused(true);paused='auto';}else if(!document.hidden&&paused==='auto')setPaused(false);});
+  go(0);requestAnimationFrame(tick);
+})();
+</script>
+</body>
 </html>
