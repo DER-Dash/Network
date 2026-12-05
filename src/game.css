@@ -1198,3 +1198,9 @@ html.kiosk .home-btn{display:none!important}
 }
 .orient-hint{position:fixed;z-index:14;left:50%;top:12px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--brand);color:var(--brand-ink);border:2px solid var(--zap);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
 .orient-hint[hidden]{display:none}
+/* start screen: back to the Watts Up home page, top right (as on the other games' start screens) */
+.start-ov .st-all{margin-left:auto;display:flex;flex-direction:column;padding:10px 18px;border-radius:12px;border:1px solid var(--sline);background:var(--sn2);color:#fff;text-decoration:none;line-height:1.2}
+.start-ov .st-all b{font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.start-ov .st-all span{font-size:13px;color:var(--smut)}
+.start-ov .st-all:hover{border-color:var(--szap)}
+@media (max-width:560px){.start-ov .st-all{margin-left:0;padding:8px 14px}.start-ov .st-all span{display:none}}

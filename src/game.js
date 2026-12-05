@@ -2656,6 +2656,7 @@ function startSheet(){
   // The start screen: the same look as the generation shifts' menu (src/gen): full-screen navy, big headline, numbered how-to
   $('overlay').classList.add('start-ov');
   $('sheet').innerHTML=`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span>Watts <b>Up</b></span></div>
+    <a class="st-all" href="../" target="_top"><b>All Watts Up games</b><span>${GAME==='cr'?'Firm Capacity, Fault Lines, Gatekeeper':'Losing Control, Fault Lines, Gatekeeper'}</span></a>
     </div>
   <div class="st-grid"><div class="st-l">
     <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'}</p>
