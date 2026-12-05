@@ -3251,22 +3251,26 @@ addEventListener('resize',()=>render());
  * Worked out on the wall from each poll: who's started, lost a transformer, overloaded, recovered, finished, and new
  * top scores. The latest line shows along the bottom; lines older than ten minutes drop off. */
 let TK=[],tkShown=0,tkI=0;const prevP={};let prevTop={se:null,pc:null};
-function say(m){TK.push({m,t:Date.now()});TK=TK.slice(-12);tkShow(TK.length-1);}
+// Commentary lines: in-game moments (pid set) last 30 s and go as soon as that player's game ends;
+// results and new top scores stay up for 3 minutes. Nothing old comes back round once play stops.
+function say(m,pid){if(pid)TK=TK.filter(x=>x.pid!==pid);TK.push({m,t:Date.now(),pid,ttl:pid?30000:180000});TK=TK.slice(-8);tkShow(TK.length-1);}
 function tkShow(i){const x=TK[i];if(!x)return;tkI=i;tkShown=Date.now();const el=$('tkM');el.textContent=x.m;el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh');$('ticker').hidden=false;}
 function commentary(ps){const racing=raceOn();
   ps.forEach(p=>{const was=prevP[p.id],nm=p.name||'Player',game=p.g==='pc'?'Power Cut':p.g==='gn'?'Firm Capacity':'Storm Day';
     const now={state:p.state,zone:p.zone,n:p.n,score:p.score};prevP[p.id]=now;
-    if(!was){if(p.state==='play')say(`${nm} has started ${game}.`);return;}
+    if(!was){if(p.state==='play')say(`${nm} has started ${game}.`,p.id);return;}
+    if(p.state!=='play')TK=TK.filter(x=>x.pid!==p.id);
     if(p.state==='over'&&was.state!=='over')say(`Game over for ${nm}: all three transformers tripped.`);
     else if(p.state==='done'&&was.state!=='done')say(`${nm} finished ${game} with ${nf(p.score)} points.`);
     else if(p.state==='play'){
-      if(p.g!=='pc'&&p.n<was.n)say(`${nm} just lost a transformer! The firm zone shrinks.`);
-      else if(p.zone==='alarm'&&was.zone!=='alarm')say(p.g==='pc'?`${nm} has an overloaded feeder!`:`${nm} is overloading!`);
-      else if(p.zone==='ok'&&(was.zone==='warn'||was.zone==='alarm'))say(p.g==='pc'?`${nm} has everyone back on.`:`${nm} is back in the green.`);
-      else if(p.g==='pc'&&p.zone==='warn'&&was.zone==='ok')say(`${nm} has customers off. Find that fault!`);}});
-  if(racing){const lead=ps.filter(p=>p.state!=='ready').sort((a,b)=>b.score-a.score)[0];if(lead&&lead.id!==commentary.lead&&lead.score>0){if(commentary.lead)say(`${lead.name} takes the lead!`);commentary.lead=lead.id;}}else commentary.lead=null;}
+      if(p.g!=='pc'&&p.n<was.n)say(`${nm} just lost a transformer! The firm zone shrinks.`,p.id);
+      else if(p.zone==='alarm'&&was.zone!=='alarm')say(p.g==='pc'?`${nm} has an overloaded feeder!`:`${nm} is overloading!`,p.id);
+      else if(p.zone==='ok'&&(was.zone==='warn'||was.zone==='alarm'))say(p.g==='pc'?`${nm} has everyone back on.`:`${nm} is back in the green.`,p.id);
+      else if(p.g==='pc'&&p.zone==='warn'&&was.zone==='ok')say(`${nm} has customers off. Find that fault!`,p.id);}});
+  if(racing){const lead=ps.filter(p=>p.state!=='ready').sort((a,b)=>b.score-a.score)[0];if(lead&&lead.id!==commentary.lead&&lead.score>0){if(commentary.lead)say(`${lead.name} takes the lead!`,'race');commentary.lead=lead.id;}}else commentary.lead=null;}
 function topScores(){['se','pc'].forEach(g=>{const top=(LB[g]||[])[0];if(!top)return;if(prevTop[g]&&prevTop[g]!==top.id)say(`New top score on ${g==='se'?'Storm Day':'Power Cut'}: ${top.name} with ${nf(top.score)}!`);prevTop[g]=top.id;});}
-setInterval(()=>{TK=TK.filter(x=>Date.now()-x.t<600000);if(!TK.length){$('ticker').hidden=true;return;}
+setInterval(()=>{const n0=TK.length;TK=TK.filter(x=>Date.now()-x.t<x.ttl);if(!TK.length){$('ticker').hidden=true;return;}
+  if(TK.length<n0&&!TK[tkI])tkShow(TK.length-1);
   if(Date.now()-tkShown>6000&&TK.length>1)tkShow((tkI+1)%TK.length);},1000);
 
 /* ---------- Today's totals (anonymous play records, scoreboard version 31) ---------- */
