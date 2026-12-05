@@ -36,8 +36,8 @@ for(const seed of (process.env.SEEDS||"1,2,3,42,99").split(",").map(Number)){con
 // UI smoke: render, open an app, choose, send, run, report
 (async()=>{const w=boot(),d=w.document,G=w.__gk;await new Promise(r=>setTimeout(r,100));
  assert(d.querySelectorAll('.app').length>=5,'cards render');
- assert(!d.getElementById('ov').hidden,'help shows on first visit');
- d.getElementById('hGo').click();
+ assert(!d.getElementById('start').hidden&&/Start career/.test(d.getElementById('gsGo').textContent),'the start page shows on first visit');
+ d.getElementById('gsGo').click();assert(d.getElementById('start').hidden,'Start career goes into the game');
  const ev=d.getElementById('evOk');if(ev)ev.click();
  d.querySelector('.app').click();assert(!d.getElementById('sheet').hidden,'sheet opens');
  assert(d.querySelectorAll('.off').length>=3,'offers listed');
@@ -49,5 +49,11 @@ for(const seed of (process.env.SEEDS||"1,2,3,42,99").split(",").map(Number)){con
  d.getElementById('bOk').click();d.getElementById('goBtn').click();
  return new Promise(r=>setTimeout(r,200)).then(()=>{d.getElementById('pSkip').click();assert(d.querySelector('.res'),'report shows');
    d.getElementById('repGo').click();assert(G.S.year===2,'year 2 starts');
+   // quit to the start page, continue, and start again
+   G.S.queue.forEach(a=>a.choice=a.choice||'hold');d.getElementById('quitBtn').click();
+   assert(!d.getElementById('start').hidden&&/Continue year/.test(d.getElementById('gsGo').textContent),'Quit goes to the start page, with Continue');
+   const yr=G.S.year;d.getElementById('gsGo').click();assert(d.getElementById('start').hidden&&G.S.year===yr,'Continue carries on the same career');
+   const seed=G.S.seed;d.getElementById('againBtn').click();d.getElementById('saGo').click();
+   assert(G.S.year===1&&G.S.seed===seed&&G.S.builds.length===0&&!G.S.queue.some(a=>a.choice),'Start again: the same canyon from year 1');
    // reload resumes
    console.log('UI ok, exitCode',process.exitCode||0);});})();

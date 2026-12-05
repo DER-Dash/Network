@@ -331,15 +331,176 @@ a.btn{text-decoration:none;color:var(--ink)}
 .lc-res p{margin:2px 0}
 .pbadge{display:inline-block;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;background:var(--zap);color:var(--wu-navy);border-radius:999px;padding:4px 10px}
 .off .eff b{display:inline;font-size:inherit;font-weight:700}
+
+/* ---------- The start page, in the same style as the other Watts Up games' start screens ---------- */
+html.gs-on,html.gs-on body{overflow:hidden}
+.gs{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(circle at 25% 15%,#1d4f8a,#0B1F3A 62%) fixed,#0B1F3A;
+  --navy:#0B1F3A;--navy-2:#13294a;--navy-line:#2c4670;--navy-muted:#b9c6db;--gz:#FFC928;--gz2:#FFD23F;--sky:#cfe7f7;--grass:#8fc27f;--grass-2:#6fae63;--outline:#0B1F3A}
+.gs-in{max-width:1380px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.gs-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.gs-logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff}
+.gs-badge{width:60px;height:60px;border-radius:14px;background:#0B1F3A;border:2px solid var(--gz2);display:grid;place-items:center;box-shadow:0 0 24px rgba(255,201,40,.35)}
+.gs-badge svg{width:46px;height:46px}
+.gs-wu{font:700 40px/1 var(--f-display)}.gs-wu b{color:var(--gz2)}
+.gs-all{display:flex;flex-direction:column;padding:10px 18px;border-radius:12px;border:1px solid var(--navy-line);background:var(--navy-2);color:#fff;text-decoration:none;line-height:1.2}
+.gs-all b{font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}.gs-all span{font-size:13px;color:var(--navy-muted)}
+.gs-all:hover{border-color:var(--gz)}
+.gs-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+.gs-eb{margin:0 0 8px;font:600 18px var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--navy-muted)}
+.gs-h{margin:0;font:700 clamp(46px,5.6vw,86px)/.92 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.gs-h span{display:block;color:var(--gz)}
+.gs-lede{font-size:20px;line-height:1.45;margin:14px 0 18px;max-width:36em;color:#e4eaf4}
+.gs-cont{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 14px;padding:12px 16px;border-radius:12px;border:2px solid var(--gz);background:rgba(255,201,40,.08)}
+.gs-cont b{font:700 20px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--gz)}
+.gs-cont span{font-size:15px;color:#e4eaf4}
+.gs-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.gs-tab{flex:1 1 0;min-width:180px;text-align:left;background:var(--navy-2);border:2px solid var(--navy-line);border-radius:12px;padding:10px 14px;color:#fff;line-height:1.2;cursor:pointer;font:inherit}
+.gs-tab b{display:block;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.gs-tab span{font-size:13px;color:var(--navy-muted)}
+.gs-tab[aria-pressed="true"]{border-color:var(--gz);background:#1f3b63}.gs-tab[aria-pressed="true"] b{color:var(--gz)}
+.gs-learn{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);background:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.gs-best{font-size:15px;color:var(--navy-muted);margin:0 0 16px}.gs-best b{color:#fff}
+.gs-go-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.gs-go{display:inline-flex;align-items:center;gap:16px;font:700 28px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:var(--gz);border:0;border-radius:14px;padding:18px 34px;cursor:pointer;box-shadow:0 6px 0 #c99400}
+.gs-go:hover{transform:translateY(-2px);box-shadow:0 8px 0 #c99400}
+.gs-sub{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:12px;padding:16px 22px;cursor:pointer}
+.gs-sub:hover,.gs-lnk:hover{border-color:var(--gz)}
+.gs-warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(240,103,90,.15);border:1px solid #f0675a;color:#ffd7d2;font-size:15px}
+.gs-art svg{display:block;width:100%;height:auto;border-radius:18px;border:4px solid var(--gz2);background:var(--sky);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.gs-how{list-style:none;margin:18px 0 16px;padding:0;display:grid;gap:10px}
+.gs-how li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.35;color:#e4eaf4}
+.gs-how li i{width:40px;height:40px;border-radius:10px;border:2px solid var(--navy-line);display:grid;place-items:center;font:700 22px var(--f-display);font-style:normal;color:var(--gz)}
+.gs-how b{color:var(--gz)}
+.gs-board{border:1px solid var(--navy-line);background:var(--navy-2);border-radius:14px;padding:14px 18px}
+.gs-board h2{margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:700 20px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gz)}
+.gs-board h2 small{font:500 13px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
+.gs-board ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.gs-board li{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:baseline;padding:4px 2px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06)}
+.gs-board li i{font-style:normal;color:var(--navy-muted);font-family:var(--f-mono);font-size:14px}
+.gs-board li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-board li .sc{font:700 18px var(--f-mono);color:var(--gz)}.gs-board li .gr{font:700 15px var(--f-display);color:var(--navy-muted)}
+.gs-board li.gs-none{display:block;color:var(--navy-muted);font-size:15px;border:0}
+.gs-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gs-lnk{font:700 16px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:10px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.gs-fine{margin:16px 0 0;font-size:13px;color:var(--navy-muted)}
+.gs .ol{stroke:var(--outline);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.gs .spin{animation:gsSpin 4.2s linear infinite}@keyframes gsSpin{to{transform:rotate(360deg)}}
+.gs .blink{animation:gsBlink 1.4s steps(2,jump-none) infinite}@keyframes gsBlink{50%{opacity:.25}}
+.gs .bob{animation:gsBob 3s ease-in-out infinite}@keyframes gsBob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.gs *{animation:none!important}}
+@media (max-width:900px){.gs-grid{grid-template-columns:1fr;gap:22px}.gs-r{order:2}.gs-art{max-width:520px}}
+@media (max-width:560px){.gs-in{padding-top:18px}.gs-wu{font-size:32px}.gs-badge{width:50px;height:50px}.gs-badge svg{width:38px;height:38px}.gs-all span{display:none}
+  .gs-eb{font-size:14px;letter-spacing:.2em}.gs-lede{font-size:17px}.gs-go{font-size:24px;padding:16px 24px}.gs-sub{padding:14px 18px;font-size:18px}.gs-tab{min-width:140px}}
+/* in the game: start again and quit, top right */
+.gk-ctl{gap:8px}
+.bar-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font:700 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.bar-btn svg{width:16px;height:16px}
+.bar-btn:hover{border-color:var(--zap);color:var(--zap)}
+@media (max-width:520px){.bar-btn span{display:none}.bar-btn{width:40px;justify-content:center;padding:0}}
+body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
 </style>
 </head>
 <body>
+<div id="start" class="gs" hidden>
+  <div class="gs-in">
+    <div class="gs-top">
+      <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines</span></a>
+    </div>
+    <div class="gs-grid">
+      <div class="gs-l">
+        <p class="gs-eb">Gatekeeper · Connections and planning</p>
+        <h1 class="gs-h">Who gets <span>connected?</span></h1>
+        <p class="gs-lede">You're Blackout Canyon's connections and planning engineer for ten years. Solar farms, batteries, EV hubs, housing and data centres all want connecting. Decide who gets on, and on what terms, without overloading the network.</p>
+        <div class="gs-cont" id="gsCont" hidden></div>
+        <div class="gs-tabs" role="group" aria-label="Which canyon">
+          <button type="button" class="gs-tab" data-gm="week" aria-pressed="true"><b>The week's canyon</b><span id="gsWk">Same for everyone this week</span></button>
+          <button type="button" class="gs-tab" data-gm="free" aria-pressed="false"><b>A random canyon</b><span>Different applications every time</span></button>
+        </div>
+        <button type="button" class="gs-learn" id="gsLearn">▶ New here? Learn to play</button>
+        <p class="gs-best" id="gsBest"></p>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start career <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="gs-sub" id="gsNew" hidden>New career</button></div>
+        <p class="gs-warn" id="gsWarn" role="alert" hidden></p>
+      </div>
+      <div class="gs-r">
+        <div class="gs-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--sky)"/>
+            <circle cx="350" cy="44" r="20" fill="#FFD23F" class="ol"/>
+            <path d="M0 176 C100 166 180 172 260 168 C320 165 360 170 400 168 V240 H0Z" fill="var(--grass)" class="ol"/>
+            <!-- the gate -->
+            <g>
+              <rect x="40" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="126" y="70" width="14" height="112" fill="#9a6a45" class="ol"/>
+              <rect x="30" y="40" width="120" height="30" rx="6" fill="#0B1F3A" class="ol"/>
+              <text x="90" y="61" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="17" fill="#FFD23F" style="fill:#FFD23F" letter-spacing="1.5" textLength="104" lengthAdjust="spacingAndGlyphs">CONNECTIONS</text>
+              <g class="ol" fill="none"><path d="M54 92 H126 M54 120 H126 M54 148 H126 M64 92 V170 M90 92 V170 M116 92 V170"/></g>
+              <circle cx="122" cy="132" r="5" fill="#FFD23F" class="ol"/>
+            </g>
+            <!-- gatekeeper with clipboard -->
+            <g transform="translate(24 132)"><g class="bob">
+              <circle cx="0" cy="0" r="12" fill="#c98f66" class="ol"/>
+              <path d="M-14 -3 a14 12 0 0 1 28 0 h3 v4 h-34 v-4z" fill="#fff" class="ol"/>
+              <path d="M-12 46 v-26 c0-8 6-12 12-12 s12 4 12 12 v26z" fill="#2c8a57" class="ol"/>
+              <rect x="6" y="18" width="14" height="18" rx="2" fill="#fff" class="ol"/>
+            </g></g>
+            <!-- queue -->
+            <!-- solar panel -->
+            <g transform="translate(160 136)">
+              <path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8" class="ol"/>
+              <path d="M6 11 h40 M25 0 l-12 22 M39 0 l-12 22" stroke="#9cc3f0" stroke-width="2"/>
+              <path d="M16 22 v12 M36 22 v12" class="ol"/>
+              <circle cx="20" cy="28" r="0"/>
+            </g>
+            <!-- wind turbine -->
+            <g transform="translate(236 72)">
+              <path d="M-3 100 L0 22 L3 100Z" fill="#fff" class="ol"/>
+              <g transform="translate(0 22)"><g class="spin s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ol"/></g><circle r="5" fill="#FFD23F" class="ol"/></g>
+            </g>
+            <!-- battery -->
+            <g transform="translate(262 130)">
+              <rect x="0" y="6" width="36" height="46" rx="6" fill="#a68bff" class="ol"/>
+              <rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ol"/>
+              <path d="M20 14 l-8 16 h7 l-3 14 10 -18 h-7z" fill="#FFD23F" class="ol" stroke-width="2"/>
+            </g>
+            <!-- EV charger -->
+            <g transform="translate(308 124)">
+              <rect x="0" y="0" width="26" height="58" rx="6" fill="#e9eef7" class="ol"/>
+              <rect x="5" y="8" width="16" height="12" rx="2" fill="#52b886" class="ol"/>
+              <path d="M26 30 q14 0 14 14 v10" fill="none" class="ol"/>
+            </g>
+            <!-- data centre -->
+            <g transform="translate(350 104)">
+              <rect x="0" y="0" width="44" height="78" rx="4" fill="#3a4a66" class="ol"/>
+              <g fill="#52b886"><rect x="8" y="10" width="28" height="5" class="blink"/><rect x="8" y="24" width="28" height="5"/><rect x="8" y="38" width="28" height="5" class="blink"/><rect x="8" y="52" width="28" height="5"/></g>
+            </g>
+            <!-- waiting dots -->
+            <g fill="#0B1F3A"><circle cx="188" cy="128" r="3"/><circle cx="182" cy="121" r="3.5"/></g>
+            <g transform="translate(140 84)">
+              <path d="M0 0 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#fff" class="ol"/>
+              <text x="32" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#0B1F3A" style="fill:#0B1F3A">Me next?</text>
+            </g>
+          </svg></div>
+        <ul class="gs-how">
+          <li><i>1</i><span>Study each <b>application</b>: what it does to <b>headroom</b> at its substation.</span></li>
+          <li><i>2</i><span>Make an <b>offer</b>: firm, firm after reinforcement, <b>flexible</b> or timed. Or hold it, or refuse.</span></li>
+          <li><i>3</i><span><b>Reinforce</b> the network with a budget each year, then run the year.</span></li>
+          <li><i>4</i><span>Get your <b>report card</b> and a letter from the regulator. Ten years, ten reports.</span></li>
+        </ul>
+        <div class="gs-board"><h2><span id="gsBoardT">This week's canyon</span><small>Top careers</small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
+        <div class="gs-links"><button type="button" class="gs-lnk" id="gsHelp">How to play</button><button type="button" class="gs-lnk" id="gsScore">Scoreboard</button><button type="button" class="gs-lnk" id="gsSync">Play on any device</button><a class="gs-lnk" id="gsLC" href="../control-room/#gk" target="_top" hidden>Run your network in Losing Control</a></div>
+        <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every place and company in this game are made up. Close to the GB connection rules, with some artistic licence.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <header class="bar">
   <div class="brand">
     <span class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="Watts Up"><rect width="100" height="100" rx="22" fill="#0B1F3A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg></span>
     <div><p class="co">Watts Up Electricity Distribution</p><h1>Gatekeeper <span class="mode-tag">Year <span id="yr">1</span> of 10</span><span class="mode-tag wk" id="wkTag" hidden></span></h1></div>
   </div>
-  <nav class="bar-links" aria-label="Watts Up games"><a class="bar-link home" href="../" target="_top">All games</a><a class="bar-link" href="../control-room/">Losing Control →</a></nav>
+  <nav class="bar-links gk-ctl" aria-label="Game"><button type="button" class="bar-btn" id="againBtn" title="Start this canyon again from year 1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Start again</span></button><button type="button" class="bar-btn" id="quitBtn" title="Back to the Gatekeeper start page. Your career is saved."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Quit</span></button></nav>
 </header>
 
 <main class="wrap">
@@ -910,6 +1071,7 @@ function openPrim(p){const b=plan(S).p[p],cs=S.cust.filter(c=>!c.gone&&c.prim===
     <p class="sh-n">Demand headroom ${hr(b.dem)}, export headroom ${hr(b.gen)}. Headroom is the worst hour of the year, counting every firm customer you've contracted, connected or not. Flexible customers don't use it up: they get curtailed instead.</p>
     <h3>Customers</h3><ul class="plist">${cs.map(c=>`<li>${KINDS[c.kind].ic} <b>${esc(c.name)}</b> ${f1(c.mw)} MW · ${c.existing?'existing':c.offer==='flex'?`flexible${c.lastPct!=null?`, ${f1(c.lastPct)}% curtailed last year (limit ${c.limit}%)`:''}`:c.offer}${c.built?'':' · not connected yet'}</li>`).join('')||'<li>None yet.</li>'}</ul>`;
   $('sheet').hidden=false;$('shX').onclick=closeSheet;render();}
+function setTxt2(id,t){const e=$(id);if(e)e.textContent=t;}
 function closeSheet(){$('sheet').hidden=true;selApp=null;render();}
 let toastT=null;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200);}
 
@@ -925,7 +1087,7 @@ function showHelp(){ov(`<h2>Gatekeeper</h2>
   <li><b>Run the year</b> and get your report: five scores, a grade, and a letter from the regulator.</li></ol>
   <p class="fine"><b>Headroom</b> counts every firm customer you've contracted, built or not. Speculative projects that never build still sit on it. From year 3 the Gate 2 reform lets you clear them out. <b>Flexible</b> customers are curtailed last in, first off, and if they go over the curtailment limit you agreed, you pay compensation. Generation pays a share of reinforcement; demand customers pay nothing. Close to the GB rules, with some artistic licence. Blackout Canyon and everyone in it are made up.</p>
   <div class="row"><button type="button" class="btn" id="hNew">New career</button><button type="button" class="btn primary" id="hGo">Play</button></div>`);
-  $('hGo').onclick=()=>{ls('seen','1');closeOv();maybeEvent();};$('hNew').onclick=()=>showNew();}
+  $('hGo').onclick=()=>{ls('seen','1');closeOv();if(!$('start').hidden){gsStart(false);return;}maybeEvent();};$('hNew').onclick=()=>showNew();}
 function maybeEvent(){const ev=EVENTS[S.year];if(!ev||S.phase!=='queue'||ls('evseen')===S.seed+'-'+S.year)return;
   ov(`<p class="eyebrow">Year ${S.year} news</p><h2>${ev.t}</h2><p>${ev.b}</p>${S.evNote?`<p><b>${esc(S.evNote)}</b></p>`:''}<div class="row"><button type="button" class="btn primary" id="evOk">To the queue</button></div>`);
   $('evOk').onclick=()=>{ls('evseen',S.seed+'-'+S.year);closeOv();};}
@@ -1016,11 +1178,13 @@ function showMenu(){const L=syncGet(),b=bestGet(),played=S.hist.length>0;
       <button type="button" class="btn" id="mTut">Replay the tutorial</button>
       <button type="button" class="btn" id="mBoard">Scoreboard</button>
       <button type="button" class="btn" id="mNew">New career</button>
+      <button type="button" class="btn" id="mAgain">Start again</button>
+      <button type="button" class="btn" id="mQuit">Quit to the start page</button>
       ${played?`<a class="btn" id="mLC" href="${LC_URL}" target="_top">Run your network in Losing Control →</a>`:''}
     </div>
     ${lcCard()}${syncBox()}
     <div class="row"><button type="button" class="btn primary" id="mClose">Back to the game</button></div>`);
-  $('mClose').onclick=closeOv;$('mHelp').onclick=showHelp;$('mBoard').onclick=()=>showBoard();$('mNew').onclick=()=>showNew();
+  $('mClose').onclick=closeOv;$('mHelp').onclick=showHelp;$('mAgain').onclick=startAgain;$('mQuit').onclick=quitToStart;if($('start').hidden===false){$('mAgain').hidden=true;$('mQuit').hidden=true;setTxt2('mClose','Back');}$('mBoard').onclick=()=>showBoard();$('mNew').onclick=()=>showNew();
   $('mTut').onclick=()=>{ls('tut',null);ls('lessons',null);closeOv();if(S.year===1&&S.phase==='queue'){tutI=0;renderTut();}else showNew(true);};
   {const l=$('mLC');if(l)l.onclick=()=>{exportNet();};}
   wireSync();}
@@ -1029,9 +1193,57 @@ function showNew(fromTut){const wk=mondayOf(todayUK()),inProg=S&&S.year>1&&S.pha
     <div class="levels"><button type="button" class="btn lv" id="nWeek"><b>The week's canyon</b><small>Week of ${fmtDay(wk)}: the same applications and events for everyone this week, with its own scoreboard.</small></button>
     <button type="button" class="btn lv" id="nFree"><b>A random canyon</b><small>Different applications every time. Free play scoreboard.</small></button></div>
     <div class="row"><button type="button" class="btn" id="nNo">${inProg?'Keep playing':'Back'}</button></div>`);
-  const go=(m)=>{ls('evseen',null);if(fromTut)ls('tut',null);newCareer(m==='week'?weekSeed(wk):Date.now(),m,m==='week'?wk:null);ls('seen','1');closeOv();tutI=0;maybeEvent();syncQuiet(true);};
+  const go=(m)=>{hideStart();ls('evseen',null);if(fromTut)ls('tut',null);newCareer(m==='week'?weekSeed(wk):Date.now(),m,m==='week'?wk:null);ls('seen','1');closeOv();tutI=0;maybeEvent();syncQuiet(true);};
   $('nWeek').onclick=()=>go('week');$('nFree').onclick=()=>go('free');$('nNo').onclick=closeOv;}
 
+/* ---------- The start page (opening screen) ---------- */
+// A career counts as started once a year has run or an offer has been made; until then Start just plays the one that's waiting.
+const started=()=>!!(S&&S.phase!=='end'&&(S.hist.length>0||S.year>1||S.queue.some(a=>a.choice)||S.builds.length>0||S.spend>0));
+let gsMode=null,gsArm=false;
+function showStart(){closeSheet();$('ov').hidden=true;stopPlay();$('coach').hidden=true;gsArm=false;
+  const wk=mondayOf(todayUK());if(!gsMode)gsMode=S&&S.mode==='free'?'free':'week';
+  $('start').hidden=false;document.documentElement.classList.add('gs-on');$('start').scrollTop=0;renderStart();fetchStartBoard();}
+function hideStart(){$('start').hidden=true;document.documentElement.classList.remove('gs-on');$('gsWarn').hidden=true;gsArm=false;}
+function renderStart(){const wk=mondayOf(todayUK()),go=started(),b=bestGet();
+  $('gsWk').textContent=`Week of ${fmtDay(wk)} · same for everyone`;
+  $('start').querySelectorAll('[data-gm]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.gm===gsMode)));
+  const c=$('gsCont');c.hidden=!go;
+  if(go){const last=S.hist[S.hist.length-1],stars=S.hist.reduce((t,x)=>t+starsOf(x.grade),0);
+    c.innerHTML=`<b>Your career</b><span>Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'a random canyon'}${last?` · last report ${last.grade}`:''} · ${stars} ★</span>`;}
+  const cont=go&&gsMode===S.mode;$('gsGo').firstChild.textContent=cont?`Continue year ${S.year} `:gsArm==='new'?'Yes, start a new career ':'Start career ';
+  $('gsNew').hidden=!cont;$('gsNew').textContent=gsArm?'Yes, start a new career':'New career';
+  $('gsBest').innerHTML=b?`Your best career: <b>${nf(b.score)}</b> · grade ${esc(b.grade)} · ${b.stars} ★`:'Ten years, one report card a year. Up to 10,000 points.';
+  $('gsLC').hidden=!(S&&S.hist.length>0);}
+// start (or continue) a career from the start page
+function gsStart(fresh,learn){const wk=mondayOf(todayUK());
+  if(learn){ls('tut',null);ls('lessons',null);}
+  // carry on: a career in progress, or one that's waiting unplayed in the chosen canyon
+  const reuse=!fresh&&S&&(started()||S.phase!=='end'&&S.mode===gsMode&&(gsMode!=='week'||S.week===wk));
+  if(fresh||!reuse){ls('evseen',null);newCareer(gsMode==='week'?weekSeed(wk):Date.now(),gsMode,gsMode==='week'?wk:null);tutI=0;syncQuiet(true);}
+  ls('seen','1');hideStart();render();
+  if(S.phase==='report'&&S.report)showReport();else if(S.phase==='end')showEnd();else maybeEvent();
+  if(learn&&S.year===1&&S.phase==='queue'){tutI=0;renderTut();}}
+function wireStart(){
+  $('start').querySelectorAll('[data-gm]').forEach(t=>t.onclick=()=>{gsMode=t.dataset.gm;gsArm=false;$('gsWarn').hidden=true;renderStart();fetchStartBoard();});
+  $('gsGo').onclick=()=>{if(started()&&gsMode!==S.mode){gsNewTry();return;}gsStart(false);};
+  $('gsNew').onclick=gsNewTry;
+  $('gsLearn').onclick=()=>{if(started()&&!gsArm){gsArm='learn';$('gsWarn').hidden=false;$('gsWarn').textContent=`Learning to play starts a new career. Your year ${S.year} career will be lost: tap again to go ahead.`;renderStart();return;}gsStart(true,true);};
+  $('gsHelp').onclick=showHelp;$('gsScore').onclick=()=>showBoard(gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free');$('gsSync').onclick=showMenu;
+  $('gsLC').onclick=()=>{exportNet();};}
+function gsNewTry(){if(started()&&!gsArm){gsArm='new';$('gsWarn').hidden=false;$('gsWarn').textContent=`Your year ${S.year} career will be lost. Tap again to start a new one${gsMode==='week'?" in the week's canyon":' in a random canyon'}.`;renderStart();return;}
+  gsStart(true);}
+async function fetchStartBoard(){const key=gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free',el=$('gsBoard');
+  $('gsBoardT').textContent=gsMode==='week'?"This week's canyon":'Random canyons';el.innerHTML='<li class="gs-none">Loading…</li>';
+  try{const r=await fetch(SCORE_URL+'?game=gk&mode='+encodeURIComponent(key));const j=await r.json();if(($('gsBoardT').textContent==="This week's canyon")!==(key!=='gk-free'))return;
+    if(!j.ok||!(j.version>=23)){el.innerHTML='<li class="gs-none">The scoreboard is coming soon.</li>';return;}
+    el.innerHTML=j.scores.length?j.scores.slice(0,5).map((x,i)=>`<li><i>${i+1}</i><span class="nm">${esc(x.name)}</span><span class="sc">${nf(x.score)}</span><span class="gr">${esc(x.grade)} · ${x.stars}★</span></li>`).join(''):'<li class="gs-none">No careers finished yet. Be the first.</li>';}
+  catch(e){el.innerHTML=`<li class="gs-none">${location.hostname.endsWith('wattsupelectricity.co.uk')?"Couldn't reach the scoreboard just now.":`The scoreboard works on the game's own website, ${HOME_HOST}.`}</li>`;}}
+// in the game: start this canyon again from year 1, or quit to the start page (the career is saved)
+function startAgain(){const yr=S.year;
+  ov(`<h2>Start again?</h2><p>Back to year 1 of ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'this canyon'}: the same applications and events, from the beginning.${started()?` <b>Your progress (year ${yr}) will be lost.</b>`:''}</p>
+    <div class="row"><button type="button" class="btn" id="saNo">Keep playing</button><button type="button" class="btn primary" id="saGo">Start again</button></div>`);
+  $('saNo').onclick=closeOv;$('saGo').onclick=()=>{ls('evseen',null);newCareer(S.seed,S.mode,S.week);tutI=0;closeOv();render();maybeEvent();syncQuiet(true);toast('Back to year 1. Good luck.');};}
+function quitToStart(){save();showStart();}
 /* ---------- Scoreboard: whole careers, free play and the week's canyon ---------- */
 const modeKey=()=>S.mode==='week'?'gk-week-'+S.week:'gk-free';
 let boardMode=null;
@@ -1206,14 +1418,11 @@ function init(){
     else if(t.dataset.p&&t.classList.contains('tile'))openPrim(t.dataset.p);});
   $('goBtn').onclick=go;$('reBtn').onclick=showReinforce;$('helpBtn').onclick=showMenu;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden&&!playTimer)closeOv();else if(!$('sheet').hidden)closeSheet();}});
-  render();
-  if(!ls('seen'))showHelp();
-  else if(S.phase==='report'&&S.report)showReport();
-  else if(S.phase==='end')showEnd();
-  else maybeEvent();
+  $('againBtn').onclick=startAgain;$('quitBtn').onclick=quitToStart;wireStart();
+  render();showStart();
   syncQuiet();lcBack();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)lcBack();});addEventListener('focus',lcBack);}
-if(typeof window!=='undefined'&&window.__GK_TEST)window.__gk={get S(){return S;},set S(v){S=v;},newCareer,startYear,plan,simulate,assess,offers,reinfFor,flexEst,sendOffers,runYear,startBuild,render,devNote,lcResult,gate2,g2Applies,PTS,unit,go,exportNet,gspPeaks,baseState,saveData,weekSeed,mondayOf,careerScore,showBoard,showMenu,syncGame,get tutI(){return tutI;}};
+if(typeof window!=='undefined'&&window.__GK_TEST)window.__gk={showStart,hideStart,gsStart,startAgain,quitToStart,started,get S(){return S;},set S(v){S=v;},newCareer,startYear,plan,simulate,assess,offers,reinfFor,flexEst,sendOffers,runYear,startBuild,render,devNote,lcResult,gate2,g2Applies,PTS,unit,go,exportNet,gspPeaks,baseState,saveData,weekSeed,mondayOf,careerScore,showBoard,showMenu,syncGame,get tutI(){return tutI;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 </script>
 <script>if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>

@@ -20,8 +20,15 @@ LIVE_META=f'''<link rel="canonical" href="{URL}">
 <link rel="apple-touch-icon" href="../icons/cr-apple-180.png">
 '''
 SW='''<script>if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>\n'''
+def gk_art():
+    """The start page's cartoon: Gatekeeper's card art on the home page (src/home/home.html), so the two match."""
+    import re
+    home=open(os.path.join(ROOT,'src','home','home.html'),encoding='utf-8').read()
+    m=re.search(r'<article class="card gk">.*?<div class="art">\s*(<svg.*?</svg>)',home,re.S);assert m,'Gatekeeper card art'
+    art=re.sub(r'<text([^>]*?) fill="(#[0-9A-Fa-f]{3,6})"',lambda x:f'<text{x.group(1)} fill="{x.group(2)}" style="fill:{x.group(2)}"',m.group(1))
+    return re.sub(r'role="img" aria-label="[^"]*"','aria-hidden="true"',art,count=1)
 def page(test,live=False):
-    body=rd('gk.html')
+    body=rd('gk.html');assert body.count('%%GKART%%')==1;body=body.replace('%%GKART%%',gk_art())
     if not test and not live:  # the preview lives outside the site, so link to the live games
         body=body.replace('href="../','href="https://www.wattsupelectricity.co.uk/')
     return f'''<!doctype html>

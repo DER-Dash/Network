@@ -32,7 +32,7 @@ function playCareer(G){for(let y=1;y<=10;y++){G.S.queue.forEach(a=>{const L=G.of
   ok(G.S.mode==='week'&&G.S.week===G.mondayOf(G.S.week)&&G.S.seed===G.weekSeed(G.S.week),"a first visit starts the week's canyon");
   const w2=boot('gk-b.test'),G2=w2.__gk;await wait(50);
   ok(JSON.stringify(G2.S.queue.map(a=>[a.kind,a.mw,a.prim]))===JSON.stringify(G.S.queue.map(a=>[a.kind,a.mw,a.prim])),"everyone gets the same applications in the week's canyon");
-  d.getElementById('hGo').click();
+  d.getElementById('gsGo').click();
   ok(!d.getElementById('coach').hidden&&/applications/.test(d.getElementById('coach').textContent),'tutorial starts on the queue');
   d.querySelector('.app').click();ok(G.tutI===1&&!d.getElementById('coach').hidden,'tutorial: opening an application moves it on');
   d.querySelector('.off:not([disabled])').click();ok(G.tutI>=2,'tutorial: making an offer moves it on');

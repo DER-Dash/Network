@@ -311,3 +311,70 @@ a.btn{text-decoration:none;color:var(--ink)}
 .lc-res p{margin:2px 0}
 .pbadge{display:inline-block;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;background:var(--zap);color:var(--wu-navy);border-radius:999px;padding:4px 10px}
 .off .eff b{display:inline;font-size:inherit;font-weight:700}
+
+/* ---------- The start page, in the same style as the other Watts Up games' start screens ---------- */
+html.gs-on,html.gs-on body{overflow:hidden}
+.gs{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(circle at 25% 15%,#1d4f8a,#0B1F3A 62%) fixed,#0B1F3A;
+  --navy:#0B1F3A;--navy-2:#13294a;--navy-line:#2c4670;--navy-muted:#b9c6db;--gz:#FFC928;--gz2:#FFD23F;--sky:#cfe7f7;--grass:#8fc27f;--grass-2:#6fae63;--outline:#0B1F3A}
+.gs-in{max-width:1380px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.gs-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.gs-logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff}
+.gs-badge{width:60px;height:60px;border-radius:14px;background:#0B1F3A;border:2px solid var(--gz2);display:grid;place-items:center;box-shadow:0 0 24px rgba(255,201,40,.35)}
+.gs-badge svg{width:46px;height:46px}
+.gs-wu{font:700 40px/1 var(--f-display)}.gs-wu b{color:var(--gz2)}
+.gs-all{display:flex;flex-direction:column;padding:10px 18px;border-radius:12px;border:1px solid var(--navy-line);background:var(--navy-2);color:#fff;text-decoration:none;line-height:1.2}
+.gs-all b{font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}.gs-all span{font-size:13px;color:var(--navy-muted)}
+.gs-all:hover{border-color:var(--gz)}
+.gs-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+.gs-eb{margin:0 0 8px;font:600 18px var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--navy-muted)}
+.gs-h{margin:0;font:700 clamp(46px,5.6vw,86px)/.92 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.gs-h span{display:block;color:var(--gz)}
+.gs-lede{font-size:20px;line-height:1.45;margin:14px 0 18px;max-width:36em;color:#e4eaf4}
+.gs-cont{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 14px;padding:12px 16px;border-radius:12px;border:2px solid var(--gz);background:rgba(255,201,40,.08)}
+.gs-cont b{font:700 20px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--gz)}
+.gs-cont span{font-size:15px;color:#e4eaf4}
+.gs-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.gs-tab{flex:1 1 0;min-width:180px;text-align:left;background:var(--navy-2);border:2px solid var(--navy-line);border-radius:12px;padding:10px 14px;color:#fff;line-height:1.2;cursor:pointer;font:inherit}
+.gs-tab b{display:block;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.gs-tab span{font-size:13px;color:var(--navy-muted)}
+.gs-tab[aria-pressed="true"]{border-color:var(--gz);background:#1f3b63}.gs-tab[aria-pressed="true"] b{color:var(--gz)}
+.gs-learn{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);background:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.gs-best{font-size:15px;color:var(--navy-muted);margin:0 0 16px}.gs-best b{color:#fff}
+.gs-go-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.gs-go{display:inline-flex;align-items:center;gap:16px;font:700 28px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:var(--gz);border:0;border-radius:14px;padding:18px 34px;cursor:pointer;box-shadow:0 6px 0 #c99400}
+.gs-go:hover{transform:translateY(-2px);box-shadow:0 8px 0 #c99400}
+.gs-sub{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:12px;padding:16px 22px;cursor:pointer}
+.gs-sub:hover,.gs-lnk:hover{border-color:var(--gz)}
+.gs-warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(240,103,90,.15);border:1px solid #f0675a;color:#ffd7d2;font-size:15px}
+.gs-art svg{display:block;width:100%;height:auto;border-radius:18px;border:4px solid var(--gz2);background:var(--sky);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.gs-how{list-style:none;margin:18px 0 16px;padding:0;display:grid;gap:10px}
+.gs-how li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.35;color:#e4eaf4}
+.gs-how li i{width:40px;height:40px;border-radius:10px;border:2px solid var(--navy-line);display:grid;place-items:center;font:700 22px var(--f-display);font-style:normal;color:var(--gz)}
+.gs-how b{color:var(--gz)}
+.gs-board{border:1px solid var(--navy-line);background:var(--navy-2);border-radius:14px;padding:14px 18px}
+.gs-board h2{margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:700 20px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gz)}
+.gs-board h2 small{font:500 13px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
+.gs-board ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.gs-board li{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:baseline;padding:4px 2px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06)}
+.gs-board li i{font-style:normal;color:var(--navy-muted);font-family:var(--f-mono);font-size:14px}
+.gs-board li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-board li .sc{font:700 18px var(--f-mono);color:var(--gz)}.gs-board li .gr{font:700 15px var(--f-display);color:var(--navy-muted)}
+.gs-board li.gs-none{display:block;color:var(--navy-muted);font-size:15px;border:0}
+.gs-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gs-lnk{font:700 16px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:10px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.gs-fine{margin:16px 0 0;font-size:13px;color:var(--navy-muted)}
+.gs .ol{stroke:var(--outline);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.gs .spin{animation:gsSpin 4.2s linear infinite}@keyframes gsSpin{to{transform:rotate(360deg)}}
+.gs .blink{animation:gsBlink 1.4s steps(2,jump-none) infinite}@keyframes gsBlink{50%{opacity:.25}}
+.gs .bob{animation:gsBob 3s ease-in-out infinite}@keyframes gsBob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.gs *{animation:none!important}}
+@media (max-width:900px){.gs-grid{grid-template-columns:1fr;gap:22px}.gs-r{order:2}.gs-art{max-width:520px}}
+@media (max-width:560px){.gs-in{padding-top:18px}.gs-wu{font-size:32px}.gs-badge{width:50px;height:50px}.gs-badge svg{width:38px;height:38px}.gs-all span{display:none}
+  .gs-eb{font-size:14px;letter-spacing:.2em}.gs-lede{font-size:17px}.gs-go{font-size:24px;padding:16px 24px}.gs-sub{padding:14px 18px;font-size:18px}.gs-tab{min-width:140px}}
+/* in the game: start again and quit, top right */
+.gk-ctl{gap:8px}
+.bar-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font:700 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.bar-btn svg{width:16px;height:16px}
+.bar-btn:hover{border-color:var(--zap);color:var(--zap)}
+@media (max-width:520px){.bar-btn span{display:none}.bar-btn{width:40px;justify-content:center;padding:0}}
+body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}

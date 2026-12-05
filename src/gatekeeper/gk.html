@@ -1,9 +1,47 @@
+<div id="start" class="gs" hidden>
+  <div class="gs-in">
+    <div class="gs-top">
+      <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines</span></a>
+    </div>
+    <div class="gs-grid">
+      <div class="gs-l">
+        <p class="gs-eb">Gatekeeper · Connections and planning</p>
+        <h1 class="gs-h">Who gets <span>connected?</span></h1>
+        <p class="gs-lede">You're Blackout Canyon's connections and planning engineer for ten years. Solar farms, batteries, EV hubs, housing and data centres all want connecting. Decide who gets on, and on what terms, without overloading the network.</p>
+        <div class="gs-cont" id="gsCont" hidden></div>
+        <div class="gs-tabs" role="group" aria-label="Which canyon">
+          <button type="button" class="gs-tab" data-gm="week" aria-pressed="true"><b>The week's canyon</b><span id="gsWk">Same for everyone this week</span></button>
+          <button type="button" class="gs-tab" data-gm="free" aria-pressed="false"><b>A random canyon</b><span>Different applications every time</span></button>
+        </div>
+        <button type="button" class="gs-learn" id="gsLearn">▶ New here? Learn to play</button>
+        <p class="gs-best" id="gsBest"></p>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start career <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="gs-sub" id="gsNew" hidden>New career</button></div>
+        <p class="gs-warn" id="gsWarn" role="alert" hidden></p>
+      </div>
+      <div class="gs-r">
+        <div class="gs-art">%%GKART%%</div>
+        <ul class="gs-how">
+          <li><i>1</i><span>Study each <b>application</b>: what it does to <b>headroom</b> at its substation.</span></li>
+          <li><i>2</i><span>Make an <b>offer</b>: firm, firm after reinforcement, <b>flexible</b> or timed. Or hold it, or refuse.</span></li>
+          <li><i>3</i><span><b>Reinforce</b> the network with a budget each year, then run the year.</span></li>
+          <li><i>4</i><span>Get your <b>report card</b> and a letter from the regulator. Ten years, ten reports.</span></li>
+        </ul>
+        <div class="gs-board"><h2><span id="gsBoardT">This week's canyon</span><small>Top careers</small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
+        <div class="gs-links"><button type="button" class="gs-lnk" id="gsHelp">How to play</button><button type="button" class="gs-lnk" id="gsScore">Scoreboard</button><button type="button" class="gs-lnk" id="gsSync">Play on any device</button><a class="gs-lnk" id="gsLC" href="../control-room/#gk" target="_top" hidden>Run your network in Losing Control</a></div>
+        <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every place and company in this game are made up. Close to the GB connection rules, with some artistic licence.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <header class="bar">
   <div class="brand">
     <span class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="Watts Up"><rect width="100" height="100" rx="22" fill="#0B1F3A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg></span>
     <div><p class="co">Watts Up Electricity Distribution</p><h1>Gatekeeper <span class="mode-tag">Year <span id="yr">1</span> of 10</span><span class="mode-tag wk" id="wkTag" hidden></span></h1></div>
   </div>
-  <nav class="bar-links" aria-label="Watts Up games"><a class="bar-link home" href="../" target="_top">All games</a><a class="bar-link" href="../control-room/">Losing Control →</a></nav>
+  <nav class="bar-links gk-ctl" aria-label="Game"><button type="button" class="bar-btn" id="againBtn" title="Start this canyon again from year 1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Start again</span></button><button type="button" class="bar-btn" id="quitBtn" title="Back to the Gatekeeper start page. Your career is saved."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Quit</span></button></nav>
 </header>
 
 <main class="wrap">

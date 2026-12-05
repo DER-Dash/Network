@@ -512,6 +512,7 @@ function openPrim(p){const b=plan(S).p[p],cs=S.cust.filter(c=>!c.gone&&c.prim===
     <p class="sh-n">Demand headroom ${hr(b.dem)}, export headroom ${hr(b.gen)}. Headroom is the worst hour of the year, counting every firm customer you've contracted, connected or not. Flexible customers don't use it up: they get curtailed instead.</p>
     <h3>Customers</h3><ul class="plist">${cs.map(c=>`<li>${KINDS[c.kind].ic} <b>${esc(c.name)}</b> ${f1(c.mw)} MW · ${c.existing?'existing':c.offer==='flex'?`flexible${c.lastPct!=null?`, ${f1(c.lastPct)}% curtailed last year (limit ${c.limit}%)`:''}`:c.offer}${c.built?'':' · not connected yet'}</li>`).join('')||'<li>None yet.</li>'}</ul>`;
   $('sheet').hidden=false;$('shX').onclick=closeSheet;render();}
+function setTxt2(id,t){const e=$(id);if(e)e.textContent=t;}
 function closeSheet(){$('sheet').hidden=true;selApp=null;render();}
 let toastT=null;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200);}
 
@@ -527,7 +528,7 @@ function showHelp(){ov(`<h2>Gatekeeper</h2>
   <li><b>Run the year</b> and get your report: five scores, a grade, and a letter from the regulator.</li></ol>
   <p class="fine"><b>Headroom</b> counts every firm customer you've contracted, built or not. Speculative projects that never build still sit on it. From year 3 the Gate 2 reform lets you clear them out. <b>Flexible</b> customers are curtailed last in, first off, and if they go over the curtailment limit you agreed, you pay compensation. Generation pays a share of reinforcement; demand customers pay nothing. Close to the GB rules, with some artistic licence. Blackout Canyon and everyone in it are made up.</p>
   <div class="row"><button type="button" class="btn" id="hNew">New career</button><button type="button" class="btn primary" id="hGo">Play</button></div>`);
-  $('hGo').onclick=()=>{ls('seen','1');closeOv();maybeEvent();};$('hNew').onclick=()=>showNew();}
+  $('hGo').onclick=()=>{ls('seen','1');closeOv();if(!$('start').hidden){gsStart(false);return;}maybeEvent();};$('hNew').onclick=()=>showNew();}
 function maybeEvent(){const ev=EVENTS[S.year];if(!ev||S.phase!=='queue'||ls('evseen')===S.seed+'-'+S.year)return;
   ov(`<p class="eyebrow">Year ${S.year} news</p><h2>${ev.t}</h2><p>${ev.b}</p>${S.evNote?`<p><b>${esc(S.evNote)}</b></p>`:''}<div class="row"><button type="button" class="btn primary" id="evOk">To the queue</button></div>`);
   $('evOk').onclick=()=>{ls('evseen',S.seed+'-'+S.year);closeOv();};}
@@ -618,11 +619,13 @@ function showMenu(){const L=syncGet(),b=bestGet(),played=S.hist.length>0;
       <button type="button" class="btn" id="mTut">Replay the tutorial</button>
       <button type="button" class="btn" id="mBoard">Scoreboard</button>
       <button type="button" class="btn" id="mNew">New career</button>
+      <button type="button" class="btn" id="mAgain">Start again</button>
+      <button type="button" class="btn" id="mQuit">Quit to the start page</button>
       ${played?`<a class="btn" id="mLC" href="${LC_URL}" target="_top">Run your network in Losing Control →</a>`:''}
     </div>
     ${lcCard()}${syncBox()}
     <div class="row"><button type="button" class="btn primary" id="mClose">Back to the game</button></div>`);
-  $('mClose').onclick=closeOv;$('mHelp').onclick=showHelp;$('mBoard').onclick=()=>showBoard();$('mNew').onclick=()=>showNew();
+  $('mClose').onclick=closeOv;$('mHelp').onclick=showHelp;$('mAgain').onclick=startAgain;$('mQuit').onclick=quitToStart;if($('start').hidden===false){$('mAgain').hidden=true;$('mQuit').hidden=true;setTxt2('mClose','Back');}$('mBoard').onclick=()=>showBoard();$('mNew').onclick=()=>showNew();
   $('mTut').onclick=()=>{ls('tut',null);ls('lessons',null);closeOv();if(S.year===1&&S.phase==='queue'){tutI=0;renderTut();}else showNew(true);};
   {const l=$('mLC');if(l)l.onclick=()=>{exportNet();};}
   wireSync();}
@@ -631,9 +634,57 @@ function showNew(fromTut){const wk=mondayOf(todayUK()),inProg=S&&S.year>1&&S.pha
     <div class="levels"><button type="button" class="btn lv" id="nWeek"><b>The week's canyon</b><small>Week of ${fmtDay(wk)}: the same applications and events for everyone this week, with its own scoreboard.</small></button>
     <button type="button" class="btn lv" id="nFree"><b>A random canyon</b><small>Different applications every time. Free play scoreboard.</small></button></div>
     <div class="row"><button type="button" class="btn" id="nNo">${inProg?'Keep playing':'Back'}</button></div>`);
-  const go=(m)=>{ls('evseen',null);if(fromTut)ls('tut',null);newCareer(m==='week'?weekSeed(wk):Date.now(),m,m==='week'?wk:null);ls('seen','1');closeOv();tutI=0;maybeEvent();syncQuiet(true);};
+  const go=(m)=>{hideStart();ls('evseen',null);if(fromTut)ls('tut',null);newCareer(m==='week'?weekSeed(wk):Date.now(),m,m==='week'?wk:null);ls('seen','1');closeOv();tutI=0;maybeEvent();syncQuiet(true);};
   $('nWeek').onclick=()=>go('week');$('nFree').onclick=()=>go('free');$('nNo').onclick=closeOv;}
 
+/* ---------- The start page (opening screen) ---------- */
+// A career counts as started once a year has run or an offer has been made; until then Start just plays the one that's waiting.
+const started=()=>!!(S&&S.phase!=='end'&&(S.hist.length>0||S.year>1||S.queue.some(a=>a.choice)||S.builds.length>0||S.spend>0));
+let gsMode=null,gsArm=false;
+function showStart(){closeSheet();$('ov').hidden=true;stopPlay();$('coach').hidden=true;gsArm=false;
+  const wk=mondayOf(todayUK());if(!gsMode)gsMode=S&&S.mode==='free'?'free':'week';
+  $('start').hidden=false;document.documentElement.classList.add('gs-on');$('start').scrollTop=0;renderStart();fetchStartBoard();}
+function hideStart(){$('start').hidden=true;document.documentElement.classList.remove('gs-on');$('gsWarn').hidden=true;gsArm=false;}
+function renderStart(){const wk=mondayOf(todayUK()),go=started(),b=bestGet();
+  $('gsWk').textContent=`Week of ${fmtDay(wk)} · same for everyone`;
+  $('start').querySelectorAll('[data-gm]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.gm===gsMode)));
+  const c=$('gsCont');c.hidden=!go;
+  if(go){const last=S.hist[S.hist.length-1],stars=S.hist.reduce((t,x)=>t+starsOf(x.grade),0);
+    c.innerHTML=`<b>Your career</b><span>Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'a random canyon'}${last?` · last report ${last.grade}`:''} · ${stars} ★</span>`;}
+  const cont=go&&gsMode===S.mode;$('gsGo').firstChild.textContent=cont?`Continue year ${S.year} `:gsArm==='new'?'Yes, start a new career ':'Start career ';
+  $('gsNew').hidden=!cont;$('gsNew').textContent=gsArm?'Yes, start a new career':'New career';
+  $('gsBest').innerHTML=b?`Your best career: <b>${nf(b.score)}</b> · grade ${esc(b.grade)} · ${b.stars} ★`:'Ten years, one report card a year. Up to 10,000 points.';
+  $('gsLC').hidden=!(S&&S.hist.length>0);}
+// start (or continue) a career from the start page
+function gsStart(fresh,learn){const wk=mondayOf(todayUK());
+  if(learn){ls('tut',null);ls('lessons',null);}
+  // carry on: a career in progress, or one that's waiting unplayed in the chosen canyon
+  const reuse=!fresh&&S&&(started()||S.phase!=='end'&&S.mode===gsMode&&(gsMode!=='week'||S.week===wk));
+  if(fresh||!reuse){ls('evseen',null);newCareer(gsMode==='week'?weekSeed(wk):Date.now(),gsMode,gsMode==='week'?wk:null);tutI=0;syncQuiet(true);}
+  ls('seen','1');hideStart();render();
+  if(S.phase==='report'&&S.report)showReport();else if(S.phase==='end')showEnd();else maybeEvent();
+  if(learn&&S.year===1&&S.phase==='queue'){tutI=0;renderTut();}}
+function wireStart(){
+  $('start').querySelectorAll('[data-gm]').forEach(t=>t.onclick=()=>{gsMode=t.dataset.gm;gsArm=false;$('gsWarn').hidden=true;renderStart();fetchStartBoard();});
+  $('gsGo').onclick=()=>{if(started()&&gsMode!==S.mode){gsNewTry();return;}gsStart(false);};
+  $('gsNew').onclick=gsNewTry;
+  $('gsLearn').onclick=()=>{if(started()&&!gsArm){gsArm='learn';$('gsWarn').hidden=false;$('gsWarn').textContent=`Learning to play starts a new career. Your year ${S.year} career will be lost: tap again to go ahead.`;renderStart();return;}gsStart(true,true);};
+  $('gsHelp').onclick=showHelp;$('gsScore').onclick=()=>showBoard(gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free');$('gsSync').onclick=showMenu;
+  $('gsLC').onclick=()=>{exportNet();};}
+function gsNewTry(){if(started()&&!gsArm){gsArm='new';$('gsWarn').hidden=false;$('gsWarn').textContent=`Your year ${S.year} career will be lost. Tap again to start a new one${gsMode==='week'?" in the week's canyon":' in a random canyon'}.`;renderStart();return;}
+  gsStart(true);}
+async function fetchStartBoard(){const key=gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free',el=$('gsBoard');
+  $('gsBoardT').textContent=gsMode==='week'?"This week's canyon":'Random canyons';el.innerHTML='<li class="gs-none">Loading…</li>';
+  try{const r=await fetch(SCORE_URL+'?game=gk&mode='+encodeURIComponent(key));const j=await r.json();if(($('gsBoardT').textContent==="This week's canyon")!==(key!=='gk-free'))return;
+    if(!j.ok||!(j.version>=23)){el.innerHTML='<li class="gs-none">The scoreboard is coming soon.</li>';return;}
+    el.innerHTML=j.scores.length?j.scores.slice(0,5).map((x,i)=>`<li><i>${i+1}</i><span class="nm">${esc(x.name)}</span><span class="sc">${nf(x.score)}</span><span class="gr">${esc(x.grade)} · ${x.stars}★</span></li>`).join(''):'<li class="gs-none">No careers finished yet. Be the first.</li>';}
+  catch(e){el.innerHTML=`<li class="gs-none">${location.hostname.endsWith('wattsupelectricity.co.uk')?"Couldn't reach the scoreboard just now.":`The scoreboard works on the game's own website, ${HOME_HOST}.`}</li>`;}}
+// in the game: start this canyon again from year 1, or quit to the start page (the career is saved)
+function startAgain(){const yr=S.year;
+  ov(`<h2>Start again?</h2><p>Back to year 1 of ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'this canyon'}: the same applications and events, from the beginning.${started()?` <b>Your progress (year ${yr}) will be lost.</b>`:''}</p>
+    <div class="row"><button type="button" class="btn" id="saNo">Keep playing</button><button type="button" class="btn primary" id="saGo">Start again</button></div>`);
+  $('saNo').onclick=closeOv;$('saGo').onclick=()=>{ls('evseen',null);newCareer(S.seed,S.mode,S.week);tutI=0;closeOv();render();maybeEvent();syncQuiet(true);toast('Back to year 1. Good luck.');};}
+function quitToStart(){save();showStart();}
 /* ---------- Scoreboard: whole careers, free play and the week's canyon ---------- */
 const modeKey=()=>S.mode==='week'?'gk-week-'+S.week:'gk-free';
 let boardMode=null;
@@ -808,12 +859,9 @@ function init(){
     else if(t.dataset.p&&t.classList.contains('tile'))openPrim(t.dataset.p);});
   $('goBtn').onclick=go;$('reBtn').onclick=showReinforce;$('helpBtn').onclick=showMenu;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden&&!playTimer)closeOv();else if(!$('sheet').hidden)closeSheet();}});
-  render();
-  if(!ls('seen'))showHelp();
-  else if(S.phase==='report'&&S.report)showReport();
-  else if(S.phase==='end')showEnd();
-  else maybeEvent();
+  $('againBtn').onclick=startAgain;$('quitBtn').onclick=quitToStart;wireStart();
+  render();showStart();
   syncQuiet();lcBack();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)lcBack();});addEventListener('focus',lcBack);}
-if(typeof window!=='undefined'&&window.__GK_TEST)window.__gk={get S(){return S;},set S(v){S=v;},newCareer,startYear,plan,simulate,assess,offers,reinfFor,flexEst,sendOffers,runYear,startBuild,render,devNote,lcResult,gate2,g2Applies,PTS,unit,go,exportNet,gspPeaks,baseState,saveData,weekSeed,mondayOf,careerScore,showBoard,showMenu,syncGame,get tutI(){return tutI;}};
+if(typeof window!=='undefined'&&window.__GK_TEST)window.__gk={showStart,hideStart,gsStart,startAgain,quitToStart,started,get S(){return S;},set S(v){S=v;},newCareer,startYear,plan,simulate,assess,offers,reinfFor,flexEst,sendOffers,runYear,startBuild,render,devNote,lcResult,gate2,g2Applies,PTS,unit,go,exportNet,gspPeaks,baseState,saveData,weekSeed,mondayOf,careerScore,showBoard,showMenu,syncGame,get tutI(){return tutI;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
