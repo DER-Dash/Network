@@ -167,7 +167,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .key dd{margin:0}
 
 /* ---------- Attract, results and overlays (as Storm Day) ---------- */
-.screen{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#2a3d5e 0%,var(--navy) 60%);color:#fff;display:flex;align-items:center;justify-content:center;padding:32px 48px;overflow:auto}
+.screen{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#2a3d5e 0%,var(--navy) 60%);color:#fff;display:flex;align-items:flex-start;justify-content:center;padding:32px 48px;overflow:auto}
+/* centre with auto margins so a screen taller than the window scrolls from the top (logo stays reachable on phones) */
+.screen>*{margin:auto 0}
 .screen[hidden]{display:none}
 .att{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;max-width:1500px;width:100%;align-items:center}
 .att-logo{display:flex;align-items:center;gap:18px}
@@ -267,9 +269,9 @@ html.coop .kpi.hide-c{display:none}
 @media (max-width:1320px){.bar{gap:14px;padding-left:12px;padding-right:12px}.co{display:none}.brand h1{font-size:20px}.brand svg{width:40px;height:40px}.kpis{gap:8px}.kpi{min-width:0}.kpi .k{font-size:11px;letter-spacing:.06em}}
 @media (max-width:1150px){.main{grid-template-columns:1fr 260px}.kpi.hide-s{display:none}}
 @media (max-width:900px),(max-height:620px){
-  .main{grid-template-columns:1fr;grid-template-rows:1fr auto}.side{flex-direction:row;overflow:auto}.side .panel{min-width:260px}.side .p-key{display:none}
-  .att,.res{grid-template-columns:1fr;gap:24px}.advice{font-size:15px}.advice small{display:none}.pill{font-size:15px;padding:4px 10px}.news{font-size:14px;min-height:34px}
-  .bar{gap:8px;padding:4px 10px}.brand h1{font-size:17px}.brand svg{width:32px;height:32px}.clock b{font-size:24px}.clock small,.prog{display:none}.kpi .v{font-size:18px}.ibtn{width:38px;height:38px}
+  .app{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}.main>*{min-width:0}.side{flex-direction:row;overflow:auto}.side .panel{min-width:260px}.side .p-key{display:none}
+  .screen{padding:24px 18px}.att,.res{grid-template-columns:minmax(0,1fr);gap:24px}.att>*,.res>*{min-width:0}.ho small{overflow-wrap:anywhere}.advice{font-size:15px}.advice small{display:none}.pill{font-size:15px;padding:4px 10px}.news{font-size:14px;min-height:34px}
+  .bar{gap:8px;padding:4px 10px;flex-wrap:wrap}.kpis{margin-left:0;flex-wrap:wrap}.brand h1{font-size:17px}.brand svg{width:32px;height:32px}.clock b{font-size:24px}.clock small,.prog{display:none}.kpi .v{font-size:18px}.ibtn{width:38px;height:38px}
 }
 /* short screens (a phone on its side): the network gets the room; tapping a section pops its card up in the corner */
 @media (max-width:900px),(max-height:620px){.netbox{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.netbox>svg{position:static;max-width:none}}
@@ -387,8 +389,9 @@ html.coop .kpi.hide-c{display:none}
      play record each finished game sends to the scoreboard. -->
 <style>
 /* staff menu */
-.xk-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,14,26,.8);padding:20px;overflow:auto}
+.xk-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:start center;background:rgba(8,14,26,.8);padding:20px;overflow:auto}
 .xk-ov[hidden]{display:none}
+.xk-ov>.xk-box{margin:auto 0}
 .xk-box{width:min(760px,100%);background:#fff;color:var(--ink,#1a1730);border-radius:16px;border-top:8px solid var(--zap,#ffc928);padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.4);font:17px/1.4 var(--f-body,system-ui)}
 .xk-box h2{margin:0 0 4px;font:700 34px/1 var(--f-display,sans-serif);text-transform:uppercase;letter-spacing:.04em}
 .xk-box .xk-sub{margin:0 0 14px;color:var(--muted,#5f5b78);font-size:15px}
@@ -405,6 +408,8 @@ html.coop .kpi.hide-c{display:none}
 .xk-btn.pri{background:var(--navy,#0B1F3A);color:#fff}
 .xk-btn.warn{border-color:var(--alarm,#c4352b);color:var(--alarm,#c4352b)}
 .xk-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
+/* phones (a folded Galaxy Fold is 360 px wide): one column, so nothing is cut off */
+@media (max-width:560px){.xk-ov{padding:10px}.xk-box{padding:16px 16px}.xk-box h2{font-size:28px}.xk-row{grid-template-columns:minmax(0,1fr);gap:6px}.xk-seg{justify-self:start}.xk-seg button{padding:9px 12px}}
 .xk-msg{min-height:20px;color:var(--ok,#2c8a57);font-weight:600;font-size:15px}
 /* level chips on the start screen */
 .xk-lv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px}
