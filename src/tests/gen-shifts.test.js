@@ -50,3 +50,12 @@ for(const k of (process.env.DAYS||'may,bank,storm,fog,match,jan,eclipse,xmas,hea
 {const w=open('');const G=w.__gen;w.localStorage.setItem('fcg-career',JSON.stringify({stars:{may:2,storm:1}}));G.toMenu();const d=w.document;
   ok(!d.querySelector('#days .day[data-day="jan"]').disabled,'an old career keeps Cold Thursday unlocked');ok(!d.querySelector('#days .day[data-day="bank"]').disabled&&d.querySelector('#days .day[data-day="match"]').disabled,'new days unlock in order');}
 console.log(fails?fails+' failed':'gen-shifts ok');process.exit(fails?1:0);
+// display mode: demo shifts one after another through different days, with the game slides between them, and a tap lets a visitor play
+{const w=open('');const G=w.__gen,d=w.document;G.displayStart();
+  ok(G.disp&&d.documentElement.classList.contains('kiosk'),'display mode starts');ok(G.S&&G.S.demo&&G.mode()==='play','display mode runs a demo shift');
+  const first=G.S.key;let g=0;while(!G.S.ended&&g++<2000){G.demoAct();G.step(1);}G.showResults();
+  ok(!d.getElementById('kShow').hidden,'the game slides show at the end of the demo shift');
+  ok(d.querySelectorAll('#kShow .ks-s').length===4,'four slides: Firm Capacity, Losing Control, Fault Lines, Gatekeeper');
+  for(let i=0;i<4;i++)G.ksGo(i+1);ok(d.getElementById('kShow').hidden&&G.mode()==='results','after the slides, the demo results');
+  G.dispNext();ok(G.S.demo&&G.S.key!==first,'the next demo shift is a different day ('+first+' then '+G.S.key+')');
+  G.displayStop();ok(!G.disp&&!d.documentElement.classList.contains('kiosk'),'display mode stops');}

@@ -1522,7 +1522,7 @@ html.kiosk .home-btn{display:none!important}
 .kg-art svg{width:100%;height:auto;display:block;border-radius:28px;border:5px solid #FFD23F;box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--kg-sky)}
 .kg-eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:#FFD23F}
 .kg-kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--kg-c)}
-.kg-fl{--kg-c:#ff8a55}.kg-gk{--kg-c:#52b886}
+.kg-fl{--kg-c:#ff8a55}.kg-gk{--kg-c:#52b886}.kg-fc{--kg-c:#5fd38d}
 .kg-h{margin:4px 0 0;font:700 clamp(44px,7vw,110px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:#fff}
 .kg-d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.6vw,24px);line-height:1.45;color:#d6deea;max-width:34em}
 .kg-f{margin:clamp(12px,2vh,22px) 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(15px,1.45vw,22px);color:#fff}
@@ -1545,12 +1545,14 @@ html.kiosk .home-btn{display:none!important}
 @keyframes kgBlink{50%{opacity:.25}}
 .kg-spark{transform-box:fill-box;transform-origin:center;animation:kgSpark 1.6s ease-in-out infinite}
 @keyframes kgSpark{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.kg-flow{stroke-dasharray:6 10;animation:kgFlow 1.2s linear infinite}
+@keyframes kgFlow{to{stroke-dashoffset:-16}}
 .kg-bob{animation:kgBob 3s ease-in-out infinite}
 @keyframes kgBob{50%{transform:translateY(-4px)}}
 @media (max-width:860px){.kg-s{grid-template-columns:1fr;gap:18px}.kg-art{max-width:520px}.kg-qr{display:none}}
 @media (prefers-reduced-motion:reduce){.k-games *{animation:none!important}.k-games .kg-bar::after{transform:none}}
 /* end of the tutorial: the other two games */
-.kg-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.kg-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 4px}
 .kg-more .eyebrow{grid-column:1/-1;margin:0}
 .kg-m{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sunk);text-decoration:none;color:var(--ink)}
 .kg-m b{display:flex;align-items:center;gap:8px}.kg-m b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--kg-c)}
@@ -1904,7 +1906,30 @@ html.kiosk .home-btn{display:none!important}
               <path d="M0 0 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#fff" class="kg-ol"/>
               <text x="32" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#0B1F3A" style="fill:#0B1F3A">Me next?</text>
             </g>
-          </svg></div><div class="kg-txt"><p class="kg-eb">Also from Watts Up</p><p class="kg-kind">Ten-year planning game</p><h2 class="kg-h">Gatekeeper</h2><p class="kg-d">Ten years as Blackout Canyon's connections and planning engineer. Solar farms, batteries, EV hubs and data centres all want a connection. Offer firm or flexible terms, reinforce the network or say not yet.</p><ul class="kg-f"><li>A report card each year on connections, security, curtailment and cost</li><li>Queue reform, cold winters, storms and a big customer who pulls out</li><li>Build a network, then run it in Losing Control</li></ul><p class="kg-url">wattsupelectricity.co.uk<b>/gatekeeper</b></p></div></section><aside class="kg-qr"><img src="../brand/watts-up-qr.svg" alt="QR code for wattsupelectricity.co.uk" width="160" height="160"><span>Scan to play all three</span></aside><i class="kg-bar" aria-hidden="true"></i></div>
+          </svg></div><div class="kg-txt"><p class="kg-eb">Also from Watts Up</p><p class="kg-kind">Ten-year planning game</p><h2 class="kg-h">Gatekeeper</h2><p class="kg-d">Ten years as Blackout Canyon's connections and planning engineer. Solar farms, batteries, EV hubs and data centres all want a connection. Offer firm or flexible terms, reinforce the network or say not yet.</p><ul class="kg-f"><li>A report card each year on connections, security, curtailment and cost</li><li>Queue reform, cold winters, storms and a big customer who pulls out</li><li>Build a network, then run it in Losing Control</li></ul><p class="kg-url">wattsupelectricity.co.uk<b>/gatekeeper</b></p></div></section><section class="kg-s kg-fc" data-kg="fc" hidden><div class="kg-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--kg-sky)"/>
+            <circle cx="60" cy="46" r="22" fill="#FFD23F" class="kg-ol"/>
+            <path d="M0 178 C90 166 170 172 250 168 C320 164 360 170 400 168 V240 H0Z" fill="var(--kg-grass)" class="kg-ol"/>
+            <!-- solar farm -->
+            <g transform="translate(22 150)"><g class="kg-ol"><path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/><path d="M48 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/></g>
+              <path d="M6 11 h40 M54 11 h40" stroke="#9cc3f0" stroke-width="2"/><path d="M16 22 v10 M36 22 v10 M64 22 v10 M84 22 v10" class="kg-ol"/></g>
+            <!-- wind turbine -->
+            <g transform="translate(150 70)"><path d="M-3 104 L0 24 L3 104Z" fill="#fff" class="kg-ol"/>
+              <g transform="translate(0 24)"><g class="kg-spin kg-s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="kg-ol"/></g><circle r="5" fill="#FFD23F" class="kg-ol"/></g></g>
+            <!-- battery -->
+            <g transform="translate(186 138)"><rect x="0" y="6" width="36" height="42" rx="6" fill="#a68bff" class="kg-ol"/><rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="kg-ol"/>
+              <path d="M20 13 l-8 15 h7 l-3 13 10 -17 h-7z" fill="#FFD23F" class="kg-ol" stroke-width="2"/></g>
+            <!-- the gauge: firm zone in green -->
+            <g transform="translate(316 116)">
+              <path d="M-62 0 A62 62 0 0 1 62 0" fill="none" stroke="#f6d6d1" stroke-width="18"/>
+              <path d="M-48 -40 A62 62 0 0 1 48 -40" fill="none" stroke="#f5e6c6" stroke-width="18"/>
+              <path d="M-30 -54 A62 62 0 0 1 30 -54" fill="none" stroke="#52b886" stroke-width="18"/>
+              <path d="M-71 0 A71 71 0 0 1 71 0" fill="none" class="kg-ol"/><path d="M-53 0 A53 53 0 0 1 53 0" fill="none" class="kg-ol"/>
+              <g class="kg-bob"><path d="M0 0 L8 -50" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/></g><circle r="9" fill="#0B1F3A" class="kg-ol"/>
+              <rect x="-58" y="14" width="116" height="26" rx="6" fill="#0B1F3A" class="kg-ol"/>
+              <text x="0" y="32" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#FFD23F" style="fill:#FFD23F" letter-spacing="1" textLength="96" lengthAdjust="spacingAndGlyphs">IN THE GREEN</text>
+            </g>
+          </svg></div><div class="kg-txt"><p class="kg-eb">Also from Watts Up</p><p class="kg-kind">Generation and flexibility</p><h2 class="kg-h">Firm Capacity</h2><p class="kg-d">Keep Blackout Canyon inside its firm capacity, so it could lose a transformer and still keep the lights on. Sun, wind and demand swing all day: call on batteries, a gas engine and demand response, curtail solar and wind, and spend as little as you can.</p><ul class="kg-f"><li>Eighteen days, from a sunny Sunday to a two-day storm</li><li>A daily challenge, a career and a scoreboard</li><li>Arm flexibility to switch in by itself when a transformer trips</li></ul><p class="kg-url">wattsupelectricity.co.uk<b>/generation</b></p></div></section><aside class="kg-qr"><img src="../brand/watts-up-qr.svg" alt="QR code for wattsupelectricity.co.uk" width="160" height="160"><span>Scan to play</span></aside><i class="kg-bar" aria-hidden="true"></i></div>
 <div id="cookie" class="cookie" role="dialog" aria-label="Cookies" hidden><p>Can we use Google Analytics cookies to count how many people play and how games go? Nothing is used for advertising.</p><div class="row"><button type="button" class="btn" id="cookieNo">No thanks</button><button type="button" class="btn primary" id="cookieYes">Accept</button></div></div>
 
 <div id="overlay" class="overlay"><div class="sheet" id="sheet"></div></div>
@@ -4526,7 +4551,7 @@ function tutDone(){if(!S)return;S.tut=null;S.ended=true;S.running=false;S.paused
   $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">Tutorial</p><h2>You're ready for the control room</h2>
     <ul class="rules"><li>▲ ▼ turn generation and flexibility up or down now; arming it makes it switch in by itself when a transformer overloads.</li><li>Remote breakers (squares) operate in a minute; manual switches (circles) need a field crew.</li><li>Different grid supply (Watts This, Volt Face): open the old route first, then close the new one.</li><li>Same grid supply (Ampy Place): close the new route, then open the old one within ${PAR_MAX} minutes.</li><li>Restore customers inside 3 minutes and it only counts as a short interruption.</li><li>Keep the next-loss check green before things go wrong.</li></ul>
-    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../gatekeeper/" target="_top"><b>Gatekeeper</b><span>Ten years deciding who gets connected to Blackout Canyon.</span></a></div>
+    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../gatekeeper/" target="_top"><b>Gatekeeper</b><span>Ten years deciding who gets connected to Blackout Canyon.</span></a><a class="kg-m kg-fc" href="../generation/" target="_top"><b>Firm Capacity</b><span>Keep Blackout Canyon in the green with batteries and flexibility.</span></a></div>
     <div class="go"><button type="button" class="btn" data-tut="again">Replay the demo</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-tut="menu">Start screen</button><button type="button" class="btn primary big" data-tut="career">Start my career</button></span></div>`;
   $('overlay').hidden=false;}
 function tutClick(a){

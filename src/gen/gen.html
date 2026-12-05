@@ -142,6 +142,45 @@
 @media (max-height:900px){.arm{min-height:30px;font-size:12px}}
 @media (max-height:780px){.arm{min-height:26px;font-size:11px}}
 @media (max-width:600px){.coach{top:auto;bottom:12px;font-size:16px}#dbChart{height:200px}.ibtn.txt{min-width:40px;font-size:14px}}
+/* Display mode (a stand or screen) and the end of the demo: slides of the Watts Up games, then the next demo shift */
+.kshow{position:fixed;inset:0;z-index:60;cursor:pointer;color:#fff;background:radial-gradient(circle at 30% 40%,#1d4f8a,#0B1F3A 70%);--ks-sky:#cfe7f7;--ks-grass:#8fc27f;display:grid;place-items:center;padding:clamp(16px,4vw,56px);overflow:auto}
+.kshow[hidden],.ks-s[hidden]{display:none}
+.ks-s{--ks-c:var(--zap);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;width:min(1400px,100%)}
+.ks-art svg{width:100%;height:auto;display:block;border-radius:28px;border:5px solid var(--zap);box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--ks-sky)}
+.ks-eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--zap)}
+.ks-kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ks-c)}
+.ks-h{margin:4px 0 0;font:700 clamp(44px,7vw,110px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.ks-big{margin:10px 0 0;font:700 clamp(30px,4vw,64px)/1 var(--f-display);text-transform:uppercase;color:#fff}.ks-big em{font-style:normal;color:#5fd38d}
+.ks-d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.6vw,24px);line-height:1.45;color:#d6deea;max-width:34em}
+.ks-f{margin:clamp(12px,2vh,22px) 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(15px,1.45vw,22px)}
+.ks-f li{display:flex;gap:10px;align-items:flex-start}.ks-f li::before{content:"";flex:none;width:.8em;height:.8em;margin-top:.3em;border-radius:3px;background:var(--ks-c)}
+.ks-url{margin:clamp(14px,2.4vh,28px) 0 0;font:700 clamp(18px,2vw,30px) var(--f-display);letter-spacing:.02em;color:#c9d3e0}.ks-url b{color:var(--zap)}
+.ks-qr{position:fixed;right:clamp(12px,2.5vw,36px);bottom:clamp(14px,3vh,36px);display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#0B1F3A;border:4px solid var(--zap);border-radius:18px;padding:10px 10px 8px;font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.ks-qr img{width:clamp(90px,10vw,150px);height:auto;display:block}
+.ks-bar{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12)}
+.ks-bar::after{content:"";position:absolute;inset:0;background:var(--zap);transform-origin:left;transform:scaleX(0)}
+.kshow.ks-go .ks-bar::after{animation:ksLoad var(--ks-ms,10000ms) linear both}
+.kshow.ks-go .ks-art{animation:ksPop .8s cubic-bezier(.2,1.2,.4,1) both}
+.kshow.ks-go .ks-txt>*{animation:ksUp .7s both}
+.kshow.ks-go .ks-txt>:nth-child(2){animation-delay:.1s}.kshow.ks-go .ks-txt>:nth-child(3){animation-delay:.2s}.kshow.ks-go .ks-txt>:nth-child(4){animation-delay:.35s}.kshow.ks-go .ks-txt>:nth-child(5){animation-delay:.5s}.kshow.ks-go .ks-txt>:nth-child(6){animation-delay:.65s}
+@keyframes ksLoad{to{transform:scaleX(1)}}
+@keyframes ksPop{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes ksUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ks-ol{stroke:#0B1F3A;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ks-spin{animation:ksSpin 4.5s linear infinite}@keyframes ksSpin{to{transform:rotate(360deg)}}
+.ks-blink{animation:ksBlink 1.4s steps(2,jump-none) infinite}@keyframes ksBlink{50%{opacity:.25}}
+.ks-spark{transform-box:fill-box;transform-origin:center;animation:ksSpark 1.6s ease-in-out infinite}@keyframes ksSpark{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.ks-bob{animation:ksBob 3s ease-in-out infinite}@keyframes ksBob{50%{transform:translateY(-4px)}}
+.ks-flow{stroke-dasharray:6 10;animation:ksFlow 1.2s linear infinite}@keyframes ksFlow{to{stroke-dashoffset:-16}}
+@media (max-width:860px){.ks-s{grid-template-columns:1fr;gap:18px}.ks-art{max-width:520px}.ks-qr{display:none}}
+@media (prefers-reduced-motion:reduce){.kshow *{animation:none!important}.kshow .ks-bar::after{transform:none}}
+/* display mode: no pointer over the running demo, bigger captions, and a note on the menu */
+html.kiosk.demo,html.kiosk.demo *{cursor:none}
+html.kiosk .demo-cap{font-size:clamp(20px,1.9vw,30px)}
+html.kiosk .demo-tag::after{content:" · display mode";font-weight:600;letter-spacing:.08em}
+.dispnote{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--zap);border-radius:12px;color:#fff;font:600 15px var(--f-body)}
+.dispnote[hidden]{display:none}
+.dispnote button{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--zap);color:var(--navy);border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -206,6 +245,7 @@
           <button type="button" class="tab" data-mode="daily"><b>Today's challenge</b><span id="tabDaily">Same faults for everyone today</span></button>
           <button type="button" class="tab" data-mode="free"><b>Free play</b><span>Any day, new faults every game</span></button>
         </div>
+        <p class="dispnote" id="dispNote" hidden>Display mode is on: the demo starts again after a minute with nobody using the screen. <button type="button" id="dispStop">Stop display mode</button></p>
         <button type="button" class="learn" id="learnBtn">▶ New here? Learn to play (2 min)</button>
         <p class="rank" id="rankTxt"></p>
         <div class="achs" id="achs"></div>
@@ -222,7 +262,7 @@
         <div class="ho" id="ho"></div>
         <div class="board"><h2><span id="bdTitle">Top 10</span> <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
         <div class="sync" id="syncBox" hidden></div>
-        <div class="mn-links"><button type="button" class="lnk" id="fbBtn">Send feedback</button><button type="button" class="lnk" id="tutBtn2">Tutorial</button><a class="lnk" href="../" target="_top">More Watts Up games</a></div>
+        <div class="mn-links"><button type="button" class="lnk" id="fbBtn">Send feedback</button><button type="button" class="lnk" id="tutBtn2">Tutorial</button><a class="lnk" href="../" target="_top">More Watts Up games</a><button type="button" class="lnk" id="dispBtn" title="Runs the demo on its own, over and over, through different days, and keeps the screen awake. A tap lets a visitor play. For a stand or screen.">Display mode</button></div>
         <p class="fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every site in this game are made up.</p>
       </div>
     </div>
@@ -256,6 +296,7 @@
 <div class="pausedov" id="pausedOv" hidden><div><b>Paused</b><small>Tap anywhere, or press space, to carry on</small></div></div>
 <div class="coach" id="coach" hidden role="dialog" aria-live="polite"><div class="ck"><span>Tutorial · <span id="coachN"></span></span><button type="button" class="skip" id="coachSkip">Skip tutorial</button></div><div id="coachT"></div><div class="cdo" id="coachDo"></div><div class="row"><button type="button" class="bbtn pri" id="coachNext">Next</button></div></div>
 <div class="gameover" id="gameover" hidden role="alert"><div class="go-band"><p class="go-k">All three transformers have tripped</p><h2>Game over</h2><p class="go-s" id="goSub"></p></div></div>
+%%SLIDES%%
 <div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap">Tap anywhere to play</span></div>
 <div class="count" id="count" hidden><b id="countN">3</b></div>
 <div class="dlg" id="fbDlg" hidden><form id="fbForm">
@@ -1085,7 +1126,7 @@ function startDemo(){if(mode==='count'||mode==='play')return;tutEnd();audio();ne
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCap('start');mode='play';lastFrame=performance.now();speedAcc=0;render(true);
   toast('Demo · '+SC.intro(S),'warn');}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
-function quit(){if(mode!=='play'||!S)return;if(S&&!S.ended)liveSend('quit');if(S.demo||S.gm==='tut'||S.hist.length<30){toMenu();return;}S.ended=true;mode='ending';setPaused(false);showResults(true);}
+function quit(){if(mode!=='play'||!S)return;if(S&&!S.ended)liveSend('quit');if(S.demo||S.gm==='tut'||S.hist.length<30){if(S.demo)displayStop();toMenu();return;}S.ended=true;mode='ending';setPaused(false);showResults(true);}
 
 /* ---------- Results ---------- */
 const GR=[[97,'A','Rock solid','Secure almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the shift.'],
@@ -1108,7 +1149,8 @@ const LESSON={bank:'On the quietest, sunniest days the network runs backwards. B
   jan:'A cold evening peak is where firm capacity runs short. A battery charged earlier in the day, plus armed generation and demand response, covers it without new transformers.',
   heat:'Heat cuts every rating, so the same demand uses more of the network. Flexibility that can be armed for a trip stretches what the derated transformers can securely carry.',
   ev:'The forecast only knows the demand it has seen. New load like electric cars arrives bigger and later than expected, so DSOs keep flexibility armed in reserve rather than trusting the forecast.'};
-function showResults(early){const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=S.over?GR[4]:GR.find(x=>fp>=x[0]);
+function showResults(early){if(S&&S.demo&&!S.slid&&!early){S.slid=true;slidesShow(()=>{if(S&&S.slid)showResults(early);},disp?0:1);return;}
+  const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=S.over?GR[4]:GR.find(x=>fp>=x[0]);
   const tutRun=S.gm==='tut';setPaused(false);$('pausedOv').hidden=true;
   S.final={score:sc,firm:fp,grade:g[1]};
   $('rGrade').textContent=g[1];setTxt('rHead',S.over?'Game over':g[2]);setTxt('rSub',early?'Shift ended early.':S.over?`All three transformers tripped at ${fmtT(S.over.m)}, ${Math.floor((END-S.over.m)/60)} h ${(END-S.over.m)%60} min before the end of the shift.`:g[3]);setTxt('rScore',nf(sc));
@@ -1146,7 +1188,8 @@ function showResults(early){const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','That\'s how it\'s done: act early, cheapest flexibility first, arm what you can, and turn it off when you don\'t need it.');stopDemo();}
   if(tutRun){setTxt('rHead','Tutorial done');}
   setTxt('saveP',`${SC.title} · score ${nf(sc)} · ${fp}% secure`);show('results');mode='results';
-  requestAnimationFrame(drawDebrief);}
+  requestAnimationFrame(drawDebrief);
+  if(disp&&S.demo){clearTimeout(dispTimer);dispTimer=setTimeout(()=>{if(disp&&mode==='results')dispNext();},12000);}}
 
 /* ---------- Scoreboard: shared online through the Losing Control scoreboard (game 'gn'), kept on this device too ---------- */
 // Boards: one per day, for today's challenge (mode gn-daily-YYYY-MM-DD) and free play (gn-free, career scores too).
@@ -1220,6 +1263,33 @@ function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now
   if(mode==='play'&&S&&!S.ended){tutTick();if(!S.paused){speedAcc+=dt*RATE*(S.demo?1:speedMul)*(tut.on&&TUT[tut.i]&&TUT[tut.i].run?.5:1);let k=0;while(speedAcc>=1&&k<12&&!S.ended&&!S.paused){if(S.demo)demoAct();step();speedAcc-=1;k++;tutTick();}}render(false);}
   requestAnimationFrame(frame);}
 
+/* ---------- Slides of the Watts Up games (end of the demo, and display mode between days) ---------- */
+let ksTimer=0,ksI=-1,ksThen=null;
+function slidesShow(then,from){ksThen=then;ksGo(from||0);}
+function ksGo(i){const el=$('kShow');if(!el){ksEnd();return;}const ss=[...el.querySelectorAll('.ks-s')];if(i>=ss.length){ksEnd();return;}
+  ksI=i;el.hidden=false;ss.forEach((x,j)=>{x.hidden=j!==i;});el.classList.remove('ks-go');void el.offsetWidth;el.classList.add('ks-go');
+  const ms=+ss[i].dataset.ms||10000;el.style.setProperty('--ks-ms',ms+'ms');clearTimeout(ksTimer);ksTimer=setTimeout(()=>ksGo(i+1),ms);}
+function ksEnd(){clearTimeout(ksTimer);const el=$('kShow');if(el){el.hidden=true;el.classList.remove('ks-go');}const t=ksThen;ksThen=null;ksI=-1;if(t)t();}
+$('kShow').addEventListener('click',e=>{e.stopPropagation();ksGo(ksI+1);});
+
+/* ---------- Display mode: for a stand or screen. Demo shifts over and over, a different day each time, with the slides
+   between them; keeps the screen awake. A tap during the demo lets a visitor play; after a minute with nobody using the
+   screen it goes back to the demo. ?display (or #demo) opens it. ---------- */
+const DISP_DAYS=['may','storm','jan','match','heat','eclipse'].filter(k=>DAYS[k]);
+let disp=false,dispI=0,dispTimer=0,wake=null,lastTouch=performance.now();
+function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null;});}).catch(()=>{});
+  if(!on&&wake){wake.release();wake=null;}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&disp)keepAwake(true);});
+function displayStart(){disp=true;dispI=0;document.documentElement.classList.add('kiosk');keepAwake(true);$('dispNote').hidden=false;dispNext();}
+function dispNext(){if(!disp)return;clearTimeout(dispTimer);ksThen=null;if(!$('kShow').hidden)ksEnd();$('gameover').hidden=true;$('count').hidden=true;
+  myRow=null;S=null;mode='menu';dayK=DISP_DAYS[dispI++%DISP_DAYS.length];startDemo();}
+function displayStop(){if(!disp)return;disp=false;clearTimeout(dispTimer);document.documentElement.classList.remove('kiosk');keepAwake(false);$('dispNote').hidden=true;}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{lastTouch=performance.now();},true));
+setInterval(()=>{if(!disp||!$('kShow').hidden)return;const idle=performance.now()-lastTouch;
+  if((mode==='menu'||mode==='results')&&idle>60000)dispNext();
+  else if(mode==='play'&&S&&!S.demo&&S.paused&&idle>120000)dispNext();},3000);
+$('dispBtn').addEventListener('click',e=>{e.stopPropagation();displayStart();});
+$('dispStop').addEventListener('click',()=>{displayStop();});
 $('goBtn').addEventListener('click',()=>startGame());
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
 document.addEventListener('pointerdown',e=>{if(mode==='play'&&S&&S.demo&&!e.target.closest('.tools')){e.preventDefault();e.stopPropagation();S=null;mode='menu';startGame();}},true);
@@ -1232,18 +1302,18 @@ $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox'
 $('againBtn').addEventListener('click',()=>{const k=S?S.key:dayK,gm=S&&S.gm==='tut'?'tut':null;dayK=k;S=null;mode='results-x';myRow=null;startGame(gm);});
 $('nextBtn').addEventListener('click',()=>{dayK=$('nextBtn').dataset.day;if($('nextBtn').dataset.career){gmode='career';ls('fc-gen-mode','career');}S=null;mode='results-x';myRow=null;startGame();});
 $('menuBtn').addEventListener('click',()=>{myRow=null;toMenu();});
-$('quitBtn').addEventListener('click',()=>{if(S&&(S.demo||S.gm==='tut')){toMenu();return;}if(confirm('End this shift?'))quit();});
+$('quitBtn').addEventListener('click',()=>{if(S&&(S.demo||S.gm==='tut')){if(S.demo)displayStop();toMenu();return;}if(confirm('End this shift?'))quit();});
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;ls('fc-gen-sound',SND.on?'on':'off');$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
 $('muteBtn').setAttribute('aria-pressed',String(SND.on));
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 window.addEventListener('resize',()=>{lastChart='';if(S)drawChart(true);if(mode==='results'&&S)drawDebrief();});
 window.addEventListener('online',()=>sendPending());
-// opening the page: ?day=storm picks a day, ?play=daily|free|career a mode, ?watch starts the demo, ?learn the tutorial
+// opening the page: ?day=storm picks a day, ?play=daily|free|career a mode, ?watch starts the demo, ?learn the tutorial, ?display display mode
 {const m=Q.get('play')||ls('fc-gen-mode');if(['career','daily','free'].includes(m))gmode=m;const d=Q.get('day');if(DAYS[d]){dayK=d;if(gmode==='career'&&!unlocked(career(),d))gmode='free';}}
 bindHold();toMenu();sendPending();syncQuiet();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
-if(Q.has('watch'))setTimeout(startDemo,300);else if(Q.has('learn'))setTimeout(()=>startGame('tut'),300);
+if(Q.has('display')||/(^|#)demo\b/.test(location.hash))setTimeout(displayStart,300);else if(Q.has('watch'))setTimeout(startDemo,300);else if(Q.has('learn'))setTimeout(()=>startGame('tut'),300);
 // test hook
-window.__gen={DAYS,startDemo,demoAct,get S(){return S;},newGame:(k,gm)=>{dayK=k;newGame(k,gm||'free');mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,toggleArm,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode,zoneOf,limit,
+window.__gen={DAYS,displayStart,displayStop,dispNext,slidesShow,ksGo,get disp(){return disp;},startDemo,demoAct,get S(){return S;},newGame:(k,gm)=>{dayK=k;newGame(k,gm||'free');mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,toggleArm,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode,zoneOf,limit,
   demo:k=>{dayK=k;newGame(k,'free');S.demo=true;mode='play';show(null);},showResults,career,toMenu,startGame,tut,tutTick,tutNext,ACH,streak,bumpStreak,mergeCareer};
 })();
 </script>

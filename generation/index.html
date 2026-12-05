@@ -455,6 +455,45 @@ html.demo .app{padding-bottom:78px}
 @media (max-height:900px){.arm{min-height:30px;font-size:12px}}
 @media (max-height:780px){.arm{min-height:26px;font-size:11px}}
 @media (max-width:600px){.coach{top:auto;bottom:12px;font-size:16px}#dbChart{height:200px}.ibtn.txt{min-width:40px;font-size:14px}}
+/* Display mode (a stand or screen) and the end of the demo: slides of the Watts Up games, then the next demo shift */
+.kshow{position:fixed;inset:0;z-index:60;cursor:pointer;color:#fff;background:radial-gradient(circle at 30% 40%,#1d4f8a,#0B1F3A 70%);--ks-sky:#cfe7f7;--ks-grass:#8fc27f;display:grid;place-items:center;padding:clamp(16px,4vw,56px);overflow:auto}
+.kshow[hidden],.ks-s[hidden]{display:none}
+.ks-s{--ks-c:var(--zap);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center;width:min(1400px,100%)}
+.ks-art svg{width:100%;height:auto;display:block;border-radius:28px;border:5px solid var(--zap);box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--ks-sky)}
+.ks-eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--zap)}
+.ks-kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ks-c)}
+.ks-h{margin:4px 0 0;font:700 clamp(44px,7vw,110px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.ks-big{margin:10px 0 0;font:700 clamp(30px,4vw,64px)/1 var(--f-display);text-transform:uppercase;color:#fff}.ks-big em{font-style:normal;color:#5fd38d}
+.ks-d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.6vw,24px);line-height:1.45;color:#d6deea;max-width:34em}
+.ks-f{margin:clamp(12px,2vh,22px) 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(15px,1.45vw,22px)}
+.ks-f li{display:flex;gap:10px;align-items:flex-start}.ks-f li::before{content:"";flex:none;width:.8em;height:.8em;margin-top:.3em;border-radius:3px;background:var(--ks-c)}
+.ks-url{margin:clamp(14px,2.4vh,28px) 0 0;font:700 clamp(18px,2vw,30px) var(--f-display);letter-spacing:.02em;color:#c9d3e0}.ks-url b{color:var(--zap)}
+.ks-qr{position:fixed;right:clamp(12px,2.5vw,36px);bottom:clamp(14px,3vh,36px);display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#0B1F3A;border:4px solid var(--zap);border-radius:18px;padding:10px 10px 8px;font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.ks-qr img{width:clamp(90px,10vw,150px);height:auto;display:block}
+.ks-bar{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12)}
+.ks-bar::after{content:"";position:absolute;inset:0;background:var(--zap);transform-origin:left;transform:scaleX(0)}
+.kshow.ks-go .ks-bar::after{animation:ksLoad var(--ks-ms,10000ms) linear both}
+.kshow.ks-go .ks-art{animation:ksPop .8s cubic-bezier(.2,1.2,.4,1) both}
+.kshow.ks-go .ks-txt>*{animation:ksUp .7s both}
+.kshow.ks-go .ks-txt>:nth-child(2){animation-delay:.1s}.kshow.ks-go .ks-txt>:nth-child(3){animation-delay:.2s}.kshow.ks-go .ks-txt>:nth-child(4){animation-delay:.35s}.kshow.ks-go .ks-txt>:nth-child(5){animation-delay:.5s}.kshow.ks-go .ks-txt>:nth-child(6){animation-delay:.65s}
+@keyframes ksLoad{to{transform:scaleX(1)}}
+@keyframes ksPop{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes ksUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ks-ol{stroke:#0B1F3A;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ks-spin{animation:ksSpin 4.5s linear infinite}@keyframes ksSpin{to{transform:rotate(360deg)}}
+.ks-blink{animation:ksBlink 1.4s steps(2,jump-none) infinite}@keyframes ksBlink{50%{opacity:.25}}
+.ks-spark{transform-box:fill-box;transform-origin:center;animation:ksSpark 1.6s ease-in-out infinite}@keyframes ksSpark{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.ks-bob{animation:ksBob 3s ease-in-out infinite}@keyframes ksBob{50%{transform:translateY(-4px)}}
+.ks-flow{stroke-dasharray:6 10;animation:ksFlow 1.2s linear infinite}@keyframes ksFlow{to{stroke-dashoffset:-16}}
+@media (max-width:860px){.ks-s{grid-template-columns:1fr;gap:18px}.ks-art{max-width:520px}.ks-qr{display:none}}
+@media (prefers-reduced-motion:reduce){.kshow *{animation:none!important}.kshow .ks-bar::after{transform:none}}
+/* display mode: no pointer over the running demo, bigger captions, and a note on the menu */
+html.kiosk.demo,html.kiosk.demo *{cursor:none}
+html.kiosk .demo-cap{font-size:clamp(20px,1.9vw,30px)}
+html.kiosk .demo-tag::after{content:" · display mode";font-weight:600;letter-spacing:.08em}
+.dispnote{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--zap);border-radius:12px;color:#fff;font:600 15px var(--f-body)}
+.dispnote[hidden]{display:none}
+.dispnote button{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--zap);color:var(--navy);border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -519,6 +558,7 @@ html.demo .app{padding-bottom:78px}
           <button type="button" class="tab" data-mode="daily"><b>Today's challenge</b><span id="tabDaily">Same faults for everyone today</span></button>
           <button type="button" class="tab" data-mode="free"><b>Free play</b><span>Any day, new faults every game</span></button>
         </div>
+        <p class="dispnote" id="dispNote" hidden>Display mode is on: the demo starts again after a minute with nobody using the screen. <button type="button" id="dispStop">Stop display mode</button></p>
         <button type="button" class="learn" id="learnBtn">▶ New here? Learn to play (2 min)</button>
         <p class="rank" id="rankTxt"></p>
         <div class="achs" id="achs"></div>
@@ -535,7 +575,7 @@ html.demo .app{padding-bottom:78px}
         <div class="ho" id="ho"></div>
         <div class="board"><h2><span id="bdTitle">Top 10</span> <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
         <div class="sync" id="syncBox" hidden></div>
-        <div class="mn-links"><button type="button" class="lnk" id="fbBtn">Send feedback</button><button type="button" class="lnk" id="tutBtn2">Tutorial</button><a class="lnk" href="../" target="_top">More Watts Up games</a></div>
+        <div class="mn-links"><button type="button" class="lnk" id="fbBtn">Send feedback</button><button type="button" class="lnk" id="tutBtn2">Tutorial</button><a class="lnk" href="../" target="_top">More Watts Up games</a><button type="button" class="lnk" id="dispBtn" title="Runs the demo on its own, over and over, through different days, and keeps the screen awake. A tap lets a visitor play. For a stand or screen.">Display mode</button></div>
         <p class="fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every site in this game are made up.</p>
       </div>
     </div>
@@ -569,6 +609,179 @@ html.demo .app{padding-bottom:78px}
 <div class="pausedov" id="pausedOv" hidden><div><b>Paused</b><small>Tap anywhere, or press space, to carry on</small></div></div>
 <div class="coach" id="coach" hidden role="dialog" aria-live="polite"><div class="ck"><span>Tutorial · <span id="coachN"></span></span><button type="button" class="skip" id="coachSkip">Skip tutorial</button></div><div id="coachT"></div><div class="cdo" id="coachDo"></div><div class="row"><button type="button" class="bbtn pri" id="coachNext">Next</button></div></div>
 <div class="gameover" id="gameover" hidden role="alert"><div class="go-band"><p class="go-k">All three transformers have tripped</p><h2>Game over</h2><p class="go-s" id="goSub"></p></div></div>
+<div id="kShow" class="kshow" hidden aria-live="polite"><section class="ks-s ks-title" data-ms="9000" hidden><div class="ks-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--ks-sky)"/>
+            <circle cx="60" cy="46" r="22" fill="#FFD23F" class="ks-ol"/>
+            <path d="M0 178 C90 166 170 172 250 168 C320 164 360 170 400 168 V240 H0Z" fill="var(--ks-grass)" class="ks-ol"/>
+            <!-- solar farm -->
+            <g transform="translate(22 150)"><g class="ks-ol"><path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/><path d="M48 22 l12 -22 h40 l-12 22z" fill="#2f5fa8"/></g>
+              <path d="M6 11 h40 M54 11 h40" stroke="#9cc3f0" stroke-width="2"/><path d="M16 22 v10 M36 22 v10 M64 22 v10 M84 22 v10" class="ks-ol"/></g>
+            <!-- wind turbine -->
+            <g transform="translate(150 70)"><path d="M-3 104 L0 24 L3 104Z" fill="#fff" class="ks-ol"/>
+              <g transform="translate(0 24)"><g class="ks-spin ks-s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ks-ol"/></g><circle r="5" fill="#FFD23F" class="ks-ol"/></g></g>
+            <!-- battery -->
+            <g transform="translate(186 138)"><rect x="0" y="6" width="36" height="42" rx="6" fill="#a68bff" class="ks-ol"/><rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ks-ol"/>
+              <path d="M20 13 l-8 15 h7 l-3 13 10 -17 h-7z" fill="#FFD23F" class="ks-ol" stroke-width="2"/></g>
+            <!-- the gauge: firm zone in green -->
+            <g transform="translate(316 116)">
+              <path d="M-62 0 A62 62 0 0 1 62 0" fill="none" stroke="#f6d6d1" stroke-width="18"/>
+              <path d="M-48 -40 A62 62 0 0 1 48 -40" fill="none" stroke="#f5e6c6" stroke-width="18"/>
+              <path d="M-30 -54 A62 62 0 0 1 30 -54" fill="none" stroke="#52b886" stroke-width="18"/>
+              <path d="M-71 0 A71 71 0 0 1 71 0" fill="none" class="ks-ol"/><path d="M-53 0 A53 53 0 0 1 53 0" fill="none" class="ks-ol"/>
+              <g class="ks-bob"><path d="M0 0 L8 -50" stroke="#0B1F3A" stroke-width="5" stroke-linecap="round"/></g><circle r="9" fill="#0B1F3A" class="ks-ol"/>
+              <rect x="-58" y="14" width="116" height="26" rx="6" fill="#0B1F3A" class="ks-ol"/>
+              <text x="0" y="32" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#FFD23F" style="fill:#FFD23F" letter-spacing="1" textLength="96" lengthAdjust="spacingAndGlyphs">IN THE GREEN</text>
+            </g>
+          </svg></div><div class="ks-txt"><p class="ks-eb">Watts Up games</p><h2 class="ks-h">Firm Capacity</h2><p class="ks-big">Keep it in the <em>green</em></p><p class="ks-d">Keep Blackout Canyon inside its firm capacity, so it could lose a transformer and still keep the lights on. Sun, wind and demand swing all day: call on batteries, a gas engine and demand response, curtail solar and wind, and spend as little as you can.</p><p class="ks-url">wattsupelectricity.co.uk<b>/generation</b></p></div></section><section class="ks-s" style="--ks-c:#6fb0ff" data-ms="10000" hidden><div class="ks-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--ks-sky)"/>
+            <!-- big wall screen -->
+            <rect x="40" y="26" width="320" height="128" rx="12" fill="#0B1F3A" class="ks-ol"/>
+            <g fill="none" stroke-width="4" stroke-linecap="round">
+              <path d="M70 60 H330" stroke="#c46ab0"/>
+              <path d="M110 60 V92 M200 60 V92 M290 60 V92" stroke="#5db3d6"/>
+              <path d="M80 98 H140 M170 98 H230 M260 98 H320" stroke="#5db3d6"/>
+              <path d="M140 98 H170" stroke="#5db3d6" stroke-dasharray="3 6"/>
+              <path d="M230 98 H260" stroke="#ff8a55"/>
+              <path d="M100 98 V128 M120 98 V128 M190 98 V128 M210 98 V128 M280 98 V128 M300 98 V128" stroke="#5db3d6"/>
+            </g>
+            <g fill="#fff"><rect x="104" y="72" width="12" height="12" rx="2"/><rect x="194" y="72" width="12" height="12" rx="2"/><rect x="284" y="72" width="12" height="12" rx="2" fill="#ff6b5a" class="ks-blink"/></g>
+            <circle cx="243" cy="98" r="9" fill="#FFD23F" class="ks-spark"/>
+            <text x="54" y="46" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="12" fill="#FFD23F" style="fill:#FFD23F" letter-spacing="1.5" textLength="150" lengthAdjust="spacingAndGlyphs">BLACKOUT CANYON 33 kV</text>
+            <!-- alarm beacon -->
+            <g transform="translate(346 18)"><circle r="16" fill="#ff6b5a" opacity=".35" class="ks-blink"/><path d="M-9 4 a9 9 0 0 1 18 0 v4 h-18z" fill="#ff6b5a" class="ks-ol"/></g>
+            <!-- desk -->
+            <rect x="20" y="178" width="360" height="20" rx="4" fill="#9a6a45" class="ks-ol"/>
+            <rect x="20" y="198" width="360" height="42" fill="#7d5536"/>
+            <!-- monitors -->
+            <rect x="40" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ks-ol"/>
+            <path d="M50 170 l12 -10 10 6 14 -14 14 8" fill="none" stroke="#2f7fd6" stroke-width="3" stroke-linecap="round"/>
+            <rect x="292" y="140" width="70" height="44" rx="6" fill="#e9eef7" class="ks-ol"/>
+            <path d="M302 152 h50 M302 162 h36 M302 172 h44" stroke="#c4352b" stroke-width="3" stroke-linecap="round"/>
+            <!-- engineer -->
+            <g class="ks-bob">
+              <path d="M150 182 c0-34 18-48 50-48 s50 14 50 48z" fill="#2f7fd6" class="ks-ol"/>
+              <path d="M188 136 l12 14 12-14" fill="#fff" class="ks-ol"/>
+              <circle cx="200" cy="104" r="28" fill="#f2c39c" class="ks-ol"/>
+              <path d="M172 98 c0-24 56-24 56 0 c-8-10-48-10-56 0z" fill="#5b3a29" class="ks-ol"/>
+              <circle cx="190" cy="106" r="3.5" fill="#0B1F3A"/><circle cx="210" cy="106" r="3.5" fill="#0B1F3A"/>
+              <path d="M192 118 q8 6 16 0" fill="none" class="ks-ol"/>
+              <!-- headset -->
+              <path d="M170 104 a30 30 0 0 1 60 0" fill="none" stroke="#e9eef7" stroke-width="5"/>
+              <rect x="163" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ks-ol" stroke-width="2"/><rect x="225" y="96" width="12" height="20" rx="5" fill="#FFC928" class="ks-ol" stroke-width="2"/>
+              <path d="M170 116 q2 12 16 11" fill="none" stroke="#e9eef7" stroke-width="3"/><circle cx="187" cy="127" r="3" fill="#e9eef7"/>
+              <!-- arm on the switch -->
+              <path d="M236 160 q20 4 26 18" fill="none" stroke="#2f7fd6" stroke-width="14" stroke-linecap="round"/>
+              <path d="M236 160 q20 4 26 18" fill="none" class="ks-ol" stroke-width="2"/>
+            </g>
+            <!-- mug -->
+            <path d="M120 162 h20 v18 h-20z" fill="#FFD23F" class="ks-ol"/><path d="M140 166 q8 0 8 6 t-8 6" fill="none" class="ks-ol"/>
+            <path d="M126 156 q4 -6 0 -10 M134 156 q4 -6 0 -10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" class="ks-bob"/>
+            <!-- big red/green switch -->
+            <rect x="252" y="168" width="28" height="14" rx="4" fill="#c4352b" class="ks-ol"/>
+          </svg></div><div class="ks-txt"><p class="ks-eb">Also from Watts Up</p><p class="ks-kind">Real-time control room</p><h2 class="ks-h">Losing Control</h2><p class="ks-d">You're the control engineer for Blackout Canyon's network for one shift. Transformers trip, feeders fault, storms roll in and demand peaks at teatime. Switch load between substations, send out field crews, bring in generators and get every customer back on supply. At the end of the shift, the regulator marks your work.</p><ul class="ks-f"><li>Shifts from a quiet Monday to storms and busbar faults</li><li>A daily challenge, a career and a scoreboard</li><li>Faults, field crews and mobile generators</li></ul><p class="ks-url">wattsupelectricity.co.uk<b>/control-room</b></p></div></section><section class="ks-s" style="--ks-c:#ff8a55" data-ms="10000" hidden><div class="ks-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--ks-sky)"/>
+            <circle cx="60" cy="48" r="22" fill="#FFD23F" class="ks-ol"/>
+            <g class="ks-bob"><path d="M268 54c-2-14 18-20 26-10 6-12 26-10 28 4 12-2 16 14 4 16h-50c-9 0-12-6-8-10z" fill="#fff" class="ks-ol"/></g>
+            <!-- hills -->
+            <path d="M0 170 C80 150 140 160 200 166 C270 172 330 150 400 156 V240 H0Z" fill="var(--ks-grass)" class="ks-ol"/>
+            <path d="M0 200 C90 186 180 196 260 204 C320 210 360 198 400 200 V240 H0Z" fill="#6fae63"/>
+            <!-- line + poles -->
+            <path d="M0 84 Q50 96 100 86 Q170 76 220 88 Q280 100 330 86 Q370 78 400 84" fill="none" stroke="#0B1F3A" stroke-width="3"/>
+            <g class="ks-ol" fill="#9a6a45">
+              <rect x="94" y="80" width="10" height="92"/><rect x="214" y="84" width="10" height="88"/><rect x="324" y="80" width="10" height="84"/>
+            </g>
+            <g class="ks-ol"><path d="M82 84 H116 M202 88 H236 M312 84 H346"/></g>
+            <!-- section switch on a pole (square = remote) -->
+            <rect x="207" y="104" width="24" height="18" rx="3" fill="#fff" class="ks-ol"/>
+            <!-- FPI -->
+            <circle cx="99" cy="128" r="9" fill="#FFD23F" class="ks-ol ks-blink"/>
+            <!-- fault spark between poles -->
+            <g transform="translate(276 94)"><path class="ks-spark" d="M0 -26 L8 -6 L26 -10 L10 4 L20 22 L0 10 L-20 22 L-10 4 L-26 -10 L-8 -6Z" fill="#FFD23F" stroke="#dc5a24" stroke-width="3" stroke-linejoin="round"/></g>
+            <!-- crew van -->
+            <g transform="translate(20 170)">
+              <path d="M0 10 h92 l20 18 v20 h-112z" fill="#fff" class="ks-ol"/>
+              <rect x="0" y="30" width="112" height="8" fill="#FFD23F"/>
+              <path d="M92 10 l20 18 h-20z" fill="#bcdcf3" class="ks-ol"/>
+              <rect x="6" y="2" width="22" height="8" rx="3" fill="#FFC928" class="ks-ol"/>
+              <rect x="10" y="4" width="14" height="4" fill="#ff8a55" class="ks-blink"/>
+              <text x="42" y="26" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="12" fill="#0B1F3A" style="fill:#0B1F3A" letter-spacing=".5" textLength="46" lengthAdjust="spacingAndGlyphs">WATTS UP</text>
+              <circle cx="24" cy="50" r="10" fill="#0B1F3A" class="ks-ol"/><circle cx="90" cy="50" r="10" fill="#0B1F3A" class="ks-ol"/>
+              <circle cx="24" cy="50" r="4" fill="#ccd"/><circle cx="90" cy="50" r="4" fill="#ccd"/>
+            </g>
+            <!-- engineer pointing -->
+            <g transform="translate(300 150)">
+              <path d="M-16 66 v-34 c0-12 8-18 16-18 s16 6 16 18 v34z" fill="#ff8a55" class="ks-ol"/>
+              <path d="M-16 40 h32" stroke="#FFD23F" stroke-width="5"/>
+              <circle cx="0" cy="0" r="15" fill="#f2c39c" class="ks-ol"/>
+              <path d="M-18 -4 a18 16 0 0 1 36 0 h4 v5 h-44 v-5z" fill="#FFD23F" class="ks-ol"/>
+              <circle cx="-5" cy="4" r="2.5" fill="#0B1F3A"/><circle cx="5" cy="4" r="2.5" fill="#0B1F3A"/>
+              <path d="M-5 9 q5 4 10 0" fill="none" class="ks-ol" stroke-width="2"/>
+              <path d="M12 24 L34 -4" stroke="#ff8a55" stroke-width="10" stroke-linecap="round"/>
+              <path d="M12 24 L34 -4" class="ks-ol" stroke-width="2"/>
+              <circle cx="36" cy="-7" r="6" fill="#f2c39c" class="ks-ol"/>
+            </g>
+            <!-- clue bubble -->
+            <g transform="translate(130 22)">
+              <path d="M0 0 h84 a8 8 0 0 1 8 8 v20 a8 8 0 0 1 -8 8 h-50 l-10 10 v-10 h-24 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8z" fill="#fff" class="ks-ol"/>
+              <text x="42" y="24" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="13" fill="#0B1F3A" style="fill:#0B1F3A">☎ No power!</text>
+            </g>
+          </svg></div><div class="ks-txt"><p class="ks-eb">Also from Watts Up</p><p class="ks-kind">Fault-finding puzzle</p><h2 class="ks-h">Fault Lines</h2><p class="ks-d">An 11 kV feeder has tripped and locked out, and everyone on it is off. Read the clues (protection flags, fault passage indicators and customer calls), then open and close switches to find the faulted section in as few steps as you can. Isolate it and get everyone else back on.</p><ul class="ks-f"><li>A new puzzle every day, the same for everyone. Share your result grid</li><li>A 30-puzzle career, from trainee to senior control engineer</li><li>Unlimited practice at easy, medium and hard</li></ul><p class="ks-url">wattsupelectricity.co.uk<b>/fault-lines</b></p></div></section><section class="ks-s" style="--ks-c:#52b886" data-ms="10000" hidden><div class="ks-art"><svg viewBox="0 0 400 240" aria-hidden="true">
+            <rect width="400" height="240" fill="var(--ks-sky)"/>
+            <circle cx="350" cy="44" r="20" fill="#FFD23F" class="ks-ol"/>
+            <path d="M0 176 C100 166 180 172 260 168 C320 165 360 170 400 168 V240 H0Z" fill="var(--ks-grass)" class="ks-ol"/>
+            <!-- the gate -->
+            <g>
+              <rect x="40" y="70" width="14" height="112" fill="#9a6a45" class="ks-ol"/>
+              <rect x="126" y="70" width="14" height="112" fill="#9a6a45" class="ks-ol"/>
+              <rect x="30" y="40" width="120" height="30" rx="6" fill="#0B1F3A" class="ks-ol"/>
+              <text x="90" y="61" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="17" fill="#FFD23F" style="fill:#FFD23F" letter-spacing="1.5" textLength="104" lengthAdjust="spacingAndGlyphs">CONNECTIONS</text>
+              <g class="ks-ol" fill="none"><path d="M54 92 H126 M54 120 H126 M54 148 H126 M64 92 V170 M90 92 V170 M116 92 V170"/></g>
+              <circle cx="122" cy="132" r="5" fill="#FFD23F" class="ks-ol"/>
+            </g>
+            <!-- gatekeeper with clipboard -->
+            <g transform="translate(24 132)"><g class="ks-bob">
+              <circle cx="0" cy="0" r="12" fill="#c98f66" class="ks-ol"/>
+              <path d="M-14 -3 a14 12 0 0 1 28 0 h3 v4 h-34 v-4z" fill="#fff" class="ks-ol"/>
+              <path d="M-12 46 v-26 c0-8 6-12 12-12 s12 4 12 12 v26z" fill="#2c8a57" class="ks-ol"/>
+              <rect x="6" y="18" width="14" height="18" rx="2" fill="#fff" class="ks-ol"/>
+            </g></g>
+            <!-- queue -->
+            <!-- solar panel -->
+            <g transform="translate(160 136)">
+              <path d="M0 22 l12 -22 h40 l-12 22z" fill="#2f5fa8" class="ks-ol"/>
+              <path d="M6 11 h40 M25 0 l-12 22 M39 0 l-12 22" stroke="#9cc3f0" stroke-width="2"/>
+              <path d="M16 22 v12 M36 22 v12" class="ks-ol"/>
+              <circle cx="20" cy="28" r="0"/>
+            </g>
+            <!-- wind turbine -->
+            <g transform="translate(236 72)">
+              <path d="M-3 100 L0 22 L3 100Z" fill="#fff" class="ks-ol"/>
+              <g transform="translate(0 22)"><g class="ks-spin ks-s3"><path d="M0 0 L-3 -30 Q0 -33 3 -30Z M0 0 L27 14 Q27 18 23 18Z M0 0 L-24 18 Q-27 15 -25 12Z" fill="#fff" class="ks-ol"/></g><circle r="5" fill="#FFD23F" class="ks-ol"/></g>
+            </g>
+            <!-- battery -->
+            <g transform="translate(262 130)">
+              <rect x="0" y="6" width="36" height="46" rx="6" fill="#a68bff" class="ks-ol"/>
+              <rect x="11" y="0" width="14" height="8" rx="2" fill="#a68bff" class="ks-ol"/>
+              <path d="M20 14 l-8 16 h7 l-3 14 10 -18 h-7z" fill="#FFD23F" class="ks-ol" stroke-width="2"/>
+            </g>
+            <!-- EV charger -->
+            <g transform="translate(308 124)">
+              <rect x="0" y="0" width="26" height="58" rx="6" fill="#e9eef7" class="ks-ol"/>
+              <rect x="5" y="8" width="16" height="12" rx="2" fill="#52b886" class="ks-ol"/>
+              <path d="M26 30 q14 0 14 14 v10" fill="none" class="ks-ol"/>
+            </g>
+            <!-- data centre -->
+            <g transform="translate(350 104)">
+              <rect x="0" y="0" width="44" height="78" rx="4" fill="#3a4a66" class="ks-ol"/>
+              <g fill="#52b886"><rect x="8" y="10" width="28" height="5" class="ks-blink"/><rect x="8" y="24" width="28" height="5"/><rect x="8" y="38" width="28" height="5" class="ks-blink"/><rect x="8" y="52" width="28" height="5"/></g>
+            </g>
+            <!-- waiting dots -->
+            <g fill="#0B1F3A"><circle cx="188" cy="128" r="3"/><circle cx="182" cy="121" r="3.5"/></g>
+            <g transform="translate(140 84)">
+              <path d="M0 0 h64 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-64 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z" fill="#fff" class="ks-ol"/>
+              <text x="32" y="18" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#0B1F3A" style="fill:#0B1F3A">Me next?</text>
+            </g>
+          </svg></div><div class="ks-txt"><p class="ks-eb">Also from Watts Up</p><p class="ks-kind">Ten-year planning game</p><h2 class="ks-h">Gatekeeper</h2><p class="ks-d">Ten years as Blackout Canyon's connections and planning engineer. Solar farms, batteries, EV hubs and data centres all want a connection. Offer firm or flexible terms, reinforce the network or say not yet, and keep the lights on as the queue grows.</p><ul class="ks-f"><li>A report card each year on connections, security, curtailment and cost</li><li>Queue reform, cold winters, storms and a big customer who pulls out</li><li>A new canyon every week, with its own scoreboard</li></ul><p class="ks-url">wattsupelectricity.co.uk<b>/gatekeeper</b></p></div></section><aside class="ks-qr"><img src="../brand/watts-up-qr.svg" alt="" width="150" height="150"><span>Scan to play</span></aside><i class="ks-bar" aria-hidden="true"></i></div>
 <div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap">Tap anywhere to play</span></div>
 <div class="count" id="count" hidden><b id="countN">3</b></div>
 <div class="dlg" id="fbDlg" hidden><form id="fbForm">
@@ -1398,7 +1611,7 @@ function startDemo(){if(mode==='count'||mode==='play')return;tutEnd();audio();ne
   show(null);document.documentElement.classList.add('demo');$('demoBar').hidden=false;demoCapK='';demoCap('start');mode='play';lastFrame=performance.now();speedAcc=0;render(true);
   toast('Demo · '+SC.intro(S),'warn');}
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
-function quit(){if(mode!=='play'||!S)return;if(S&&!S.ended)liveSend('quit');if(S.demo||S.gm==='tut'||S.hist.length<30){toMenu();return;}S.ended=true;mode='ending';setPaused(false);showResults(true);}
+function quit(){if(mode!=='play'||!S)return;if(S&&!S.ended)liveSend('quit');if(S.demo||S.gm==='tut'||S.hist.length<30){if(S.demo)displayStop();toMenu();return;}S.ended=true;mode='ending';setPaused(false);showResults(true);}
 
 /* ---------- Results ---------- */
 const GR=[[97,'A','Rock solid','Secure almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the shift.'],
@@ -1421,7 +1634,8 @@ const LESSON={bank:'On the quietest, sunniest days the network runs backwards. B
   jan:'A cold evening peak is where firm capacity runs short. A battery charged earlier in the day, plus armed generation and demand response, covers it without new transformers.',
   heat:'Heat cuts every rating, so the same demand uses more of the network. Flexibility that can be armed for a trip stretches what the derated transformers can securely carry.',
   ev:'The forecast only knows the demand it has seen. New load like electric cars arrives bigger and later than expected, so DSOs keep flexibility armed in reserve rather than trusting the forecast.'};
-function showResults(early){const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=S.over?GR[4]:GR.find(x=>fp>=x[0]);
+function showResults(early){if(S&&S.demo&&!S.slid&&!early){S.slid=true;slidesShow(()=>{if(S&&S.slid)showResults(early);},disp?0:1);return;}
+  const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=S.over?GR[4]:GR.find(x=>fp>=x[0]);
   const tutRun=S.gm==='tut';setPaused(false);$('pausedOv').hidden=true;
   S.final={score:sc,firm:fp,grade:g[1]};
   $('rGrade').textContent=g[1];setTxt('rHead',S.over?'Game over':g[2]);setTxt('rSub',early?'Shift ended early.':S.over?`All three transformers tripped at ${fmtT(S.over.m)}, ${Math.floor((END-S.over.m)/60)} h ${(END-S.over.m)%60} min before the end of the shift.`:g[3]);setTxt('rScore',nf(sc));
@@ -1459,7 +1673,8 @@ function showResults(early){const tot=S.over?SHIFT:Math.max(1,S.hist.length),fp=
   if(S.demo){setTxt('rHead','Demo complete');setTxt('rSub','That\'s how it\'s done: act early, cheapest flexibility first, arm what you can, and turn it off when you don\'t need it.');stopDemo();}
   if(tutRun){setTxt('rHead','Tutorial done');}
   setTxt('saveP',`${SC.title} · score ${nf(sc)} · ${fp}% secure`);show('results');mode='results';
-  requestAnimationFrame(drawDebrief);}
+  requestAnimationFrame(drawDebrief);
+  if(disp&&S.demo){clearTimeout(dispTimer);dispTimer=setTimeout(()=>{if(disp&&mode==='results')dispNext();},12000);}}
 
 /* ---------- Scoreboard: shared online through the Losing Control scoreboard (game 'gn'), kept on this device too ---------- */
 // Boards: one per day, for today's challenge (mode gn-daily-YYYY-MM-DD) and free play (gn-free, career scores too).
@@ -1533,6 +1748,33 @@ function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||0);lastFrame=now
   if(mode==='play'&&S&&!S.ended){tutTick();if(!S.paused){speedAcc+=dt*RATE*(S.demo?1:speedMul)*(tut.on&&TUT[tut.i]&&TUT[tut.i].run?.5:1);let k=0;while(speedAcc>=1&&k<12&&!S.ended&&!S.paused){if(S.demo)demoAct();step();speedAcc-=1;k++;tutTick();}}render(false);}
   requestAnimationFrame(frame);}
 
+/* ---------- Slides of the Watts Up games (end of the demo, and display mode between days) ---------- */
+let ksTimer=0,ksI=-1,ksThen=null;
+function slidesShow(then,from){ksThen=then;ksGo(from||0);}
+function ksGo(i){const el=$('kShow');if(!el){ksEnd();return;}const ss=[...el.querySelectorAll('.ks-s')];if(i>=ss.length){ksEnd();return;}
+  ksI=i;el.hidden=false;ss.forEach((x,j)=>{x.hidden=j!==i;});el.classList.remove('ks-go');void el.offsetWidth;el.classList.add('ks-go');
+  const ms=+ss[i].dataset.ms||10000;el.style.setProperty('--ks-ms',ms+'ms');clearTimeout(ksTimer);ksTimer=setTimeout(()=>ksGo(i+1),ms);}
+function ksEnd(){clearTimeout(ksTimer);const el=$('kShow');if(el){el.hidden=true;el.classList.remove('ks-go');}const t=ksThen;ksThen=null;ksI=-1;if(t)t();}
+$('kShow').addEventListener('click',e=>{e.stopPropagation();ksGo(ksI+1);});
+
+/* ---------- Display mode: for a stand or screen. Demo shifts over and over, a different day each time, with the slides
+   between them; keeps the screen awake. A tap during the demo lets a visitor play; after a minute with nobody using the
+   screen it goes back to the demo. ?display (or #demo) opens it. ---------- */
+const DISP_DAYS=['may','storm','jan','match','heat','eclipse'].filter(k=>DAYS[k]);
+let disp=false,dispI=0,dispTimer=0,wake=null,lastTouch=performance.now();
+function keepAwake(on){try{if(on&&'wakeLock' in navigator&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null;});}).catch(()=>{});
+  if(!on&&wake){wake.release();wake=null;}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&disp)keepAwake(true);});
+function displayStart(){disp=true;dispI=0;document.documentElement.classList.add('kiosk');keepAwake(true);$('dispNote').hidden=false;dispNext();}
+function dispNext(){if(!disp)return;clearTimeout(dispTimer);ksThen=null;if(!$('kShow').hidden)ksEnd();$('gameover').hidden=true;$('count').hidden=true;
+  myRow=null;S=null;mode='menu';dayK=DISP_DAYS[dispI++%DISP_DAYS.length];startDemo();}
+function displayStop(){if(!disp)return;disp=false;clearTimeout(dispTimer);document.documentElement.classList.remove('kiosk');keepAwake(false);$('dispNote').hidden=true;}
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{lastTouch=performance.now();},true));
+setInterval(()=>{if(!disp||!$('kShow').hidden)return;const idle=performance.now()-lastTouch;
+  if((mode==='menu'||mode==='results')&&idle>60000)dispNext();
+  else if(mode==='play'&&S&&!S.demo&&S.paused&&idle>120000)dispNext();},3000);
+$('dispBtn').addEventListener('click',e=>{e.stopPropagation();displayStart();});
+$('dispStop').addEventListener('click',()=>{displayStop();});
 $('goBtn').addEventListener('click',()=>startGame());
 $('demoBtn').addEventListener('click',e=>{e.stopPropagation();startDemo();});
 document.addEventListener('pointerdown',e=>{if(mode==='play'&&S&&S.demo&&!e.target.closest('.tools')){e.preventDefault();e.stopPropagation();S=null;mode='menu';startGame();}},true);
@@ -1545,18 +1787,18 @@ $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox'
 $('againBtn').addEventListener('click',()=>{const k=S?S.key:dayK,gm=S&&S.gm==='tut'?'tut':null;dayK=k;S=null;mode='results-x';myRow=null;startGame(gm);});
 $('nextBtn').addEventListener('click',()=>{dayK=$('nextBtn').dataset.day;if($('nextBtn').dataset.career){gmode='career';ls('fc-gen-mode','career');}S=null;mode='results-x';myRow=null;startGame();});
 $('menuBtn').addEventListener('click',()=>{myRow=null;toMenu();});
-$('quitBtn').addEventListener('click',()=>{if(S&&(S.demo||S.gm==='tut')){toMenu();return;}if(confirm('End this shift?'))quit();});
+$('quitBtn').addEventListener('click',()=>{if(S&&(S.demo||S.gm==='tut')){if(S.demo)displayStop();toMenu();return;}if(confirm('End this shift?'))quit();});
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;ls('fc-gen-sound',SND.on?'on':'off');$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
 $('muteBtn').setAttribute('aria-pressed',String(SND.on));
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 window.addEventListener('resize',()=>{lastChart='';if(S)drawChart(true);if(mode==='results'&&S)drawDebrief();});
 window.addEventListener('online',()=>sendPending());
-// opening the page: ?day=storm picks a day, ?play=daily|free|career a mode, ?watch starts the demo, ?learn the tutorial
+// opening the page: ?day=storm picks a day, ?play=daily|free|career a mode, ?watch starts the demo, ?learn the tutorial, ?display display mode
 {const m=Q.get('play')||ls('fc-gen-mode');if(['career','daily','free'].includes(m))gmode=m;const d=Q.get('day');if(DAYS[d]){dayK=d;if(gmode==='career'&&!unlocked(career(),d))gmode='free';}}
 bindHold();toMenu();sendPending();syncQuiet();requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
-if(Q.has('watch'))setTimeout(startDemo,300);else if(Q.has('learn'))setTimeout(()=>startGame('tut'),300);
+if(Q.has('display')||/(^|#)demo\b/.test(location.hash))setTimeout(displayStart,300);else if(Q.has('watch'))setTimeout(startDemo,300);else if(Q.has('learn'))setTimeout(()=>startGame('tut'),300);
 // test hook
-window.__gen={DAYS,startDemo,demoAct,get S(){return S;},newGame:(k,gm)=>{dayK=k;newGame(k,gm||'free');mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,toggleArm,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode,zoneOf,limit,
+window.__gen={DAYS,displayStart,displayStop,dispNext,slidesShow,ksGo,get disp(){return disp;},startDemo,demoAct,get S(){return S;},newGame:(k,gm)=>{dayK=k;newGame(k,gm||'free');mode='play';show(null);render(true);},step:n=>{for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},adjust,toggleArm,set:(id,v)=>{S.val[id]=v;},score:scoreNow,forecast,mode:()=>mode,zoneOf,limit,
   demo:k=>{dayK=k;newGame(k,'free');S.demo=true;mode='play';show(null);},showResults,career,toMenu,startGame,tut,tutTick,tutNext,ACH,streak,bumpStreak,mergeCareer};
 })();
 </script>

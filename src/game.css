@@ -1046,7 +1046,7 @@ html.kiosk .home-btn{display:none!important}
 .kg-art svg{width:100%;height:auto;display:block;border-radius:28px;border:5px solid #FFD23F;box-shadow:0 20px 60px rgba(0,0,0,.35);background:var(--kg-sky)}
 .kg-eb{margin:0;font:700 clamp(13px,1.4vw,20px) var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:#FFD23F}
 .kg-kind{margin:10px 0 0;font:700 clamp(14px,1.5vw,22px) var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--kg-c)}
-.kg-fl{--kg-c:#ff8a55}.kg-gk{--kg-c:#52b886}
+.kg-fl{--kg-c:#ff8a55}.kg-gk{--kg-c:#52b886}.kg-fc{--kg-c:#5fd38d}
 .kg-h{margin:4px 0 0;font:700 clamp(44px,7vw,110px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:#fff}
 .kg-d{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(16px,1.6vw,24px);line-height:1.45;color:#d6deea;max-width:34em}
 .kg-f{margin:clamp(12px,2vh,22px) 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(15px,1.45vw,22px);color:#fff}
@@ -1069,12 +1069,14 @@ html.kiosk .home-btn{display:none!important}
 @keyframes kgBlink{50%{opacity:.25}}
 .kg-spark{transform-box:fill-box;transform-origin:center;animation:kgSpark 1.6s ease-in-out infinite}
 @keyframes kgSpark{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.kg-flow{stroke-dasharray:6 10;animation:kgFlow 1.2s linear infinite}
+@keyframes kgFlow{to{stroke-dashoffset:-16}}
 .kg-bob{animation:kgBob 3s ease-in-out infinite}
 @keyframes kgBob{50%{transform:translateY(-4px)}}
 @media (max-width:860px){.kg-s{grid-template-columns:1fr;gap:18px}.kg-art{max-width:520px}.kg-qr{display:none}}
 @media (prefers-reduced-motion:reduce){.k-games *{animation:none!important}.k-games .kg-bar::after{transform:none}}
 /* end of the tutorial: the other two games */
-.kg-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.kg-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 4px}
 .kg-more .eyebrow{grid-column:1/-1;margin:0}
 .kg-m{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sunk);text-decoration:none;color:var(--ink)}
 .kg-m b{display:flex;align-items:center;gap:8px}.kg-m b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--kg-c)}
