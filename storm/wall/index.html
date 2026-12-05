@@ -3271,7 +3271,10 @@ setInterval(()=>{TK=TK.filter(x=>Date.now()-x.t<600000);if(!TK.length){$('ticker
 
 /* ---------- Today's totals (anonymous play records, scoreboard version 31) ---------- */
 let DAY=null,dayAt=0;
-async function fetchDay(){dayAt=Date.now();try{const j=await fetchJ(SB(Q)+'?game=day&day='+todayKey());if(j&&j.ok&&j.stats){DAY=j.stats;drawDay();}}catch(e){}}
+// dayOk: false once the scoreboard has answered without totals (older than version 31), so the attract loop skips the panel
+let dayOk=null;
+async function fetchDay(){dayAt=Date.now();try{const j=await fetchJ(SB(Q)+'?game=day&day='+todayKey());dayOk=!!(j&&j.ok&&j.stats);if(dayOk)DAY=j.stats;drawDay();
+  if(!dayOk&&attOn&&ATT[attI][0]==='attDay')attPanel(0);}catch(e){}}
 function dayHtml(){const d=DAY;if(!d)return'<h2>Today at the stand</h2><p class="sub">Loading… (needs scoreboard version 31)</p>';
   const games=d.se.games+d.pc.games,fl=d.se.secure+d.se.dynamic,sp=fl?Math.round(d.se.secure/fl*100):50;
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -3293,15 +3296,16 @@ $('dayOv').addEventListener('click',()=>{$('dayOv').hidden=true;});
 const ATT=[['attDemo',50],['attHow',18],['attDay',22]];let attOn=false,attI=0,attAt=0,idleSince=Date.now(),demoG='pc';
 const demoUrl=g=>location.protocol==='file:'?(g==='pc'?'power-cut-exhibition.html':'storm-day-exhibition.html')+'?autodemo':(g==='pc'?'../../powercut/':'../')+'?autodemo';
 function qrInto(id,g){try{const q=qrcode(0,'M');q.addData(GAME_URL[g]+'?room='+ROOM);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){}}
-function attPanel(i){attI=i;attAt=Date.now();ATT.forEach(([id])=>{$(id).hidden=true;});const id=ATT[i][0];$(id).hidden=false;
+function attPanel(i){if(ATT[i][0]==='attDay'&&(!DAY||!(DAY.se.games+DAY.pc.games)))i=0;// no games yet, or a scoreboard older than v31: skip to the demo
+  attI=i;attAt=Date.now();ATT.forEach(([id])=>{$(id).hidden=true;});const id=ATT[i][0];$(id).hidden=false;
   const fr=$('attFrame');fr.innerHTML='';
   if(id==='attDemo'){demoG=demoG==='pc'?'se':'pc';$('attDemoH').textContent=demoG==='pc'?'Power Cut':'Storm Day';const f=document.createElement('iframe');f.src=demoUrl(demoG);f.title='Demo';f.setAttribute('tabindex','-1');fr.appendChild(f);fitDemo();}
   if(id==='attHow'){qrInto('hwQrSe','se');qrInto('hwQrPc','pc');}
-  if(id==='attDay'){fetchDay();$('attLb').innerHTML=`<section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol>${$('lbSe').innerHTML}</ol></section><section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol>${$('lbPc').innerHTML}</ol></section>`;}}
+  if(id==='attDay'){drawDay();fetchDay();$('attLb').innerHTML=`<section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol>${$('lbSe').innerHTML}</ol></section><section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol>${$('lbPc').innerHTML}</ol></section>`;}}
 function fitDemo(){const fr=$('attFrame'),f=fr.querySelector('iframe');if(!f)return;const w=fr.clientWidth,h=fr.clientHeight,k=Math.min(w/1920,h/1080);
   f.style.transform=`translate(${(w-1920*k)/2}px,${(h-1080*k)/2}px) scale(${k})`;}
 addEventListener('resize',fitDemo);
-function attStart(){if(attOn)return;attOn=true;$('wbody').hidden=true;$('att').hidden=false;if(Date.now()-LB.at>30000)fetchBoards();attPanel(0);}
+function attStart(){if(attOn)return;attOn=true;if(dayOk!==true)fetchDay();$('wbody').hidden=true;$('att').hidden=false;if(Date.now()-LB.at>30000)fetchBoards();attPanel(0);}
 function attStop(){if(!attOn)return;attOn=false;$('att').hidden=true;$('attFrame').innerHTML='';if(!HOST)$('wbody').hidden=false;idleSince=Date.now();render();}
 setInterval(()=>{const idle=!HOST&&race.state!=='open'&&!raceOn()&&shown().length===0&&!Q.has('noattract');
   if(!idle){idleSince=Date.now();if(attOn)attStop();return;}
