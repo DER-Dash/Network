@@ -1,5 +1,9 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 32: Dual Circuit, two-player Losing Control ('dc'). A relay for two screens in a 4-letter room (type 'relay':
+ *   each player posts their messages and gets the other's back; the control engineer posts snapshots of the shift for
+ *   the fault-setter), room look-ups (GET ?game=dc&room=ABCD), and a fault-setter scoreboard on a 'Dual Circuit scores'
+ *   tab (type 'score'; GET ?game=dc&board=1). The relay lives in the script cache only and skips the lock. See dcRelay_.
  * Version 31: exhibition extras. Storm Day and Power Cut scores carry a level (easy x0.8, normal, pro x1.2) in a new
  *   Level column; anonymous play records ('play', an 'Exhibition plays' tab, no names); opt-in flexibility sign-ups
  *   ('interest', a 'Flexibility interest' tab, only with consent ticked); and day totals for the wall (GET ?game=day).
@@ -72,7 +76,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 31;
+const VERSION = 32;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -513,6 +517,68 @@ function coPost_(d) {
   return json_({ ok: false, error: 'action' });
 }
 
+/* ---------- Dual Circuit, two-player Losing Control (version 32) ----------
+ * The same logic as dcCore in src/duel.js (which runs it in the browser for two-tab testing): keep them in step.
+ * Each room has a box per role ('dcb:ROOM:ce', 'dcb:ROOM:fs') written only by that player: name, last seen and their
+ * last 40 messages, each numbered n (rising). A post adds the sender's new messages and returns the other player's
+ * messages after 'ack'. The room's settings ('dcc:ROOM') are set by the player who made it; the control engineer's
+ * snapshot ('dcs:ROOM') goes back to the fault-setter. A role is taken while its device was seen in the last 15 s.
+ */
+const DC_TTL = 21600, DC_TAKEN = 15000, DC_SHIFTS = ['storm', 'snow', 'jan'], DC_BUDGETS = { 8: 1, 12: 1, 16: 1 }, DC_SHEET = 'Dual Circuit scores';
+const dcName_ = s => String(s || '').replace(/[^\p{L}\p{N} '_.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function dcCfgClean_(c, id) {
+  const n = v => Math.round(Number(v)) || 0;
+  return { by: id, key: DC_SHIFTS.indexOf(c.key) >= 0 ? c.key : DC_SHIFTS[0], seed: n(c.seed) | 0, mode: c.mode === 'trainer' ? 'trainer' : 'versus',
+    budget: DC_BUDGETS[n(c.budget)] ? n(c.budget) : 12, first: c.first === 'fs' ? 'fs' : 'ce', g: Math.max(1, n(c.g) || 1) };
+}
+function dcRead_(C, k) { try { return JSON.parse(C.get(k) || 'null'); } catch (e) { return null; } }
+function dcRelay_(d, now) {
+  const C = seCache_(), room = String(d.room || ''), role = String(d.role || ''), id = String(d.id || '');
+  now = now || Date.now();
+  if (!/^[A-Z]{4}$/.test(room)) return { ok: false, error: 'room' };
+  if (role !== 'ce' && role !== 'fs') return { ok: false, error: 'role' };
+  if (!/^[a-z0-9]{6,20}$/.test(id)) return { ok: false, error: 'id' };
+  const bk = 'dcb:' + room + ':' + role;
+  let b = dcRead_(C, bk);
+  if (b && b.id !== id && now - (b.seen || 0) < DC_TAKEN) return { ok: false, error: 'taken' };
+  if (!b || b.id !== id) b = { id: id, msgs: [], top: 0 };
+  b.name = dcName_(d.name); b.seen = now;
+  (Array.isArray(d.msgs) ? d.msgs : []).slice(0, 20).forEach(x => { const n = Number(x && x.n); if (!(n > b.top) || JSON.stringify(x).length > 80000) return; b.top = n; b.msgs.push(x); });
+  b.msgs = b.msgs.slice(-40); let js = JSON.stringify(b); while (js.length > 90000 && b.msgs.length) { b.msgs.shift(); js = JSON.stringify(b); }
+  C.put(bk, js, DC_TTL);
+  let cfg = dcRead_(C, 'dcc:' + room);
+  if (d.cfg && typeof d.cfg === 'object' && (!cfg || cfg.by === id)) { cfg = dcCfgClean_(d.cfg, id); C.put('dcc:' + room, JSON.stringify(cfg), DC_TTL); }
+  if (role === 'ce' && typeof d.snap === 'string' && d.snap.length <= 95000) C.put('dcs:' + room, d.snap, DC_TTL);
+  const o = dcRead_(C, 'dcb:' + room + ':' + (role === 'ce' ? 'fs' : 'ce')), ack = Number(d.ack) || 0;
+  const r = { ok: true, now: now, cfg: cfg, other: o ? { name: o.name, seen: o.seen, msgs: o.msgs.filter(x => x.n > ack) } : null };
+  if (role === 'fs') r.snap = C.get('dcs:' + room) || null;
+  return r;
+}
+function dcInfo_(room, now) {
+  const C = seCache_();now = now || Date.now();
+  if (!/^[A-Z]{4}$/.test(room)) return { ok: false, error: 'room' };
+  const who = r => { const b = dcRead_(C, 'dcb:' + room + ':' + r); return b ? { name: b.name, seen: b.seen, id: b.id } : null; };
+  return { ok: true, now: now, cfg: dcRead_(C, 'dcc:' + room), ce: who('ce'), fs: who('fs') };
+}
+function dcSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();let sh = ss.getSheetByName(DC_SHEET);
+  if (!sh) { sh = ss.insertSheet(DC_SHEET); sh.appendRow(['Submitted', 'Name', 'Score', 'Shift', 'Budget', 'Customer minutes lost', 'Transformers lost', 'Id', 'Site']); sh.setFrozenRows(1); }
+  return sh;
+}
+function dcRows_() {
+  const sh = dcSheet_(), n = sh.getLastRow();if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 9).getValues().map(r => ({ name: String(r[1]), score: Number(r[2]) || 0, key: String(r[3]), budget: Number(r[4]) || 0, id: String(r[7]) }));
+}
+function dcBoard_() { return dcRows_().sort((a, b) => b.score - a.score).slice(0, 20).map(r => ({ name: r.name, score: r.score, key: r.key, budget: r.budget })); }
+function dcScore_(d) {
+  if (SE_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
+  const name = dcName_(d.name), id = String(d.id || ''), score = Math.round(Number(d.score));
+  if (name.length < 2 || rude_(name)) return json_({ ok: false, error: 'name' });
+  if (!/^[a-z0-9]{6,24}$/.test(id) || !(score >= 0 && score <= 500000) || DC_SHIFTS.indexOf(d.key) < 0 || !DC_BUDGETS[Number(d.budget)]) return json_({ ok: false, error: 'Invalid score' });
+  if (!dcRows_().some(r => r.id === id)) dcSheet_().appendRow([new Date(), name, score, d.key, Number(d.budget), Math.max(0, Math.round(Number(d.cml)) || 0), Math.max(0, Math.round(Number(d.tx)) || 0), id, String(d.site || '').toLowerCase()]);
+  return json_({ ok: true, version: VERSION, scores: dcBoard_() });
+}
+
 /* ---------- Power Cut, the switching exhibition game (version 30) ----------
  * A stormy evening, 16:00 to 21:00 (300 minutes), on twelve sections with 11,300 homes. The game sends the customer
  * minutes supplied and lost, the penalty points (closing onto faults, overload trips, priority customers left off) and
@@ -620,6 +686,10 @@ function doGet(e) {
   if (p.game === 'day') {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || '')) ? String(p.day) : londonDay_();
     return json_({ ok: true, version: VERSION, stats: dayStats_(day) });
+  }
+  if (p.game === 'dc') {
+    if (p.board) return json_({ ok: true, version: VERSION, scores: dcBoard_() });
+    return json_(dcInfo_(String(p.room || '')));
   }
   if (p.game === 'se' && p.coop) {
     const room = String(p.coop);
@@ -843,6 +913,7 @@ function doPost(e) {
   let d0 = null;
   try { d0 = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { d0 = null; }
   if (d0 && d0.game === 'se' && d0.type === 'coop') return coPost_(d0);
+  if (d0 && d0.game === 'dc' && d0.type === 'relay') return json_(dcRelay_(d0));
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -854,6 +925,7 @@ function doPost(e) {
     if (d.game === 'se' && d.type === 'race') return seRaceSet_(d);
     if (d.game === 'se') return sePost_(d);
     if (d.game === 'pc') return pcPost_(d);
+    if (d.game === 'dc' && d.type === 'score') return dcScore_(d);
     if (HOME_SITES.indexOf(String(d.site || '').toLowerCase()) < 0) return json_({ ok: false, error: 'site' });
     if (d.type === 'career') return careerSync_(d);
     // Letters, numbers, spaces and a little punctuation only. This also stops

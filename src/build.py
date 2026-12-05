@@ -21,6 +21,8 @@ rd=lambda f:open(os.path.join(HERE,f),encoding='utf-8').read()
 def wr(rel,txt):
     p=os.path.join(ROOT,rel);os.makedirs(os.path.dirname(p),exist_ok=True);open(p,'w',encoding='utf-8').write(txt);print('built',rel,len(txt))
 base=rd('base-head.html');body=rd('body.html');js=rd('game.js');css=rd('game.css');pwa=rd('pwa.html')
+# Dual Circuit (two players, src/duel.js and duel.css): goes inside the game's scope, just before the page starts
+assert js.count('/*%%DUEL%%*/')==1;js=js.replace('/*%%DUEL%%*/',rd('duel.js'));css=css+rd('duel.css')
 assert js.count("const FORCE_GAME='';")==1
 
 def standalone(game=None):
@@ -97,6 +99,8 @@ img{{max-width:100%}}
 for game,name in [('cr','control-room'),('fc','generation')]:
     wr(f'build/{name}.html',standalone(game))
 wr('control-room/index.html',page('cr',standalone()))
+# the QR code library for the Dual Circuit waiting room: loaded only there
+for _d in ('control-room','build'):wr(_d+'/dc-qr.js',rd(os.path.join('storm','lib','qrcode.js')))
 
 def redirect(target,title):
     return f'''<!doctype html>

@@ -1,0 +1,125 @@
+
+/* ---------- Dual Circuit (src/duel.js): the lobby, the fault-setter's screen and the debrief ---------- */
+.start-ov .dc-lobby{max-width:1100px}
+.start-ov .dc-name{display:flex;align-items:center;gap:12px;font:700 16px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--smut);margin:6px 0 4px}
+.start-ov .dc-lobby input{font:600 18px var(--f-body);padding:10px 12px;border-radius:10px;border:2px solid var(--sline);background:var(--sn2);color:#fff;min-width:0}
+.start-ov .dc-lobby input:focus{outline:none;border-color:var(--szap)}
+.start-ov .dc-msg{min-height:1.4em;color:var(--szap);font-weight:600;margin:6px 0 10px}
+.start-ov .dc-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.start-ov .dc-cols{grid-template-columns:1fr}}
+.start-ov .dc-box{background:rgba(255,255,255,.05);border:1px solid var(--sline);border-radius:14px;padding:16px 18px;color:var(--smut)}
+.start-ov .dc-box h3{margin:0 0 8px}
+.start-ov .dc-box .btn.big{margin-top:16px;font:700 22px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border-radius:12px;padding:12px 26px}
+.dc-q{margin:12px 0 6px;font:700 13px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.start-ov .dc-q{color:var(--smut)}
+.dc-seg{display:flex;flex-wrap:wrap;gap:8px}
+.dc-seg button{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px;border-radius:10px;border:2px solid var(--rule);background:var(--sunk);color:var(--ink);cursor:pointer;font:inherit}
+.dc-seg button b{font:700 16px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.dc-seg button span{font-size:12.5px;color:var(--muted);line-height:1.25}
+.dc-seg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.start-ov .dc-seg button{background:var(--sn2);border-color:var(--sline);color:#fff}
+.start-ov .dc-seg button span{color:var(--smut)}
+.start-ov .dc-seg button[aria-pressed="true"]{border-color:var(--szap);background:#1f3b63;box-shadow:none}
+.start-ov .dc-seg button[aria-pressed="true"] b{color:var(--szap)}
+.start-ov .dc-join{display:flex;gap:10px}
+.start-ov .dc-join input{width:7.5em;font:700 30px var(--f-mono,monospace);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.dc-tab{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.dc-tab th,.dc-tab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.start-ov .dc-tab th,.start-ov .dc-tab td{border-color:var(--sline);color:var(--smut)}.start-ov .dc-tab b{color:#fff}
+/* waiting room */
+.start-ov .dc-room{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--sline);border-radius:16px;padding:18px 22px;color:var(--smut)}
+.start-ov .dc-code{margin:0;font:700 clamp(64px,10vw,120px)/1 var(--f-mono,monospace);letter-spacing:.18em;color:var(--szap)}
+.start-ov .dc-url{margin:4px 0 8px;font-family:var(--f-mono,monospace);font-size:14px;color:#fff;overflow-wrap:anywhere}
+.start-ov .dc-qr{width:min(220px,40vw);aspect-ratio:1;background:#fff;border-radius:12px;padding:6px}
+.start-ov .dc-qr:empty{background:rgba(255,255,255,.08)}
+.start-ov .dc-qr svg{width:100%;height:100%;display:block}
+@media (max-width:640px){.start-ov .dc-room{grid-template-columns:1fr}.start-ov .dc-qr{justify-self:center}}
+.dc-who{list-style:none;padding:0;margin:16px 0 6px;display:grid;gap:8px}
+.dc-who li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;border:1px solid var(--sline);background:rgba(255,255,255,.04);color:#fff;font-size:17px}
+.dc-who .dc-st{color:var(--smut);font:600 14px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.dc-dot{width:12px;height:12px;border-radius:50%;background:#6b7a93}
+.dc-who li.on .dc-dot{background:#5fd38d;box-shadow:0 0 0 4px rgba(95,211,141,.2)}
+.dc-sum{color:var(--smut);margin:6px 0 0}
+/* the line under the header */
+.dc-bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:5px 16px;font-size:13px;background:var(--sunk);border-top:1px solid var(--rule);color:var(--ink)}
+.dc-bar[hidden]{display:none}
+.dc-bar .dc-b-t b{font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.dc-bar.note .dc-b-m{font-weight:600}
+.dc-bar.away{background:var(--warn-bg,#fff4d6)}.dc-bar.away .dc-b-m{font-weight:700;color:var(--warn)}
+html.dc-ce #newBtn,html.dc-ce #boardBtn,html.dc-ce #hdrOther,html.dc-ce #planToast[hidden]{display:none}
+.dc-toast{position:fixed;z-index:40;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--brand,#0B1F3A);color:#fff;border:2px solid var(--zap,#FFD23F);border-radius:999px;padding:8px 18px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.dc-toast[hidden]{display:none}
+/* the fault-setter's screen: the diagram is for looking and picking targets only */
+html.dc-fs #barCtl,html.dc-fs #barMore,html.dc-fs #banner,html.dc-fs #pInsp,html.dc-fs #pSec,html.dc-fs #pAhead,html.dc-fs #pLog,html.dc-fs #pCalls,html.dc-fs #qp,html.dc-fs #tip,html.dc-fs #coach,html.dc-fs #dCtl,html.dc-fs #planBox,html.dc-fs #alSheet{display:none!important}
+html.dc-fs .p-duel{grid-area:duel;--pc:var(--zap,#FFD23F)}
+html.dc-fs #mimic .hit{cursor:crosshair}
+#mimic .hit.dc-tgt{fill:rgba(255,201,40,.28);stroke:#FFC928;stroke-width:3}
+.p-duel{display:flex;flex-direction:column;gap:8px}
+.dc-pips{display:flex;flex-wrap:wrap;gap:4px}
+.dc-pips i{width:16px;height:16px;border-radius:4px;background:var(--sunk);border:1px solid var(--rule)}
+.dc-pips i.on{background:#FFC928;border-color:#c79600}
+.dc-stat{margin:0;font-size:14px}.dc-warn{color:var(--warn);font-weight:700}
+.dc-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule)}
+.dc-tabs button{flex:1;padding:7px 8px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:700 14px var(--f-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.dc-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:#FFC928}
+.dc-hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dc-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:9px 10px;border-radius:10px;border:2px solid var(--rule);border-top:5px solid #FFC928;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:118px}
+.dc-card:hover{border-color:var(--accent);border-top-color:#FFC928}
+.dc-card.no{opacity:.55;border-top-color:var(--rule)}
+.dc-c-top{display:flex;justify-content:space-between;gap:6px;align-items:start}
+.dc-c-top b{font:700 15px/1.1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.dc-cost{flex:none;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#FFC928;color:#0B1F3A;font:700 14px var(--f-display)}
+.dc-c-d{font-size:12.5px;line-height:1.3;color:var(--muted);flex:1}
+.dc-c-st{font-size:11.5px;color:var(--muted);font-weight:600}
+.dc-play{display:flex;flex-direction:column;gap:4px}
+.dc-pl-h{margin:0;display:flex;gap:8px;align-items:center}.dc-pl-h b{font:700 19px var(--f-display);letter-spacing:.03em;text-transform:uppercase}
+.dc-pl-d{margin:0;color:var(--muted);font-size:13.5px}
+.dc-tg{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow-y:auto}
+.dc-tg button{padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--sunk);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.dc-tg button[aria-pressed="true"]{border-color:#c79600;background:#FFC928;color:#0B1F3A;font-weight:700}
+.dc-tg button.no{opacity:.5}
+.dc-opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.dc-opts .dc-seg button{flex:1 1 90px;padding:6px 10px}.dc-opts .dc-seg button b{font-size:14px}
+.dc-why{margin:4px 0 0;color:var(--alarm);font-weight:600;font-size:13.5px}
+.dc-go{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;position:sticky;bottom:-8px;background:var(--panel);padding:8px 0}
+.dc-played,.dc-feed,.dc-truth{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px}
+.dc-played li,.dc-feed li,.dc-truth li{padding:5px 8px;border-radius:6px;background:var(--sunk)}
+.dc-feed{max-height:420px;overflow-y:auto}
+.dc-feed li.alarm{border-left:4px solid var(--alarm)}.dc-feed li.warn{border-left:4px solid var(--warn)}.dc-feed li.ok{border-left:4px solid var(--ok)}
+.dc-truth li.hid{border-left:4px solid #FFC928}.dc-truth li.soon{border-left:4px solid var(--accent)}.dc-truth li.trap{border-left:4px solid var(--hv)}
+.dc-t{font-family:var(--f-mono,monospace);font-size:12px;color:var(--muted);margin-right:4px}
+.dc-none{color:var(--muted);font-size:13.5px}
+.dc-trainer{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--rule);padding-top:8px}
+.dc-trainer[hidden]{display:none}
+.dc-note{display:flex;gap:6px;flex:1 1 240px}.dc-note input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--sunk);color:var(--ink);font:inherit}
+@media (max-width:920px){html.dc-fs .desk{grid-template-areas:"duel" "mimic" "alarm"!important;grid-template-columns:minmax(0,1fr)}}
+/* phones: the cards in a tray along the bottom, the diagram one substation at a time above it */
+@media (max-width:700px), (max-height:500px) and (orientation:landscape){
+  html.dc-fs .p-duel{position:fixed;z-index:13;left:0;right:0;bottom:0;margin:0;border-radius:14px 14px 0 0;max-height:46vh;overflow-y:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3);border-top:3px solid #FFC928}
+  html.dc-fs .p-duel.picking{max-height:62vh}
+  html.dc-fs main.desk{padding-bottom:48vh}
+  html.dc-fs .dc-hand{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:4px}
+  html.dc-fs .dc-card{flex:0 0 46%;scroll-snap-align:start;min-height:108px}
+  .dc-pips i{width:12px;height:12px}
+}
+/* the debrief */
+.start-ov .dc-deb h2.dc-h{margin:0 0 14px;font:700 clamp(30px,4vw,52px)/1 var(--f-display);text-transform:uppercase;color:#fff}
+.start-ov .dc-deb h3{margin:22px 0 8px}
+.start-ov .dc-scores{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.start-ov .dc-scores>div{background:rgba(255,255,255,.06);border:1px solid var(--sline);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;color:var(--smut)}
+.start-ov .dc-scores b{font:700 52px/1.05 var(--f-display);color:#fff}.start-ov .dc-scores .fs b{color:var(--szap)}
+.start-ov .dc-scores span{font:700 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+@media (max-width:640px){.start-ov .dc-scores{grid-template-columns:1fr}}
+.start-ov .dc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+.start-ov .dc-stats div{background:rgba(255,255,255,.04);border:1px solid var(--sline);border-radius:10px;padding:8px 12px}
+.start-ov .dc-stats dt{font-size:12.5px;color:var(--smut)}.start-ov .dc-stats dd{margin:2px 0 0;font:700 20px var(--f-display);color:#fff}
+.start-ov .dc-filter{margin-bottom:8px}.start-ov .dc-filter button{flex:0 1 auto}
+.start-ov .dc-tl{list-style:none;padding:0;margin:0;max-height:60vh;overflow-y:auto;border:1px solid var(--sline);border-radius:12px}
+.start-ov .dc-tl li{display:grid;grid-template-columns:52px 72px 1fr;gap:8px;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--smut);font-size:14px}
+.start-ov .dc-tl .dc-t{color:#fff}.start-ov .dc-tl .dc-k{font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase}
+.start-ov .dc-tl .k-card{background:rgba(255,201,40,.12)}.start-ov .dc-tl .k-card .dc-k{color:var(--szap)}
+.start-ov .dc-tl .k-note{background:rgba(111,176,255,.14)}.start-ov .dc-tl .k-act span:last-child{color:#fff}.start-ov .dc-tl .k-alarm .dc-k{color:#ff8a7a}
+.start-ov .dc-board{margin-top:18px;background:rgba(255,255,255,.05);border:1px solid var(--sline);border-radius:14px;padding:12px 18px;color:var(--smut)}
+.start-ov .dc-bd{margin:0;padding-left:1.6em}.start-ov .dc-bd li{padding:3px 0}.start-ov .dc-bd li span+span{margin-left:10px;font-size:13px}.start-ov .dc-bd li b{float:right;color:#fff}
+.start-ov .dc-bd li.me span:first-child{color:var(--szap);font-weight:700}
+.start-ov .go{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;margin-top:20px}

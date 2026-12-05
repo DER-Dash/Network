@@ -623,6 +623,7 @@ const MQ=matchMedia('(max-width: 700px), (max-height: 500px) and (orientation: l
 let S=null,speed=1,autoPause=true,chosen=ls('day')||CFG.def,mode=ls('mode')||'daily',acc=0,lastFrame=performance.now(),lastChart=0,logDirty=true,queued=[];
 if(!SCENARIOS[chosen])chosen='mesh';if(mode!=='daily'&&mode!=='free')mode='daily';
 let tipsOn=ls('tips')!=='off',zoomed=true;
+let DC_HOOK=null,DC_VIEW=false;// Dual Circuit (src/duel.js): a hook on the control engineer's screen; DC_VIEW on the fault-setter's, which only draws
 
 /* ---------- Sound ---------- */
 const SND={on:ls('sound')!=='off',ctx:null,hum:null};
@@ -740,10 +741,10 @@ function genPtFaults(seed,sc,risk){if(!LV_ON||!sc.faults||sc.easy||sc.comms)retu
 const spanOf=k=>{const v=SCENARIOS[k]||{};return{start:v.start!=null?v.start:CFG.start,end:v.end!=null?v.end:CFG.end};};
 const runText=()=>{const r=Math.round((END-START)/CFG.rate/60*2)/2;return `Shift runs ${fmtT(START)}–${END>=1440?'24:00':fmtT(END)}, about ${Math.floor(r)}${r%1?'½':''} minutes at 1×.`;};
 const zeroD=()=>({solar:0,wind:0,bchg:0,bdis:0,chp:0,dsr:0});
-function newGame(key){GFX.intro=false;
+function newGame(key,o){GFX.intro=false;o=o||{};
   const sc=SCENARIOS[key],date=todayUK(),daily=mode==='daily'&&!sc.noBoard;applySvc(sc);
   ({start:START,end:END}=spanOf(key));
-  const seed=daily?hashStr(date+'|'+key+'|'+CFG.salt):((Math.random()*2**31)|0);
+  const seed=o.seed!=null?o.seed:daily?hashStr(date+'|'+key+'|'+CFG.salt):((Math.random()*2**31)|0);
   const rng=rngFrom(seed),b=sc.build(rng),surgeK=sc.surge ? .85+.3*rng() : 1;
   const N={d:makeNoise(rng,15),c1:makeNoise(rng,25),c2:makeNoise(rng,6),w1:makeNoise(rng,40),w2:makeNoise(rng,5)};
   PIDS=sc.mesh?['hw','ml','rv','js','kc']:['hw','ml','rv','js'];ITIDS=sc.mesh?['hm','mr','rj','mk','rk']:['hm','mr','rj'];LKIDS=GAME==='cr'&&sc.links?['hm','mr','rj']:[];VFI=sc.vfi||[1,2];
@@ -752,7 +753,7 @@ function newGame(key){GFX.intro=false;
    Object.values(ITS).forEach(t=>{if(t.r0==null)t.r0=t.r;t.r=Math.round(t.r0*D);});
    // Your Gatekeeper network: transformers rated from what was built there
    if(sc.txR)R=sc.txR;if(sc.prRate)Object.entries(sc.prRate).forEach(([p,m])=>{if(PR[p]&&PR[p].fr!=null)PR[p].fr=Math.round(PR[p].fr*m);});}
-  const sched=genFaults(rng,sc,b.risk).concat(genLvFaults(seed,sc,b.risk),genPtFaults(seed,sc,b.risk),b.sched||[]).sort((a,b)=>a.m-b.m),dv=sc.demand.map(x=>x[1]);
+  const sched=o.dc?[]:genFaults(rng,sc,b.risk).concat(genLvFaults(seed,sc,b.risk),genPtFaults(seed,sc,b.risk),b.sched||[]).sort((a,b)=>a.m-b.m),dv=sc.demand.map(x=>x[1]);
   S={key,sc,mode,date,seed,surgeK,t:START-60,dmin:Math.min(...dv),dmax:Math.max(...dv),
     events:b.events.map(e=>({...e,fired:false,noticed:false})),cutout:b.cutout?{...b.cutout,fired:false,done:false}:null,
     risk:b.risk,sched,N,commsPlan:(b.comms||[]).map(c=>({...c,done:false,back:false})),comms:{},commsSnap:{},rng2:rngFrom(seed^0x5bd1e995),rngE:rngFrom(seed^0x6a09e667),rngC:rngFrom(seed^0x3c6ef372),flood:b.flood?{...b.flood,warned:false,near:false,arrived:false,live:null,receded:false}:null,
@@ -767,11 +768,11 @@ function newGame(key){GFX.intro=false;
     manual:{},armed:{},act:{},autoP:{},manP:{},called:{},fail:{},allow:{},allowLogged:{},
     soc:sc.soc0,op:null,sel:null,cust:{ci:0,cml:0,si:0,off:{}},crews:Array.from({length:sc.crews||3},(_,j)=>j+1).map(n=>({n,x:DEPOT.x,y:DEPOT.y,from:null,to:null,dep:0,arr:0,at:'depot',job:null})),crewJobs:0,parOk:0,vfPeak:0,gspOver:0,gspTrips:0,gspLoad:0,
     cost:{arm:0,use:0,short:0,curt:0,gen:0},insecureMin:0,overloadMin:0,trips:0,faults:0,incidents:0,ens:0,peakL:0,
-    hist:[],full:[],marks:[],log:[],chain:[],running:false,paused:true,ended:false,silent:true,lost:null,emergOn:false,autoOn:false,tipShown:{}};
+    hist:[],full:[],marks:[],log:[],chain:[],dc:o.dc||null,running:false,paused:true,ended:false,silent:true,lost:null,emergOn:false,autoOn:false,tipShown:{}};
   SERVICES.forEach(s=>{S.manual[s.id]=0;S.armed[s.id]=0;S.act[s.id]=0;S.autoP[s.id]=0;S.manP[s.id]=0;S.called[s.id]=false;S.fail[s.id]=0;S.allow[s.id]=s.allow||0;});
   const c0=comps(S.t,false),L0=Math.abs(PIDS.reduce((a,p)=>a+netP(c0,p,zeroD()),0))/3/R;S.tx.forEach(t=>t.temp=20+100*L0*L0);
   if(sc.init)sc.init(S);
-  if(S.rngE()<.4)S.falseAl={m:START+60+Math.floor(S.rngE()*Math.max(1,END-START-150)),done:false};// a false RTU trip alarm, on some shifts
+  if(S.rngE()<.4&&!o.dc)S.falseAl={m:START+60+Math.floor(S.rngE()*Math.max(1,END-START-150)),done:false};// a false RTU trip alarm, on some shifts
   buildMimic();gkRemoteDraw();
   for(let i=0;i<60;i++)step();
   S.silent=false;S.alarms={};S.cost={arm:0,use:0,short:0,curt:0,gen:0};S.insecureMin=0;S.overloadMin=0;S.peakL=0;S.ens=0;S.cust={ci:0,cml:0,si:0,off:{},pri:0,pmin:{}};S.loss=[];S.lossOpen={};S.cp={};S.crewJobs=0;S.trial=0;S.isoMin=0;S.recloses=0;S.parOk=0;S.calls=[];S.callQ=[];S.callN=0;S.tele={};S.polls=[];S.callRing=-99;S.vfPeak=0;S.gspOver=0;S.gspTrips=0;S.log=[];S.full=[];S.marks=[];S.chain=[];queued=[];
@@ -798,6 +799,8 @@ function comps(m,fc){
   let solar=0;const f=(h-sc.solar.start)/(sc.solar.end-sc.solar.start);
   if(sc.solar.peak>0&&f>0&&f<1){const clear=sc.solar.peak*Math.pow(Math.sin(Math.PI*f),1.4);const red=sc.solar.cloud*(fc?1:1+.7*N.c1(m)+.3*N.c2(m));solar=Math.max(0,clear*(1-red));}
   let wind=0;if(sc.wind.mean>0){wind=sc.wind.mean+sc.wind.var*N.w1(m);if(!fc)wind+=4*N.w2(m);wind=clamp(wind,0,60);}
+  if(!fc&&S.dc){const w=(o,ramp)=>o&&m>=o.from&&m<o.to?clamp(Math.min((m-o.from)/ramp,(o.to-m)/ramp),0,1):0,G=S.dc.gens||{};
+    demand*=1+.12*w(S.dc.cold,10);solar*=1-w(G.solar,1);wind*=1-w(G.wind,1);}
   if(!fc&&S.cutout&&m>=S.cutout.start&&m<S.cutout.end){const k=Math.min(1,(m-S.cutout.start)/4,(S.cutout.end-m)/10);wind*=1-clamp(k,0,1);}
   return{demand,solar,wind};
 }
@@ -825,7 +828,7 @@ function offWhy(p,i,sx,sup){const f=S.lff&&S.lff[p]&&S.lff[p][i],fn=`${lfName(p,
   if(!subOn(p,sup)){const fd=S.fd[p]&&S.fd[p].fault;return{k:'sub:'+p,r:fd?(fd.planned?'sub_plan':'sub_fd'):'sub',l:`${PR[p].name} off supply`};}
   if(!ptOn(p)){const f=S.pt[p].fault;return{k:'pt:'+p,r:f&&!f.ready?'pt_fault':'pt',l:f&&!f.ready?`${PR[p].name} transformer fault`:`${PR[p].name} transformer left off`};}
   return{k:'lvoff:'+p+i,r:'lvoff',l:`${ucfirst(lfName(p,i))} at ${PR[p].name} left off`};}
-function logE(m,text,lvl){S.log.unshift({m,text,lvl});if(S.log.length>60)S.log.pop();logDirty=true;}
+function logE(m,text,lvl){if(DC_HOOK)DC_HOOK('log',m,text,lvl);S.log.unshift({m,text,lvl});if(S.log.length>60)S.log.pop();logDirty=true;}
 function mark(m,type,label){if(!S.silent)S.marks.push({m,type,label});}
 // a breaker trip or auto-reclose, shown on the alarm list until it's acknowledged
 function alEv(m,kind,name,sel,note){if(S.silent)return;if(kind==='trip'&&sel)GFX.arc.push(sel);const id='ev'+(S.alEvN=(S.alEvN||0)+1);S.alarms[id]={id,ev:kind,lvl:kind,name,sel:sel||'',note:note||'',since:m,L:0,ack:false};}
@@ -973,7 +976,7 @@ function renderCalls(){const el=$('callBody');if(!el||!CALLS_ON)return;
   txt('callCount',n?String(n):'');setAttr($('callCount'),'class','al-count'+(n?' high':''));
   {const pc=$('pCalls');if(pc)pc.classList.toggle('ringing',L.some(c=>live(c)&&S.t-c.m<5));}}
 // The diagram shows what the RTUs have reported: a trip that hasn't come through yet still shows the breaker closed.
-function renderComms(){if(!S.sc.comms)return;PIDS.forEach(p=>{const g=$('cmx_'+p);if(!g)return;const out=commsOut(p),crew=out&&crewOnSite(p);showIf(g,out);if(!out)return;
+function renderComms(){if(!S.sc.comms&&!S.dc)return;PIDS.forEach(p=>{const g=$('cmx_'+p);if(!g)return;const out=commsOut(p),crew=out&&crewOnSite(p);showIf(g,out);if(!out)return;
   setAttr(g,'class','cmx'+(crew?' crew':''));txt('cmxt_'+p,crew?'CREW ON SITE':'NO COMMS');
   if(!crew){txt('pn_'+p,'net ? MW');txt('av_load_'+p,'? MW');txt('ps_'+p,'No comms');}});}
 function seenAs(fn){const cp=S.comms?Object.keys(S.comms).filter(p=>S.commsSnap[p]&&!crewOnSite(p)):[];if(!cp.length)return seenAs0(fn);
@@ -1124,7 +1127,7 @@ function step(){
     if(t.L>SHORT)why='instantaneous overcurrent protection';
     else{t.sh=t.L>EMERG?t.sh+1:0;t.em=t.L>1.0001?t.em+1:Math.max(0,t.em-1);
       if(t.sh>=SHORT_MIN)why='overcurrent protection';else if(t.em>=EMERG_MIN)why='overload protection, with its emergency rating used up';else if(t.temp>=TRIP_T)why='winding temperature protection';}
-    if(why){t.out={kind:'trip',until:m+90,ready:false,label:why[0].toUpperCase()+why.slice(1)};t.em=0;t.sh=0;S.trips++;tripped.push({i,why});}});
+    if(why){t.out={kind:'trip',until:m+90,ready:false,label:why[0].toUpperCase()+why.slice(1)};t.em=0;t.sh=0;S.trips++;S.txLost=(S.txLost||0)+1;tripped.push({i,why});}});
   if(tripped.length&&!S.silent){const names=tripped.map(x=>'T'+(x.i+1)).join(' and ');S.chain.push(`${names} tripping on ${tripped[0].why}`);mark(m,'trip',names+' trip');
     const s=`Overload trip: ${names} (${tripped[0].why}). The flow moves onto what is left. Inspection takes 90 minutes.`;logE(m,s,'alarm');tripped.forEach(x=>alEv(m,'trip','T'+(x.i+1),'tx:'+x.i,'protection'));queueAlert(s,'alarm',true);play('trip');tripped.forEach(x=>fx('cct'+x.i));}
   // circuit ratings
@@ -1564,8 +1567,8 @@ function buildMimic(){gfxReset();
       <rect class="hit" data-sel="nb:vf" x="8" y="18" width="210" height="76"/></g>`;SELBOX['nb:vf']=[8,18,210,76];}
   if(S.sc.gsp)s+=`<text id="gspT" class="gsp-t" x="812" y="44"></text>`;
   if(CREW_ON)SELBOX.depot=[1080,22,114,74];
-  if(S.sc.comms)s+=`<defs><pattern id="cmxHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="cmx-h1" width="8" height="8"/><line class="cmx-h2" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>`;
-  if(S.sc.comms)PIDS.forEach(p=>{const a=ASSETS.find(x=>x.id==='load_'+p);if(!a)return;const t=pY(p)+6,b=pY(p)+TXD+48+LVD+86,l=a.x-54,w=108;
+  if(S.sc.comms||S.dc)s+=`<defs><pattern id="cmxHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="cmx-h1" width="8" height="8"/><line class="cmx-h2" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>`;
+  if(S.sc.comms||S.dc)PIDS.forEach(p=>{const a=ASSETS.find(x=>x.id==='load_'+p);if(!a)return;const t=pY(p)+6,b=pY(p)+TXD+48+LVD+86,l=a.x-54,w=108;
     s+=`<g id="cmx_${p}" class="cmx" hidden><title>No comms to ${esc(PR[p].name)}: its state is unknown</title><rect class="cmx-b" x="${l}" y="${t}" width="${w}" height="${b-t}" rx="8"/>
       <rect class="cmx-tag" x="${l+6}" y="${t+6}" width="${w-12}" height="16" rx="8"/><text id="cmxt_${p}" class="cmx-t" x="${l+w/2}" y="${t+17.5}" text-anchor="middle">NO COMMS</text></g>`;});
   s+=`<rect id="coachRing" class="coach-ring" x="0" y="0" width="0" height="0" rx="10" visibility="hidden"/>`;
@@ -1904,12 +1907,14 @@ function regLetterHtml(D){const nm=getName()||'Control Engineer',date=fmtLong(to
 let RARE=!FORCE_GAME;
 const rareOn=()=>!!(RARE&&S&&GAME==='cr'&&!S.silent&&!S.sc.easy&&!S.tut);
 const FAIL_P=.035,DELAY_P=.06;
-function rareFail(op,m){const[t]=op.k.split(':');if(!rareOn()||['ptw','mg'].includes(t)||(S.evFail||0)>=2||S.rngE()>=FAIL_P)return false;
-  S.evFail=(S.evFail||0)+1;const was=devClosed(op.k),nm=devName(op.k),man=isManual(op.k);
+function rareFail(op,m){const[t]=op.k.split(':'),dc=!!(S.dc&&S.dc.fail&&S.dc.fail[op.k]&&!['ptw','mg'].includes(t));if(dc)delete S.dc.fail[op.k];
+  if(!dc&&(!rareOn()||['ptw','mg'].includes(t)||(S.evFail||0)>=2||S.rngE()>=FAIL_P))return false;
+  if(!dc)S.evFail=(S.evFail||0)+1;const was=devClosed(op.k),nm=devName(op.k),man=isManual(op.k);
   const s=`The ${nm} failed to ${op.act}: ${pick(S.rngE,man?['the operating handle is seized','the crew found the mechanism jammed','a stiff linkage stopped it moving']:['the mechanism stuck','the spring didn\'t charge','the trip coil didn\'t pick up'])}. It's still ${was?'closed':'open'}. Try again.`;
   logE(m,s,'warn');queueAlert(s,'warn',true);play('warn');mark(m,'fail',`${ucfirst(nm)} failed to operate`);return true;}
-function rareDelay(c,k,travel){if(!rareOn()||!travel||(S.evDelay||0)>=2||S.rngE()>=DELAY_P)return 0;S.evDelay=(S.evDelay||0)+1;
-  const d=15+Math.round(S.rngE()*20),why=pick(S.rngE,['a flooded road','a puncture on the van','a road closure','a lorry blocking the lane']);
+function rareDelay(c,k,travel){const dc=!!(S.dc&&S.dc.delay>0&&travel);if(dc)S.dc.delay--;
+  if(!dc&&(!rareOn()||!travel||(S.evDelay||0)>=2||S.rngE()>=DELAY_P))return 0;if(!dc)S.evDelay=(S.evDelay||0)+1;
+  const d=dc?20:15+Math.round(S.rngE()*20),why=pick(S.rngE,['a flooded road','a puncture on the van','a road closure','a lorry blocking the lane']);
   const s=`Crew ${c.n} is held up by ${why} on the way to the ${devName(k)}: about ${d} minutes late.`;logE(S.t,s,'warn');queueAlert(s,'warn',false);return d;}
 // a false trip alarm: a closed 11 kV feeder breaker on supply, with no fault on it
 function rareFalse(m){const F=S.falseAl;if(!F||F.done||m<F.m)return;F.done=true;if(!rareOn())return;
@@ -2436,7 +2441,7 @@ function gfxAll(){if(!S||!$('mimic'))return;if(S.running&&!S.ended)introCard();g
 let lastRender=0;
 function frame(now){
   const dt=Math.min(.25,(now-lastFrame)/1000);lastFrame=now;
-  if(S&&S.running&&!S.paused&&!S.ended){acc+=dt*RATE[speed]*(anyOver()?.5:1)*tutRate();while(acc>=1&&!S.paused&&!S.ended){acc-=1;step();}}
+  if(S&&S.running&&!S.paused&&!S.ended&&!DC_VIEW){acc+=dt*RATE[speed]*(anyOver()?.5:1)*tutRate();while(acc>=1&&!S.paused&&!S.ended){acc-=1;step();}}
   if(S&&now-lastRender>90){lastRender=now;checkTips();render(false);tutTick(now);
     const live=S.tx.filter(t=>!t.out);humTo(S.running&&!S.paused&&!S.ended&&live.length?Math.max(...live.map(t=>t.L)):0);}
   requestAnimationFrame(frame);
@@ -2764,6 +2769,7 @@ function endShift(){
    S.careerRes={st,up,newA,newUnl,runEnd,rankUp:rankOf(after)!==rankOf(before)?rankOf(after):null,rank:rankOf(after),stars:after,next:CAREER[CAREER.indexOf(S.key)+1]};}S.submitted=null;S.unlocked=true;S.shareMsg='';
   const base={scenario:S.key,mode:S.mode,score:sc.total,incidents:S.incidents,minutes_at_risk:S.insecureMin};
   if(L)track('site_lost',{...base,lost_at:fmtT(L.m)});else track('shift_complete',{...base,grade:g});
+  if(DC_HOOK&&DC_HOOK('end'))return;
   showEnd();
 }
 function drawReplay(){
@@ -3048,6 +3054,7 @@ addEventListener('resize',()=>{if(S)renderQP();});
     const ch=document.querySelector(`#zChips [data-zone="${zs[j]}"]`);if(ch&&ch.scrollIntoView)ch.scrollIntoView({block:'nearest',inline:'center'});},{passive:true});}}
 MQ.addEventListener('change',()=>{PHONE=MQ.matches;applyZoom();if(!PHONE){closeSheet();alSheet(false);bannerMini(false);}if(S)render(true);});
 
+/*%%DUEL%%*/
 if(!SCENARIOS[chosen])chosen=CFG.def;
 if(GAME==='cr'&&SCENARIOS.gk&&/(^|#)gk\b/.test(location.hash)){chosen='gk';mode='free';}
 // older Gatekeeper links (and installed copies) open ?mode=gen#gk: your network is a control room shift now
@@ -3059,8 +3066,8 @@ txt('clock',fmtT(START));txt('dClock',fmtT(START));
 setSound(SND.on);applyCollapsed();{const b=$('musicBtn');if(b){b.setAttribute('aria-pressed',String(MUS.on));b.classList.toggle('on',MUS.on);}}
 txt('kTitle',GAME==='cr'?'Losing Control · Control room':'Losing Control · Generation');
 if(GAME==='cr'&&/(^|[?&#])watch\b/.test(location.search+location.hash))setTimeout(()=>tutStart(true,false,true),300);
-else if(GAME==='cr'&&/(^|[?&#])demo\b/.test(location.search+location.hash))setTimeout(()=>tutStart(true,true),300);else splash();
-newGame(chosen);startSheet();initConsent();requestAnimationFrame(frame);
+else if(GAME==='cr'&&/(^|[?&#])demo\b/.test(location.search+location.hash))setTimeout(()=>tutStart(true,true),300);else if(!/[?&]dc(=|&|$)/.test(location.search))splash();// Dual Circuit has its own start
+if(!dcBoot()){newGame(chosen);startSheet();}initConsent();requestAnimationFrame(frame);
 {const c=career();if(c.run&&!c.run.t){c.run.t=Date.now();saveCareer(c);}}// a restart made before runs were time-stamped
 if(syncGet())syncQuiet().then(r=>{if(r)refreshStart(false);});
 window.__fc={get SELBOX(){return SELBOX;},phone:()=>PHONE,zoomed:()=>zoomed,rare:on=>{RARE=!!on;},plan:{add:planAdd,issue:planIssue,stop:planStop,toggle:planToggle},ptw:{issue:ptwIssue,cancel:ptwCancel},get S(){return S;},run(n){for(let i=0;i<n&&S&&!S.ended;i++)step();render(true);},op(k,a){issueOp(k,a);},comps:(m,f)=>comps(m,f),tutGo:i=>tutGo(i),tutAct:()=>tutAct(),select};
