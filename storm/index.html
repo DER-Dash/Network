@@ -360,7 +360,7 @@ html.demo .app{padding-bottom:78px}
   </div>
 
   <section class="dock" aria-label="Generation and flexibility">
-    <div class="dock-h"><h2>Your flexibility providers</h2><p><b>+</b> pushes the demand line down · <b>−</b> pushes it up. Every MW costs money. Calls count as <b class="pt-s">Secure</b> with all transformers in, <b class="pt-d">Dynamic</b> after a fault.</p></div>
+    <div class="dock-h"><h2>Your flexibility providers</h2><p><b>+</b> pushes the demand line down · <b>−</b> pushes it up. Every MW costs money.</p></div>
     <div class="cards" id="cards"></div>
   </section>
 </div>
@@ -902,7 +902,7 @@ function render(force){if(!S)return;
       sub=fail?`<span class="bad">Not responding until ${fmtT(S.failUntil[id])}</span>`:S.val[id]>a+.5?`Ramping up to ${S.val[id]} MW`:S.val[id]<a-.5?`Ramping down to ${S.val[id]} MW`:a>.5?'Running':'Standing by';
       dn=S.val[id]>0;up=!fail&&S.val[id]<p.max;}
     setTxt('v_'+id,String(v));setTxt('u_'+id,u);const se=$('s_'+id);if(se.innerHTML!==sub)se.innerHTML=sub;$('m_'+id).style.width=clamp(pct,0,100).toFixed(1)+'%';
-    {const running=p.gen?(S.act[id==='solar'?'curtS':'curtW']>.5):Math.abs(S.act[id])>.5,pt=$('pt_'+id),txt=running?(S.n===3?'Secure call':'Dynamic call'):'';if(pt.textContent!==txt){pt.textContent=txt;pt.className='ptag'+(S.n<3?' dyn':'');}}
+    {const running=p.gen?(S.act[id==='solar'?'curtS':'curtW']>.5):Math.abs(S.act[id])>.5,pt=$('pt_'+id),txt=running?'Called':'';if(pt.textContent!==txt){pt.textContent=txt;pt.className='ptag';}}
     $('dn_'+id).disabled=!dn;$('up_'+id).disabled=!up;setTxt('c_'+id,money(S.spend[id]));
     $('card_'+id).classList.toggle('off',!!(fail||(p.gen&&S.allow[id]<=0)));});
   drawChart(force);
@@ -995,15 +995,16 @@ function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.hist.length<30
 
 const GR=[[97,'A','Rock solid','Inside the firm zone almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the storm.'],
   [80,'C','Weathered it','The storm pushed you out of the firm zone for a while. Plan ahead with the dotted forecast.'],[65,'D','Blown about','Too long outside the firm zone. One more trip and customers would have gone off.'],[0,'E','Losing control','The storm won this one. Try getting flexibility in before the line leaves the green.']];
-// Your flexibility bill: what each provider delivered, as Secure (pre-fault) or Dynamic (post-fault) calls, and was paid.
+// Your flexibility bill: what each provider delivered and was paid. (The split by transformers in/out is still
+// recorded for the stand statistics, but not shown.)
 function billTot(){const t={secure:0,dynamic:0,cost:0};Object.values(S.bill).forEach(b=>{t.secure+=b.secure;t.dynamic+=b.dynamic;t.cost+=b.cost;});
   ['secure','dynamic','cost'].forEach(k=>t[k]=Math.round(t[k]*10)/10);return t;}
 function drawBill(){const rows=PROV.filter(p=>S.bill[p.id].cost>1),f=v=>v>=.05?(Math.round(v*10)/10).toFixed(1):'–';
   if(!rows.length){$('rBill').innerHTML='';return;}const T=billTot();
-  $('rBill').innerHTML=`<h3>Your flexibility bill</h3><table><tr><th>Provider</th><th class="s">Secure MWh</th><th class="d">Dynamic MWh</th><th>Paid</th></tr>`+
-    rows.map(p=>{const b=S.bill[p.id];return`<tr><td>${esc(p.name)}</td><td class="s">${f(b.secure)}</td><td class="d">${f(b.dynamic)}</td><td>${money(b.cost)}</td></tr>`;}).join('')+
-    `<tr class="tot"><td>Total</td><td>${f(T.secure)}</td><td>${f(T.dynamic)}</td><td>${money(T.cost)}</td></tr></table>
-    <p><b class="s">Secure</b>: called with all three transformers in, to keep the network ready for a fault. <b class="d">Dynamic</b>: called after a fault, to keep customers on.</p>`;}
+  $('rBill').innerHTML=`<h3>Your flexibility bill</h3><table><tr><th>Provider</th><th>MWh</th><th>Paid</th></tr>`+
+    rows.map(p=>{const b=S.bill[p.id];return`<tr><td>${esc(p.name)}</td><td>${f(b.secure+b.dynamic)}</td><td>${money(b.cost)}</td></tr>`;}).join('')+
+    `<tr class="tot"><td>Total</td><td>${f(T.secure+T.dynamic)}</td><td>${money(T.cost)}</td></tr></table>
+    <p>Every MWh of flexibility you called kept Blackout Canyon inside its firm capacity.</p>`;}
 function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=GR.find(x=>fp>=x[0]);
   S.final={score:sc,firm:fp,grade:g[1]};
   drawBill();

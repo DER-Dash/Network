@@ -3276,11 +3276,11 @@ let dayOk=null;
 async function fetchDay(){dayAt=Date.now();try{const j=await fetchJ(SB(Q)+'?game=day&day='+todayKey());dayOk=!!(j&&j.ok&&j.stats);if(dayOk)DAY=j.stats;drawDay();
   if(!dayOk&&attOn&&ATT[attI][0]==='attDay')attPanel(0);}catch(e){}}
 function dayHtml(){const d=DAY;if(!d)return'<h2>Today at the stand</h2><p class="sub">Loading… (needs scoreboard version 31)</p>';
-  const games=d.se.games+d.pc.games,fl=d.se.secure+d.se.dynamic,sp=fl?Math.round(d.se.secure/fl*100):50;
+  const games=d.se.games+d.pc.games,fl=d.se.secure+d.se.dynamic;
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   return`<h2>Today at the stand</h2><p class="sub">${dt}</p><div class="nums">
     <div class="n tot"><b>${nf(games)}</b><span>Games played</span></div>
-    <div class="n"><b>${nf(fl)}</b><span>MWh of flexibility called</span><div class="split"><i style="width:${sp}%"></i><i style="width:${100-sp}%"></i></div><div class="key"><b style="color:#5b8cff">Secure</b> ${nf(d.se.secure)} · <b style="color:#ff7a6b">Dynamic</b> ${nf(d.se.dynamic)}</div></div>
+    <div class="n"><b>${nf(fl)}</b><span>MWh of flexibility called</span></div>
     <div class="n"><b>£${nf(d.se.cost)}</b><span>Paid to flexibility providers</span></div>
     <div class="n"><b>${d.se.games?d.se.firm+'%':'–'}</b><span>Storm Day: average time in the firm zone</span></div>
     <div class="n"><b>${d.pc.games?d.pc.pct+'%':'–'}</b><span>Power Cut: average homes kept on</span></div></div>

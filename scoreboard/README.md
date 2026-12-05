@@ -256,7 +256,7 @@ version is running.
   multiplies the score the same way the game does (Easy × 0.8, Pro × 1.2). A **Level** column is added to both score
   tabs (old rows count as Normal), and the boards show an Easy or Pro tag.
 - **Exhibition plays:** every finished stand game sends an anonymous record (no name): game, level, score, % firm or
-  homes kept on, game over or not, MWh of flexibility called (Secure and Dynamic), what it cost, wall code and game
+  homes kept on, game over or not, MWh of flexibility called (still split by whether all transformers were in, though the game shows one total), what it cost, wall code and game
   length. They go on a new **Exhibition plays** tab. `GET ?game=day` adds them up for the wall's **Today** totals.
 - **Flexibility interest:** an optional "send me more" form on the results screen, **off by default** (turn it on in
   a game's staff menu: five quick taps on the logo). It is only saved if the player ticks the consent box, on a new
