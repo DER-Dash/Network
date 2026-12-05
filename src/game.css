@@ -1204,3 +1204,6 @@ html.kiosk .home-btn{display:none!important}
 .start-ov .st-all span{font-size:13px;color:var(--smut)}
 .start-ov .st-all:hover{border-color:var(--szap)}
 @media (max-width:560px){.start-ov .st-all{margin-left:0;padding:8px 14px}.start-ov .st-all span{display:none}}
+/* keyboard: a clear ring on the diagram item that has focus */
+.hit:focus{outline:none}
+.hit:focus-visible{fill:rgba(255,201,40,.16);stroke:#FFC928;stroke-width:3;stroke-dasharray:6 3}

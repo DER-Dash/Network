@@ -36,8 +36,8 @@
 :root{
   --bg:#ecebf3;--panel:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
   --navy:#0B1F3A;--navy-2:#1d3150;--navy-line:#475a75;--navy-muted:#c3c9d3;--zap:#ffc928;
-  --c-solar:#d48c00;--c-wind:#0f9384;--c-batt:#6f4ce6;--c-gas:#dc5a24;--c-dsr:#c93d78;--c-storm:#6a48d6;
-  --ok:#2c8a57;--warn:#b5730a;--alarm:#c4352b;--ok-bg:#d8ede0;--warn-bg:#f5e6c6;--alarm-bg:#f6d6d1;
+  --c-solar:#d48c00;--c-wind:#0f9384;--c-batt:#6f4ce6;--c-gas:#c44d1a;--c-dsr:#c93d78;--c-storm:#6a48d6;
+  --ok:#21704a;--warn:#8f5c06;--alarm:#b02a20;--ok-bg:#d8ede0;--warn-bg:#f5e6c6;--alarm-bg:#f6d6d1;
   --ok-on-navy:#5fe0a0;--alarm-on-navy:#ff9384;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -496,6 +496,9 @@ html.kiosk .demo-tag::after{content:" · display mode";font-weight:600;letter-sp
 .dispnote{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:2px solid var(--zap);border-radius:12px;color:#fff;font:600 15px var(--f-body)}
 .dispnote[hidden]{display:none}
 .dispnote button{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--zap);color:var(--navy);border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+/* text in the solar colour: a darker amber so it reads on white (4.9:1) */
+:root{--c-solar-ink:#9a6200}
+#card_solar .c-val b{color:var(--c-solar-ink)}
 </style>
 </head>
 <body>
@@ -529,7 +532,7 @@ html.kiosk .demo-tag::after{content:" · display mode";font-weight:600;letter-sp
       <div class="news" id="news" aria-live="polite"><span class="news-t num" id="newsT"></span><span class="news-m" id="newsM">Shift starting.</span></div>
       <div class="chartbox" id="chartbox"><svg id="chart" role="img" aria-label="Demand line, firm zone and forecast for the shift"></svg><div class="flash" id="flash"></div></div>
     </section>
-    <aside class="side">
+    <aside class="side" tabindex="0" aria-label="Network status">
       <section class="panel" style="--pc:var(--navy)"><h2 class="ph">Grid transformers</h2><div id="txList"></div>
         <dl class="facts" style="margin-top:10px"><div><dt>Firm zone</dt><dd id="fFirm">±120 MW</dd></div><div><dt>Headroom</dt><dd id="fHead">–</dd></div></dl></section>
       <section class="panel" id="wxPanel" style="--pc:var(--c-storm)"><h2 class="ph">Weather and work</h2><div class="wx" id="wx"></div></section>
@@ -1381,13 +1384,13 @@ function render(force){if(!S)return;
 function wxHtml(){const t=S.t,g=S.risk.find(w=>t>=w.start&&t<w.end),nx=S.risk.find(w=>w.start>t),sun=S.sunny&&t>=S.sunny.start&&t<S.sunny.end;
   const x=w=>`${w.mult===4?'four':w.mult===3?'three':w.mult} times`;let h='';
   const calm={may:'Clear and sunny, light winds.',bank:'Wall-to-wall sun, light winds.',jan:'Cold and still, with little sun.',heat:'Hot and hazy. Every rating is down 15%.',ev:'Cold and still. A hard frost tonight.',fog:'Freezing fog, no wind.',match:'Cold and dry.',eclipse:'Clear and sunny.',xmas:'Grey and breezy.',hpump:'Bitterly cold.',noshow:'Cold and still.',price:'Cold and still.',budget:'Cold and still.',dc:'Cold and breezy.',mystery:'A mystery.',corrie2:'Gale easing to sunshine.'}[S.key]||'Strong wind and showers.';
-  h+=`<p>${g?`<b style="color:${g.c}">${esc(g.label)}</b> until ${fmtT(g.end)}: faults ${x(g)} as likely.`:sun?`<b style="color:var(--c-solar)">Sunny break</b> until ${fmtT(S.sunny.end)}: lots of solar and wind.`:esc(calm)}</p>`;
-  if(S.sunny&&t<S.sunny.start)h+=`<p>Sunny break: <b style="color:var(--c-solar)">${fmtT(S.sunny.start)}–${fmtT(S.sunny.end)}</b></p>`;
+  h+=`<p>${g?`<b style="color:${g.c}">${esc(g.label)}</b> until ${fmtT(g.end)}: faults ${x(g)} as likely.`:sun?`<b style="color:var(--c-solar-ink)">Sunny break</b> until ${fmtT(S.sunny.end)}: lots of solar and wind.`:esc(calm)}</p>`;
+  if(S.sunny&&t<S.sunny.start)h+=`<p>Sunny break: <b style="color:var(--c-solar-ink)">${fmtT(S.sunny.start)}–${fmtT(S.sunny.end)}</b></p>`;
   if(nx)h+=`<p>Next ${esc(nx.label.toLowerCase())}: <b style="color:${nx.c}">${fmtT(nx.start)}–${fmtT(nx.end)}</b></p>`;
   S.planned.forEach(p=>{if(t<p.end)h+=`<p>T${p.tx+1} maintenance: <b style="color:var(--ink)">${fmtT(p.start)}–${fmtT(p.end)}</b>${t>=p.start?' (out now)':''}</p>`;});
   if(S.key==='storm')h+=`<p>Wind farm: ${windOff()?'<b>shut down</b> in the gusts':'running, but it may cut out'}.</p>`;
   (SC.spikes||[]).forEach(p=>{if(t<p.m+p.dur)h+=`<p>${esc(p.label)}: <b style="color:var(--c-dsr)">${fmtT(p.m)}</b>, ${p.mw>0?'+':'−'}${Math.abs(p.mw)} MW for ${p.dur} min${t>=p.m?' (now)':''}</p>`;});
-  if(SC.eclipse&&t<SC.eclipse.end)h+=`<p>Eclipse: <b style="color:var(--c-solar)">${fmtT(SC.eclipse.start)}–${fmtT(SC.eclipse.end)}</b>, solar down ${Math.round(SC.eclipse.depth*100)}% at ${fmtT(SC.eclipse.peak)}</p>`;
+  if(SC.eclipse&&t<SC.eclipse.end)h+=`<p>Eclipse: <b style="color:var(--c-solar-ink)">${fmtT(SC.eclipse.start)}–${fmtT(SC.eclipse.end)}</b>, solar down ${Math.round(SC.eclipse.depth*100)}% at ${fmtT(SC.eclipse.peak)}</p>`;
   if(SC.market)h+=`<p>Price spike ${fmtT(SC.market.start)}–${fmtT(SC.market.end)}: ${S.marketLost?'<b>battery sold to the market</b>':t<SC.market.decide?`keep the battery by <b>${fmtT(SC.market.decide)}</b> (arm or call it)`:'battery kept, at spike prices'}.</p>`;
   if(S.budget)h+=`<p>Budget: <b style="color:${S.broke?'var(--alarm)':'var(--ink)'}">${S.broke?'all gone':money(S.budget-spendTot())+' left'}</b> of ${money(S.budget)}.</p>`;
   if(SC.slow)h+=`<p>Skeleton crews: CHP and demand response respond at half speed.</p>`;

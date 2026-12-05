@@ -311,7 +311,7 @@ function kmY(km){for(let i=0;i<P.n;i++){const x=P.secs[i],L=LY[i];if(km<=x.from+
 const poles=(x,y1,y2,lv)=>{let d='';for(let y=y1+12;y<y2-6;y+=22)d+=`M${x-6} ${y}h12`;return d?`<path class="pole${lv?' live':''}" d="${d}"/>`:'';};
 const callsOn=i=>P.calls.filter(c=>c.sec===i);
 function svg(){const s=st,A=fedA(s),B=fedB(s),on=i=>A.has(i)||B.has(i),C=P.showCand&&!s.ended?new Set(candidates(s)):null,last=LY[P.n-1],H=last.sw+66;
-  let o=`<svg viewBox="0 0 360 ${H}" class="fl-svg" role="img" aria-label="${esc(P.feeder)} 11 kV feeder, ${P.n} sections and ${P.sp.length} spur${P.sp.length===1?'':'s'}">`;
+  let o=`<svg viewBox="0 0 360 ${H}" class="fl-svg" role="group" aria-label="${esc(P.feeder)} 11 kV feeder, ${P.n} sections and ${P.sp.length} spur${P.sp.length===1?'':'s'}">`;
   o+=`<text class="t-prim" x="${X-44}" y="22">${esc(P.primary.toUpperCase())} PRIMARY · 11 kV</text><line class="bus" x1="${X-44}" y1="34" x2="${X+90}" y2="34"/>`;
   o+=`<g class="depot"><path d="M${DEPOT.x+6} ${DEPOT.y-26} l14 -10 l14 10 v14 h-28z"/><text x="352" y="${DEPOT.y+28}" text-anchor="end">DEPOT</text></g>`;
   // the relay's distance estimate, as a band along the main line
@@ -367,7 +367,7 @@ function render(){if(!P)return;const s=st;
   $('stSteps').textContent=s.steps;$('stPar').textContent=P.par;$('stOff').textContent=nf(custOff(s));$('stTime').textContent=fmtT(P.t0+s.mins);$('stTrips').textContent=s.trips+s.nbTrips;
   $('stOffBox').classList.toggle('bad',custOff(s)>0);
   $('legAr').hidden=!P.sw.some(w=>w.rec);$('legDist').hidden=!P.dist;document.body.classList.toggle('fl-moved',s.steps>0||s.ended);
-  $('diagram').innerHTML=svg();
+  drawDiagram();
   $('cFeeder').textContent=`${P.feeder} 11 kV feeder · ${P.primary} primary`;
   $('cProt').textContent=P.prot;
   $('cDist').innerHTML=P.dist?`Relay distance estimate: <b>${P.dist.lo.toFixed(1)}–${P.dist.hi.toFixed(1)} km</b> from the primary.`:'No distance estimate from this relay.';
@@ -387,7 +387,20 @@ function openSheet(){const k=sel,s=st,sh=$('sheet');if(!k||!st){closeSheet();ret
     h=`<div class="sh-h"><b>${esc(devName(k)[0].toUpperCase()+devName(k).slice(1))}</b><button type="button" class="sh-x" data-close aria-label="Close">×</button></div><p class="sh-s"><span class="sh-st">${c?'Closed':'Open'}</span> · ${man?`manual: the crew drives out, ${MANUAL_MIN} min, 2 steps`:`remote: ${REMOTE_MIN} min, 1 step`}</p>`+
       (s.ended?'':`<div class="sh-row">${['open','close'].map(a=>{const same=c===(a==='close');return `<button type="button" class="btn${same?' same':' primary'}" data-act="${a}" data-k="${k}">${a==='open'?'Open':'Close'}${same?' <small>already</small>':''}</button>`;}).join('')}</div>`);}
   sh.innerHTML=h;sh.hidden=false;}
-function closeSheet(){sel=null;const sh=$('sheet');if(sh)sh.hidden=true;if(P&&st)$('diagram').innerHTML=svg();}
+// Draw the feeder. Keyboard and screen readers: every switch and section is a focusable button with a name (switches
+// say open or closed, sections whether they're on), and focus stays on the same item after a redraw.
+function drawDiagram(){const D=$('diagram'),a=document.activeElement,f=a&&D.contains(a)&&a.dataset?a.dataset.sel:null;
+  D.innerHTML=svg();
+  D.querySelectorAll('[data-sel]').forEach(h=>{const k=h.dataset.sel;let l;
+    if(k[0]==='s'){const i=+k.slice(1);l=ucf(secName(i))+(fedA(st).has(i)||fedB(st).has(i)?', on':', off')+'. Select to read its calls or declare the fault';}
+    else{const g=D.querySelector(`[data-dev="${k}"] .dev`);l=ucf(devName(k))+(g?g.classList.contains('open')?', open':', closed':'');}
+    h.setAttribute('tabindex','0');h.setAttribute('role','button');h.setAttribute('aria-label',l);});
+  if(f){const e=D.querySelector(`[data-sel="${f}"]`);if(e)e.focus({preventScroll:true});}}
+function ucf(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+document.addEventListener('keydown',e=>{const h=e.target&&e.target.closest&&e.target.closest('#diagram [data-sel]');
+  if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    requestAnimationFrame(()=>{const sh=$('sheet');const b=sh&&!sh.hidden?sh.querySelector('button:not([disabled]):not([data-close])')||sh.querySelector('button'):null;if(b)b.focus({preventScroll:true});});}});
+function closeSheet(){sel=null;const sh=$('sheet');if(sh)sh.hidden=true;if(P&&st)drawDiagram();}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4200);}
 // shake only the drawing that shows the trip: the next redraw replaces it, so later switching doesn't shake
 function flash(){const v=$('diagram').querySelector('.fl-svg');if(v)v.classList.add('trip');}
@@ -490,7 +503,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.id==='helpGo'){showHelp(false);ls('seen','1');return;}
   if(t.id==='endLevel'){$('endOv').hidden=true;if(P.career!=null)showCareer('list');else if(!P.daily&&!P.lc)showHelp(true);return;}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pName')submitScore();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('helpOv').hidden)showHelp(false);else if(!$('carOv').hidden)$('carOv').hidden=true;else closeSheet();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('helpOv').hidden)showHelp(false);else if(!$('carOv').hidden)$('carOv').hidden=true;else{const k=sel;closeSheet();if(k){const h=document.querySelector(`#diagram [data-sel="${k}"]`);if(h)h.focus({preventScroll:true});}}}});
 
 // opened from Losing Control: that feeder. Otherwise today's puzzle, unless it's already done today: then practice.
 {const lc=lcParams();if(lc)startLc(lc);else{let d=null;try{d=JSON.parse(ls('day-'+todayUK())||'null');}catch(e){}if(d&&d.f!=null)newPuzzle();else startDaily();
