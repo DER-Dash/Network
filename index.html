@@ -567,6 +567,9 @@ footer p{margin:0}
 // don't reload it here.
 (function(){var l=document.querySelector('.top .logo');if(!l)return;var n=0,t=null;
   l.addEventListener('click',function(e){e.preventDefault();n++;clearTimeout(t);t=setTimeout(function(){n=0;},1500);if(n>=5){n=0;location.href='stand/';}});})();
+// Three quick taps on the Losing Control picture open Dual Circuit, the two-player version (unlisted while on test).
+(function(){var a=document.querySelector('.card.lc .art');if(!a)return;var n=0,t=null;
+  a.addEventListener('click',function(){n++;clearTimeout(t);t=setTimeout(function(){n=0;},1200);if(n>=3){n=0;location.href='control-room/?dc';}});})();
 </script>
 </body>
 </html>
