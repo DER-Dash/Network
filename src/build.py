@@ -127,7 +127,7 @@ def demo_page():
     import re
     home=rd(os.path.join('home','home.html'))
     hero=re.search(r'<div class="hero-art">.*?(<svg viewBox="0 0 560 400".*?</svg>)',home,re.S).group(1)
-    COL={'lc':'#6fb0ff','fcap':'#5fd38d','fl':'#ff8a55','gk':'#52b886'}
+    COL={'lc':'#6fb0ff','fcap':'#5fd38d','fl':'#ff8a55','gk':'#52b886','wp':'#a68bff'}
     cards=[]
     for m in re.finditer(r'<article class="card (\w+)">(.*?)</article>',home,re.S):
         k,body=m.group(1),m.group(2)

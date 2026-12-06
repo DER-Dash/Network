@@ -24,6 +24,7 @@ def gk_art():
     """The start page's cartoon: Gatekeeper's card art on the home page (src/home/home.html), so the two match."""
     import re
     home=open(os.path.join(ROOT,'src','home','home.html'),encoding='utf-8').read()
+    if 'card gk' not in home:home=open(os.path.join(ROOT,'src','home','gatekeeper-card.html'),encoding='utf-8').read()  # card off the home page for now
     m=re.search(r'<article class="card gk">.*?<div class="art">\s*(<svg.*?</svg>)',home,re.S);assert m,'Gatekeeper card art'
     art=re.sub(r'<text([^>]*?) fill="(#[0-9A-Fa-f]{3,6})"',lambda x:f'<text{x.group(1)} fill="{x.group(2)}" style="fill:{x.group(2)}"',m.group(1))
     return re.sub(r'role="img" aria-label="[^"]*"','aria-hidden="true"',art,count=1)

@@ -2486,7 +2486,7 @@ function tutStart(auto,kiosk,watch){speed=1;document.querySelectorAll('[data-spe
   const m0=mode;mode='free';newGame('tut');mode=m0;
   S.silent=true;while(S.t<930)step();S.silent=false;S.log=[];S.full=[];S.marks=[];S.alarms={};S.cust={ci:0,cml:0,si:0,off:{},pri:0,pmin:{}};S.cost={arm:0,use:0,short:0,curt:0,gen:0};S.insecureMin=0;S.overloadMin=0;S.ens=0;S.peakL=0;queued=[];
   logE(S.t,'Tutorial: Cold Thursday, 15:30. The evening peak is building.','info');S.tut={i:-1,auto:!!auto||!!kiosk,kiosk:!!kiosk,watch:!!watch&&!kiosk,shown:0,acted:false,doneAt:0};kioskLayout(!!kiosk);if(kiosk){tutRepeat=true;keepAwake(true);const ck=$('cookie');if(ck)ck.hidden=true;}hideTip();begin();tutGo(0);track('tutorial_start',{auto:!!auto,kiosk:!!kiosk});}
-// Demo and display mode: at the end of each loop, a slide each for Fault Lines and Gatekeeper ("Also from Watts Up"), then on
+// Demo and display mode: at the end of each loop, a slide each for Fault Lines and Firm Capacity (Gatekeeper's is off for now) ("Also from Watts Up"), then on
 let kgTimer=0,kgI=-1,kgThen=null;
 function kgShow(then){kgThen=then;kgGo(0);}
 function kgGo(i){const el=$('kGames');if(!el){kgEnd();return;}const ss=[...el.querySelectorAll('.kg-s')];if(i>=ss.length){kgEnd();return;}
@@ -2582,7 +2582,7 @@ function tutDone(){if(!S)return;S.tut=null;S.ended=true;S.running=false;S.paused
   $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">Tutorial</p><h2>You're ready for the control room</h2>
     <ul class="rules"><li>▲ ▼ turn generation and flexibility up or down now; arming it makes it switch in by itself when a transformer overloads.</li><li>Remote breakers (squares) operate in a minute; manual switches (circles) need a field crew.</li><li>Different grid supply (Watts This, Volt Face): open the old route first, then close the new one.</li><li>Same grid supply (Ampy Place): close the new route, then open the old one within ${PAR_MAX} minutes.</li><li>Restore customers inside 3 minutes and it only counts as a short interruption.</li><li>Keep the next-loss check green before things go wrong.</li></ul>
-    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../gatekeeper/" target="_top"><b>Gatekeeper</b><span>Ten years deciding who gets connected to Blackout Canyon.</span></a><a class="kg-m kg-fc" href="../generation/" target="_top"><b>Firm Capacity</b><span>Keep Blackout Canyon in the green with batteries and flexibility.</span></a></div>
+    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../wattplan/" target="_top"><b>Watt Plan</b><span>Plan a year of maintenance without leaving the network exposed.</span></a><a class="kg-m kg-fc" href="../generation/" target="_top"><b>Firm Capacity</b><span>Keep Blackout Canyon in the green with batteries and flexibility.</span></a></div>
     <div class="go"><button type="button" class="btn" data-tut="again">Replay the demo</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-tut="menu">Start screen</button><button type="button" class="btn primary big" data-tut="career">Start my career</button></span></div>`;
   $('overlay').hidden=false;}
 function tutClick(a){
@@ -2641,7 +2641,7 @@ function heroArt(){const cr=GAME==='cr',X=[80,160,240],F=[60,125,195,260];
 </svg>`;}
 // Fault Lines, the fault-finding puzzle at /fault-lines/: on both versions of the start screen
 const flGo=`<a class="btn sec-go fl-go" href="../fault-lines/" target="_top"><small>New · a five-minute puzzle</small>Fault Lines: find the fault →</a>`;
-const gkGo=`<a class="btn sec-go fl-go" href="../gatekeeper/" target="_top"><small>New · a ten-year planning game</small>Gatekeeper: who gets connected? →</a>`;
+const gkGo=`<a class="btn sec-go fl-go" href="../wattplan/" target="_top"><small>New · the outage planning game</small>Watt Plan: plan the year →</a>`;  // Gatekeeper's promotion is off for now
 // Gatekeeper's network, on the control room start screen; the generation start screen links across to it
 const gkBtn=()=>GAME==='cr'?(SCENARIOS.gk?`<button type="button" class="btn sec-go gk-go" data-go="gk"><small>From Gatekeeper · year ${SCENARIOS.gk.gk.year}</small>Run your network →</button>`:'')
   :gkExport()?`<a class="btn sec-go gk-go" href="${modeHref('cr')}#gk" target="_top"><small>From Gatekeeper · control room shift</small>Run your network →</a>`:'';
@@ -2674,7 +2674,7 @@ function startSheet(){
   // The start screen: the same look as the generation shifts' menu (src/gen): full-screen navy, big headline, numbered how-to
   $('overlay').classList.add('start-ov');
   $('sheet').innerHTML=`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span>Watts <b>Up</b></span></div>
-    <a class="st-all" href="../" target="_top"><b>All Watts Up games</b><span>${GAME==='cr'?'Firm Capacity, Fault Lines, Gatekeeper':'Losing Control, Fault Lines, Gatekeeper'}</span></a>
+    <a class="st-all" href="../" target="_top"><b>All Watts Up games</b><span>${GAME==='cr'?'Firm Capacity, Fault Lines, Watt Plan':'Losing Control, Fault Lines, Watt Plan'}</span></a>
     </div>
   <div class="st-grid"><div class="st-l">
     <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'}</p>

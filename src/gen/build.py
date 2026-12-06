@@ -54,13 +54,13 @@ def slides():
         g=lambda r:re.search(r,body,re.S).group(1).strip()
         out[cls]=dict(art=art,kind=g(r'<p class="kind">(.*?)</p>'),name=g(r'<h3>(.*?)</h3>'),blurb=g(r'<h3>.*?</h3>\s*<p>(.*?)</p>'),
                       feats=re.findall(r'<li>(.*?)</li>',g(r'<ul class="feat">(.*?)</ul>')),href=g(r'class="btn btn-play" href="([^"]*)"'))
-    for k in ('fcap','lc','fl','gk'):assert k in out,k
+    for k in ('fcap','lc','fl','wp'):assert k in out,k
     qr='<img src="../brand/watts-up-qr.svg" alt="" width="150" height="150">'
     f=out['fcap']
     h=[f'<section class="ks-s ks-title" data-ms="9000" hidden><div class="ks-art">{f["art"]}</div><div class="ks-txt"><p class="ks-eb">Watts Up games</p>'
        f'<h2 class="ks-h">Firm Capacity</h2><p class="ks-big">Keep it in the <em>green</em></p><p class="ks-d">{f["blurb"]}</p>'
        f'<p class="ks-url">wattsupelectricity.co.uk<b>/generation</b></p></div></section>']
-    for k,c in (('lc','#6fb0ff'),('fl','#ff8a55'),('gk','#52b886')):
+    for k,c in (('lc','#6fb0ff'),('fl','#ff8a55'),('wp','#a68bff')):
         x=out[k];li=''.join(f'<li>{t}</li>' for t in x['feats'])
         h.append(f'<section class="ks-s" style="--ks-c:{c}" data-ms="10000" hidden><div class="ks-art">{x["art"]}</div><div class="ks-txt"><p class="ks-eb">Also from Watts Up</p>'
                  f'<p class="ks-kind">{x["kind"]}</p><h2 class="ks-h">{x["name"]}</h2><p class="ks-d">{x["blurb"]}</p><ul class="ks-f">{li}</ul>'
