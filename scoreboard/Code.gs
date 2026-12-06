@@ -1,5 +1,8 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 33: Watt Plan ('wp'), the outage planning game. Scores on a 'Watt Plan scores' tab: mode 'wp-free' (a five-year
+ *   career, the sum of five yearly report cards x 20) or 'wp-daily-YYYY-MM-DD' (today's plan: one report card x 100, the
+ *   seed checked here). Career saves go in two new Careers columns (J, K) under the same name and PIN. See wpPost_.
  * Version 32: Dual Circuit, two-player Losing Control ('dc'). A relay for two screens in a 4-letter room (type 'relay':
  *   each player posts their messages and gets the other's back; the control engineer posts snapshots of the shift for
  *   the fault-setter), room look-ups (GET ?game=dc&room=ABCD), and a fault-setter scoreboard on a 'Dual Circuit scores'
@@ -76,7 +79,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 32;
+const VERSION = 33;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -308,6 +311,80 @@ function gkPost_(d, name) {
     grades.join(''), isFinite(seed) ? seed : '']);
   const board = gkBoard_(gkRows_(mode)), i = board.findIndex(r => r.name.toLowerCase() === name.toLowerCase());
   return json_({ ok: true, version: VERSION, name: name, score: score, grade: grade, stars: stars, best: board[i].score, rank: i + 1, total: board.length });
+}
+
+/* ---------- Watt Plan ('wp', version 33): the outage planning game ----------
+ * The game sends the five scores (0 to 100) from each yearly report card: work, customers, risk, cost, regulator.
+ * The score is worked out here: a five-year career ('wp-free') is the sum of the yearly averages x 20; today's plan
+ * ('wp-daily-YYYY-MM-DD', one year, the same jobs and events for everyone) is the average x 100. Both up to 10,000.
+ * Every finished game is saved; the board shows each player's best.
+ */
+const WP_SHEET_NAME = 'Watt Plan scores';
+const WP_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'Stars', 'Work', 'Customers', 'Risk', 'Cost', 'Regulator',
+  'Grades', 'Seed', 'Gatekeeper network'];
+const WP_KEYS = ['work', 'cust', 'risk', 'cost', 'reg'];
+const wpDaySeed_ = day => gkHash_('wattplan|day|' + day);
+function wpModeOk_(mode) {
+  if (mode === 'wp-free') return true;
+  const m = /^wp-daily-(\d{4})-(\d{2})-(\d{2})$/.exec(mode);
+  if (!m) return false;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  // today's plan, or yesterday's finished a little late (UK days, so allow a day either side)
+  return Math.abs(Date.now() - t) < 2.5 * 86400000;
+}
+function wpSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(WP_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(WP_SHEET_NAME);
+    sh.appendRow(WP_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, WP_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+function wpRows_(mode) {
+  const sh = wpSheet_();
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, WP_HEADERS.length).getValues()
+    .filter(r => String(r[2]) === mode)
+    .map(r => ({ name: String(r[1]), score: Number(r[3]), grade: String(r[4]), stars: Number(r[5]), years: String(r[11]),
+      at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]) }));
+}
+const wpBoard_ = rows => gkBoard_(rows);
+function wpPost_(d, name) {
+  const mode = String(d.mode || '');
+  if (!name || !wpModeOk_(mode)) return json_({ ok: false, error: 'Invalid score' });
+  const daily = mode !== 'wp-free', n = daily ? 1 : 5, seed = Math.round(Number(d.seed));
+  if (daily && seed !== wpDaySeed_(mode.slice(9))) return json_({ ok: false, error: 'Invalid score' });
+  const years = Array.isArray(d.years) ? d.years : [];
+  if (years.length !== n) return json_({ ok: false, error: 'Invalid score' });
+  const sc = [];
+  for (let i = 0; i < n; i++) {
+    const y = years[i] || {}, row = {};
+    for (const k of WP_KEYS) { const v = Number(y[k]); if (!isFinite(v) || v < 0 || v > 100) return json_({ ok: false, error: 'Invalid score' }); row[k] = v; }
+    sc.push(row);
+  }
+  const avgs = sc.map(y => WP_KEYS.reduce((t, k) => t + y[k], 0) / 5), grades = avgs.map(gkGrade_);
+  const sum = avgs.reduce((a, b) => a + b, 0), score = Math.round(sum * (daily ? 100 : 20)), grade = gkGrade_(sum / n);
+  const stars = grades.reduce((t, g) => t + gkStars_(g), 0);
+  const mean = k => Math.round(sc.reduce((t, y) => t + y[k], 0) / n);
+  wpSheet_().appendRow([new Date(), name, mode, score, grade, stars, mean('work'), mean('cust'), mean('risk'), mean('cost'), mean('reg'),
+    grades.join(''), isFinite(seed) ? seed : '', d.gk ? 'yes' : '']);
+  const board = wpBoard_(wpRows_(mode)), i = board.findIndex(r => r.name.toLowerCase() === name.toLowerCase());
+  return json_({ ok: true, version: VERSION, name: name, score: score, grade: grade, stars: stars, best: board[i].score, rank: i + 1, total: board.length });
+}
+// Watt Plan's save: the same shape as Gatekeeper's (the game in progress and the best career), up to year 5
+function wpClean_(c) {
+  const out = { save: '', t: 0, best: null };
+  if (!c || typeof c !== 'object') return out;
+  const save = typeof c.save === 'string' ? c.save : '';
+  if (save && save.length <= GK_SAVE_MAX) {
+    try { const g = JSON.parse(save); if (g && typeof g === 'object' && g.year >= 1 && g.year <= 5) { out.save = save; out.t = Math.max(0, Math.round(Number(c.t) || 0)); } } catch (err) { }
+  }
+  const b = c.best && typeof c.best === 'object' ? c.best : null;
+  if (b) { const sc = Math.round(Number(b.score)); if (isFinite(sc) && sc >= 0 && sc <= 10000) out.best = { score: sc, grade: gkGrade_(sc / 100), stars: Math.max(0, Math.min(15, Math.round(Number(b.stars) || 0))) }; }
+  return out;
 }
 
 /* ---------- Storm Day, exhibition edition (version 24) ----------
@@ -717,6 +794,11 @@ function doGet(e) {
     if (DAYS.indexOf(day) < 0 || !(mode === 'gn-free' || /^gn-daily-\d{4}-\d{2}-\d{2}$/.test(mode))) return json_({ ok: false, error: 'mode' });
     return json_({ ok: true, version: VERSION, scores: gnBoard_(gnRows_(day, mode)).slice(0, 50) });
   }
+  if (p.game === 'wp') {
+    const mode = String(p.mode || 'wp-free');
+    if (!/^wp-(free|daily-\d{4}-\d{2}-\d{2})$/.test(mode)) return json_({ ok: false, error: 'mode' });
+    return json_({ ok: true, version: VERSION, scores: wpBoard_(wpRows_(mode)).slice(0, 50) });
+  }
   if (p.game === 'gk') {
     const mode = String(p.mode || 'gk-free');
     if (!/^gk-(free|week-\d{4}-\d{2}-\d{2})$/.test(mode)) return json_({ ok: false, error: 'mode' });
@@ -744,7 +826,7 @@ function doGet(e) {
  */
 const CAREER_SHEET_NAME = 'Careers';
 const CAREER_HEADERS = ['Name', 'PIN (scrambled)', 'Updated', 'Control room career', 'Generation career', 'Control room stars', 'Generation stars',
-  'Gatekeeper game', 'Gatekeeper best score'];
+  'Gatekeeper game', 'Gatekeeper best score', 'Watt Plan game', 'Watt Plan best score'];
 const PIN_TRIES = 5, PIN_LOCK_SECONDS = 900;
 
 function careerSheet_() {
@@ -758,7 +840,9 @@ function careerSheet_() {
     sh.getRange(1, 1, 1, CAREER_HEADERS.length).setFontWeight('bold');
   }
   // sheets made before version 23 have seven columns: add the Gatekeeper ones
-  if (sh.getRange(1, 8).getValue() !== CAREER_HEADERS[7]) sh.getRange(1, 8, 1, 2).setValues([CAREER_HEADERS.slice(7)]);
+  if (sh.getRange(1, 8).getValue() !== CAREER_HEADERS[7]) sh.getRange(1, 8, 1, 2).setValues([CAREER_HEADERS.slice(7, 9)]);
+  // and before version 33, nine: add the Watt Plan ones
+  if (sh.getRange(1, 10).getValue() !== CAREER_HEADERS[9]) sh.getRange(1, 10, 1, 2).setValues([CAREER_HEADERS.slice(9, 11)]);
   return sh;
 }
 
@@ -838,10 +922,11 @@ function careerSync_(d) {
   if (name.length < 2 || rude_(name)) return json_({ ok: false, error: 'name' });
   const pin = String(d.pin || '');
   if (!/^\d{4}$/.test(pin)) return json_({ ok: false, error: 'pin_format' });
-  const game = d.game === 'cr' ? 'cr' : d.game === 'gk' ? 'gk' : 'fc', col = { cr: 4, fc: 5, gk: 8 }[game];
-  if (game === 'gk' && d.career && typeof d.career.save === 'string' && d.career.save.length > GK_SAVE_MAX) return json_({ ok: false, error: 'big' });
-  const clean = c => game === 'gk' ? gkClean_(c) : cleanCareer_(c, game), merge = game === 'gk' ? gkMerge_ : mergeCareer_;
-  const total = c => game === 'gk' ? (c.best ? c.best.score : '') : starTotal_(c), totalCol = game === 'gk' ? 9 : col + 2;
+  const game = d.game === 'cr' ? 'cr' : d.game === 'gk' ? 'gk' : d.game === 'wp' ? 'wp' : 'fc', col = { cr: 4, fc: 5, gk: 8, wp: 10 }[game];
+  const saveGame = game === 'gk' || game === 'wp';
+  if (saveGame && d.career && typeof d.career.save === 'string' && d.career.save.length > GK_SAVE_MAX) return json_({ ok: false, error: 'big' });
+  const clean = c => game === 'gk' ? gkClean_(c) : game === 'wp' ? wpClean_(c) : cleanCareer_(c, game), merge = saveGame ? gkMerge_ : mergeCareer_;
+  const total = c => saveGame ? (c.best ? c.best.score : '') : starTotal_(c), totalCol = game === 'gk' ? 9 : game === 'wp' ? 11 : col + 2;
   const key = name.toLowerCase(), cache = CacheService.getScriptCache(), failKey = 'pinFail:' + key;
   if (Number(cache.get(failKey) || 0) >= PIN_TRIES) return json_({ ok: false, error: 'locked' });
   const sh = careerSheet_(), last = sh.getLastRow();
@@ -849,7 +934,7 @@ function careerSync_(d) {
   const i = names.indexOf(key), hash = pinHash_(key, pin), mine = clean(d.career);
   if (i < 0) {
     if (d.intent === 'load') return json_({ ok: false, error: 'none' });
-    const row = [name, hash, new Date(), '', '', '', '', '', ''];
+    const row = [name, hash, new Date(), '', '', '', '', '', '', '', ''];
     row[col - 1] = JSON.stringify(mine); row[totalCol - 1] = total(mine);
     sh.appendRow(row);
     return json_({ ok: true, version: VERSION, created: true, name: name, career: mine });
@@ -934,6 +1019,7 @@ function doPost(e) {
     if (name && rude_(name)) return json_({ ok: false, error: 'name' });
     if (d.game === 'fl') return flPost_(d, name);
     if (d.game === 'gk') return gkPost_(d, name);
+    if (d.game === 'wp') return wpPost_(d, name);
     if (d.game === 'gn') return gnPost_(d, name);
     const game = d.game === 'cr' ? 'cr' : 'fc';
     const day = (game === 'cr' ? CR_DAYS : DAYS).indexOf(d.day) >= 0 ? d.day : null;

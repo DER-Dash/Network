@@ -1,0 +1,95 @@
+<div id="start" class="gs" hidden>
+  <div class="gs-in">
+    <div class="gs-top">
+      <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines, Gatekeeper</span></a>
+    </div>
+    <div class="gs-grid">
+      <div class="gs-l">
+        <p class="gs-eb">Watt Plan · Outage planning</p>
+        <h1 class="gs-h">Plan the year. <span>Keep the lights on.</span></h1>
+        <p class="gs-lede">You're Blackout Canyon's outage planner. Transformers need maintaining, lines need refurbishing, trees need cutting and new customers need connecting. Give every job a week without leaving the network one fault away from a blackout.</p>
+        <div class="gs-cont" id="gsCont" hidden></div>
+        <div class="gs-tabs" role="group" aria-label="Which game">
+          <button type="button" class="gs-tab" data-gm="free" aria-pressed="true"><b>Five-year career</b><span>A new set of jobs every year</span></button>
+          <button type="button" class="gs-tab" data-gm="daily" aria-pressed="false"><b>Today's plan</b><span id="gsDay">One year, the same for everyone today</span></button>
+        </div>
+        <label class="gs-gk" id="gsGkRow" hidden><input type="checkbox" id="gsGk"> <span>Plan the network you built in <b>Gatekeeper</b>: your transformer ratings, demand and Kilowatt Close if you built it.</span></label>
+        <button type="button" class="gs-learn" id="gsLearn">▶ New here? Learn to play</button>
+        <p class="gs-best" id="gsBest"></p>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start planning <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="gs-sub" id="gsNew" hidden>New career</button></div>
+        <p class="gs-warn" id="gsWarn" role="alert" hidden></p>
+      </div>
+      <div class="gs-r">
+        <div class="gs-art">%%WPART%%</div>
+        <ul class="gs-how">
+          <li><i>1</i><span>Tap a <b>job</b>, then a <b>week</b> on the calendar. Green is safe; <b>amber</b> leaves customers at risk if something else fails.</span></li>
+          <li><i>2</i><span>Mind the <b>seasons</b>: winter demand, summer solar, the nesting season, and crews on holiday in August.</span></li>
+          <li><i>3</i><span>Book <b>cover</b> where you must: flexibility, solar curtailment or a mobile generator. It all comes out of your budget.</span></li>
+          <li><i>4</i><span><b>Run the year</b>. Storms, cold snaps and contractors will get in the way. Then your report card.</span></li>
+        </ul>
+        <div class="gs-board"><h2><span id="gsBoardT">Five-year careers</span><small>Top scores</small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
+        <div class="gs-links"><button type="button" class="gs-lnk" id="gsHelp">How to play</button><button type="button" class="gs-lnk" id="gsScore">Scoreboard</button><button type="button" class="gs-lnk" id="gsSync">Play on any device</button></div>
+        <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every place, person and company in this game are made up. Close to how GB distribution networks plan outages, with some artistic licence.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="bar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="Watts Up"><rect width="100" height="100" rx="22" fill="#0B1F3A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg></span>
+    <div><p class="co">Watts Up Electricity Distribution</p><h1>Watt Plan <span class="mode-tag" id="yrTag">Year 1 of 5</span></h1></div>
+  </div>
+  <nav class="bar-links gk-ctl" aria-label="Game"><button type="button" class="bar-btn" id="againBtn" title="Start again from the beginning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Start again</span></button><button type="button" class="bar-btn" id="quitBtn" title="Back to the Watt Plan start page. Your game is saved."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Quit</span></button></nav>
+</header>
+
+<main class="wrap">
+  <section class="status" aria-label="This year">
+    <div id="stBudgetBox"><span>Budget left</span><b id="stBudget">£500k</b></div>
+    <div><span>Jobs planned</span><b id="stJobs">0/0</b></div>
+    <div id="stRiskBox"><span>At risk</span><b id="stRisk">0 <small>MW·wk</small></b></div>
+    <div><span>Last grade</span><b id="stGrade">–</b></div>
+  </section>
+  <p class="phase" id="phase"></p>
+
+  <section class="panel runbar" id="runBar" aria-label="The year so far" hidden>
+    <div class="run-h"><h2 id="runWk">Week 1</h2><div class="step"><button type="button" class="btn sm" id="speedBtn">Faster</button><button type="button" class="btn sm primary" id="pauseBtn">Pause</button></div></div>
+    <div class="rprog"><i id="runProg" style="width:0"></i></div>
+    <div class="run-n"><div>Customers off<b id="rnCust">0</b></div><div>Payments<b id="rnPay">£0</b></div><div>Spent<b id="rnSpend">£0</b></div><div>At risk<b id="rnRisk">0 MW·wk</b></div></div>
+    <ul class="tick" id="ticker" aria-live="polite"></ul>
+  </section>
+
+  <section class="panel" aria-label="Calendar">
+    <div class="cal-h"><h2>The year's plan <small id="calSub"></small></h2></div>
+    <div class="legend"><span><i class="lg-g"></i>Work on, network secure</span><span><i class="lg-a"></i>At risk if something else fails</span><span><i class="lg-r"></i>Overloaded: can't go ahead</span><span><i class="lg-x"></i>Not allowed</span></div>
+    <div class="pickbar" id="pickBar" hidden></div>
+    <div class="cal-wrap" id="calWrap"><div class="cal" id="cal"></div></div>
+    <div class="cal-nav" role="group" aria-label="Jump to"><button type="button" class="btn" data-q="0">Jan–Mar</button><button type="button" class="btn" data-q="13">Apr–Jun</button><button type="button" class="btn" data-q="26">Jul–Sep</button><button type="button" class="btn" data-q="39">Oct–Dec</button></div>
+    <p class="tip" id="calTip">Each row is a substation; each column a week. Tap a week for what the network looks like then.</p>
+  </section>
+
+  <section class="panel" aria-label="Jobs" id="jobsPanel">
+    <h2>This year's jobs <small id="jCount"></small></h2>
+    <div class="jtabs sync-tabs" role="group" aria-label="Show"><button type="button" class="sync-t" data-jf="todo" aria-pressed="true">To plan</button><button type="button" class="sync-t" data-jf="all" aria-pressed="false">All</button></div>
+    <div id="jobs" class="jobs"></div>
+  </section>
+
+  <footer class="foot">
+    <a class="lc-link" href="../control-room/"><b>Losing Control</b><span>The Watts Up control room game: switching, faults and storms on the same network →</span></a>
+    <a class="lc-link" href="../gatekeeper/"><b>Gatekeeper</b><span>Decide who gets connected to Blackout Canyon →</span></a>
+    <p class="fine">© 2026 Steve Backhouse. All rights reserved. Blackout Canyon and every place, person and company in this game are made up. Guaranteed Standards amounts are the GB figures from April 2026.</p>
+  </footer>
+</main>
+
+<nav class="dock" aria-label="Game">
+  <button type="button" class="btn" id="menuBtn">Menu</button>
+  <button type="button" class="btn" id="jobsBtn">Jobs</button>
+  <button type="button" class="btn primary" id="goBtn">Run the year</button>
+</nav>
+
+<div id="sheet" class="sheet" role="dialog" aria-label="Details" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="coach" class="coach" role="status" hidden></div>
+<div id="ov" class="ov" hidden><div class="card" id="ovCard" role="dialog" aria-modal="true"></div></div>

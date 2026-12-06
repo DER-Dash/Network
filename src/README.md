@@ -14,6 +14,7 @@ built pages are overwritten by every build.
 | `gen/` | The generation shifts at `/generation/`: `gen.html` (one file: page and code), built by `gen/build.py` with the Storm Day styles and fonts from `storm/`, so the two always look the same. |
 | `storm/` | Storm Day, the exhibition edition at `/storm/`. |
 | `powercut/` | Power Cut, the switching exhibition edition at `/powercut/`: `powercut.html` (the page) and `sim.js` (the switching engine and network drawing, also built into the live wall for Power Cut tiles and team games). See below. |
+| `wattplan/` | Watt Plan, the outage planning game at `/wattplan/`: `engine.js` (the game), `wp.js` (the page). See `wattplan/README.md`. |
 | `build.py` | Builds everything. |
 | `tests/` | Headless checks (jsdom). |
 
