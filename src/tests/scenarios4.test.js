@@ -92,7 +92,7 @@ const vis=id=>{const e=doc.getElementById(id);return !!e&&!e.hasAttribute('hidde
  // ---- crews: status line, parked van ----
  {const G=await start('quiet'),S=G.S;G.op('nop:hw1','close');G.run(1);const c=S.crews.find(c=>c.to),g=doc.getElementById('crew'+c.n);
   ok(/^→ \d\d:\d\d$/.test(doc.getElementById('crs'+c.n).textContent)&&g.classList.contains('drive'),'a crew on the move shows when it will get there: '+doc.getElementById('crs'+c.n).textContent);
-  until(G,()=>!c.job,60);ok(g.classList.contains('park')||/Standing by/.test(doc.getElementById('crs'+c.n).textContent),'on site: its van parked beside it, standing by');}
+  until(G,()=>!c.job,60);ok(g.classList.contains('park')&&doc.getElementById('crs'+c.n).textContent==='','on site: its van parked beside it, clear of the equipment '+g.getAttribute('class')+' '+g.getAttribute('transform')+' '+g.dataset.pkok);}
  {const G=await start('roads'),S=G.S;G.op('nop:hw1','close');G.run(1);const c=S.crews.find(c=>c.to);ok(/slow traffic/.test(doc.getElementById('crs'+c.n).textContent),'Roadworks day: slow traffic on the van\'s label');}
  // ---- every new shift runs to the end with its handover and night falling ----
  for(const k of ['fire','match','roads','thunder']){const G=await start(k,true),S=G.S;G.run(2000);

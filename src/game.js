@@ -1397,11 +1397,22 @@ function crewDeco(tNow){S.crews.forEach(c=>{const g=$('crew'+c.n);if(!g)return;c
   else if(j&&j.wait&&tNow<j.wait){pose='wait';st=`Waiting at the cordon · ${fmtT(j.wait)}`;}
   else if(j&&j.act){const pt=j.k.startsWith('ptw:');pose=pt?'clip':'op';st=pt?(j.act==='issue'?'Issuing a permit':'Cancelling a permit'):j.k.startsWith('mg:')?(j.act==='close'?'Connecting generator':'Disconnecting generator'):'Switching';}
   else if(!home&&c.at&&c.at.startsWith('ptw:')){const[p,i]=lfP(c.at.slice(4)),F=S.lff[p]&&S.lff[p][i];if(F&&F.ptw==='issued'){pose='kneel';st=`Repairing · ${Math.max(1,Math.ceil(F.until-tNow))} min`;}else if(F&&F.ptw==='done')st='Repaired: cancel the permit';}
-  if(!st&&!home&&!c.to&&c.at)st='Standing by';
   ['op','clip','kneel','wait'].forEach(k=>g.classList.toggle('p-'+k,pose===k));
-  const gap=!c.to&&!home&&feederGap(c.at)!=null;g.classList.toggle('park',!c.to&&!home&&!gap&&pose!=='wait');
+  const gap=!c.to&&!home&&feederGap(c.at)!=null,park=!c.to&&!home&&!gap&&pose!=='wait'&&parkVan(g);g.classList.toggle('park',park);
   txt('crs'+c.n,st);
   if(pose==='wait'&&S.cordon){const q=cordTape(j.k);setAttr(g,'transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(1.25)`);}});}
+// a parked van's place beside its crew: the first spot (left, right, below, above) clear of every breaker, switch and
+// building on the diagram; none clear, no van. Worked out again only when the crew moves.
+const PARK=[[-17,1],[17,1],[-15,14],[15,14],[0,17],[-17,-14],[17,-14],[0,26],[-28,8],[28,8],[-28,20],[28,20]];
+let PARK_BOX=null;
+function parkBoxes(){if(PARK_BOX&&PARK_BOX.k===S.key)return PARK_BOX.b;const b=Object.entries(SELBOX).filter(([k,v])=>v[2]<=44&&v[3]<=44&&!/^(nb|tx|prim|as):/.test(k)).map(([,v])=>v);
+  Object.values(BLDXY).forEach(o=>b.push([o.x-9,o.y-4,18,20]));PARK_BOX={k:S.key,b};return b;}
+function parkVan(g){const m=/translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.getAttribute('transform')||'');if(!m)return false;const key=m[0];
+  if(g.dataset.pk===key)return g.dataset.pkok==='1';g.dataset.pk=key;const X=+m[1],Y=+m[2],sc=+m[3],B=parkBoxes();
+  const hit=(x0,y0,w,h)=>B.some(([bx,by,bw,bh])=>x0<bx+bw&&x0+w>bx&&y0<by+bh&&y0+h>by);
+  const spot=PARK.find(([dx,dy])=>{const f=dx>0?-1:1,vx=X+dx*sc,vy=Y+dy*sc,w=18*sc,h=10*sc,cx=vx+(f>0?-13:13)*sc;return !hit(vx-w/2,vy-6.5*sc,w,h)&&!hit(cx-2.5*sc,vy-3*sc,5*sc,6*sc);});
+  g.dataset.pkok=spot?'1':'0';if(!spot)return false;const[dx,dy]=spot,f=dx>0?-1:1;
+  setAttr(g.querySelector('.pk-v'),'transform',`translate(${dx} ${dy}) scale(${.62*f} .62)`);setAttr(g.querySelector('.pk-c'),'transform',`translate(${dx+f*-12} ${dy+3.4}) scale(.55)`);return true;}
 // where a crew waits for the fire cordon to lift: at the tape on the near side, level with the device it's going to
 const cordTape=k=>{const B=subBox(S.cordon.p),q=devXY(k.replace(/^ptw:/,''));return B?{x:B.x-14,y:clamp(q.y,B.y+24,B.y+B.h-8)}:q;};
 function crewPos(c,tNow){if(!c.to)return{x:c.x,y:c.y};const f=clamp((tNow-c.dep)/Math.max(.01,c.arr-c.dep),0,1);
@@ -1698,7 +1709,7 @@ function buildMimic(){gfxReset();
       <rect class="cmx-tag" x="${l+6}" y="${t+6}" width="${w-12}" height="16" rx="8"/><text id="cmxt_${p}" class="cmx-t" x="${l+w/2}" y="${t+17.5}" text-anchor="middle">NO COMMS</text></g>`;});
   s+=`<rect id="coachRing" class="coach-ring" x="0" y="0" width="0" height="0" rx="10" visibility="hidden"/>`;
   if(CREW_ON){s+=`<g class="depot"><text class="nb-name crew-n" x="1188" y="34" text-anchor="end">CREW DEPOT</text><text class="nb-r" x="1188" y="48" text-anchor="end">${S.crews.length===1?"1 field crew":S.crews.length+" field crews"}</text>${LV_ON?'<text id="yardT" class="nb-r yard-t" x="1086" y="83" text-anchor="end"></text>':''}<g class="depot-i"><path class="dp-b" d="M1090 75 L1105 64 L1120 75 V89 H1090 Z"/><rect class="dp-d" x="1097" y="77" width="16" height="12" rx="1"/><path class="dp-l" d="M1097 80.5 h16 M1097 84 h16 M1097 87.5 h16"/></g></g><g id="crews">`+
-    [1,2,3].map(n=>`<g id="crew${n}" class="crew"><g class="crew-park"><g transform="translate(-17 1) scale(.62)">${VAN_FIG}</g><g transform="translate(-29 4.4) scale(.55)">${CONE(0,0)}</g></g><ellipse class="gsh crew-sh" cx="0" cy="4.6" rx="5.6" ry="1.5"/><g class="crew-b">${CREW_FIG}<path class="cf-kn" d="M-1.5 -3.5 L-4.5 1.2 L-.5 3.8 M1.5 -3.5 L3.4 3.8"/><g class="cf-clip"><rect x="-8.6" y="-9.6" width="4.4" height="5.6" rx=".6"/><path d="M-7.8 -8 h2.8 M-7.8 -6.6 h2.8 M-7.8 -5.2 h2"/></g></g><g class="crew-van"><g id="van${n}">${VAN_FIG}</g></g><g class="crew-tag"><circle id="crr${n}" class="crew-ring" cx="6.2" cy="-16.4" r="6.4" pathLength="100" transform="rotate(-90 6.2 -16.4)" visibility="hidden"/><circle cx="6.2" cy="-16.4" r="3.9"/><text class="crew-t" x="6.2" y="-14.3" text-anchor="middle">${n}</text></g><text id="crs${n}" class="crew-s" x="0" y="13" text-anchor="middle"></text></g>`).join('')+'</g>';}
+    [1,2,3].map(n=>`<g id="crew${n}" class="crew"><g class="crew-park"><g class="pk-v" transform="translate(-17 1) scale(.62)">${VAN_FIG}</g><g class="pk-c" transform="translate(-29 4.4) scale(.55)">${CONE(0,0)}</g></g><ellipse class="gsh crew-sh" cx="0" cy="4.6" rx="5.6" ry="1.5"/><g class="crew-b">${CREW_FIG}<path class="cf-kn" d="M-1.5 -3.5 L-4.5 1.2 L-.5 3.8 M1.5 -3.5 L3.4 3.8"/><g class="cf-clip"><rect x="-8.6" y="-9.6" width="4.4" height="5.6" rx=".6"/><path d="M-7.8 -8 h2.8 M-7.8 -6.6 h2.8 M-7.8 -5.2 h2"/></g></g><g class="crew-van"><g id="van${n}">${VAN_FIG}</g></g><g class="crew-tag"><circle id="crr${n}" class="crew-ring" cx="6.2" cy="-16.4" r="6.4" pathLength="100" transform="rotate(-90 6.2 -16.4)" visibility="hidden"/><circle cx="6.2" cy="-16.4" r="3.9"/><text class="crew-t" x="6.2" y="-14.3" text-anchor="middle">${n}</text></g><text id="crs${n}" class="crew-s" x="0" y="13" text-anchor="middle"></text></g>`).join('')+'</g>';}
   s+=`<rect id="selbox" class="selbox" x="0" y="0" width="0" height="0" rx="6" visibility="hidden"/>`;
   if(GAME==='fc')s=s.replace(/<rect class="hit" data-sel="(?:bc|in|tie|it|bs|lf|nop|lk|nb|pt):[^"]*"[^>]*\/>/g,'');
   {const lg=$('lgLK');if(lg)lg.hidden=!LKIDS.length;}
@@ -2568,7 +2579,7 @@ const SMOKE=(x,y)=>`<g class="sc-smoke" transform="translate(${x} ${y})"><circle
 const CONE=(x,y)=>`<g class="sc-cone" transform="translate(${x} ${y})"><path d="M-4 0 -1.6-10h3.2L4 0z"/><path class="cs" d="M-2.9-4.6h5.8"/><rect x="-5.5" y="-.6" width="11" height="1.8" rx=".6"/></g>`;
 const DIGGER=(x,y,f)=>`<g class="sc-dig" transform="translate(${x} ${y}) scale(${f||1} 1)"><rect x="-12" y="-11" width="16" height="8" rx="1.5"/><rect class="cab" x="-4" y="-17" width="8" height="7" rx="1"/><path class="arm" d="M4-14 14-22 22-12"/><path class="bkt" d="M22-12l3 4h-6z"/><rect class="trk" x="-13" y="-3.5" width="18" height="4" rx="2"/></g>`;
 // fire engine, facing left: red body, white stripe, ladder on the roof, blue lights; drawn round its wheels' base at (0,0)
-const ENGINE=()=>`<ellipse class="gsh" cx="1" cy="3.6" rx="19" ry="2.2"/><path class="fe-b" d="M-17 1.5V-7.5Q-17-10-14.5-10H-9.5L-7-12.5H17V1.5Z"/><path class="fe-cab" d="M-17-7.5Q-17-10-14.5-10H-9.5V-3H-17Z"/><path class="fe-w" d="M-15.8-8.8H-10.8V-5H-15.8Z"/><path class="fe-st" d="M-17-1.6H17"/><g class="fe-lad"><path d="M-7-14.5H18M-7-16.8H18"/><path d="M-4-16.8V-14.5M0-16.8V-14.5M4-16.8V-14.5M8-16.8V-14.5M12-16.8V-14.5M16-16.8V-14.5"/></g><rect class="fe-lt fe-lt1" x="-15.5" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-lt fe-lt2" x="-11.6" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-reel" x="6" y="-8.5" width="7" height="6" rx="3"/><circle class="fe-wh" cx="-10" cy="1.8" r="3"/><circle class="fe-wh" cx="10" cy="1.8" r="3"/>`;
+const ENGINE=()=>`<ellipse class="gsh" cx="1" cy="3.6" rx="19" ry="2.2"/><g class="fe-in"><path class="fe-b" d="M-17 1.5V-7.5Q-17-10-14.5-10H-9.5L-7-12.5H17V1.5Z"/><path class="fe-cab" d="M-17-7.5Q-17-10-14.5-10H-9.5V-3H-17Z"/><path class="fe-w" d="M-15.8-8.8H-10.8V-5H-15.8Z"/><path class="fe-st" d="M-17-1.6H17"/><g class="fe-lad"><path d="M-7-14.5H18M-7-16.8H18"/><path d="M-4-16.8V-14.5M0-16.8V-14.5M4-16.8V-14.5M8-16.8V-14.5M12-16.8V-14.5M16-16.8V-14.5"/></g><rect class="fe-lt fe-lt1" x="-15.5" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-lt fe-lt2" x="-11.6" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-reel" x="6" y="-8.5" width="7" height="6" rx="3"/><circle class="fe-wh" cx="-10" cy="1.8" r="3"/><circle class="fe-wh" cx="10" cy="1.8" r="3"/></g>`;
 function sceneSvg(){const sc=S.sc;let s='';
   if(sc.fire){const p=sc.fire.p,c=devXY('pt:'+p),B=subBox(p);
     if(B)s+=`<rect id="scCordon" class="sc-cordon" x="${B.x-6}" y="${B.y-6}" width="${B.w+12}" height="${B.h+12}" rx="6" hidden/>`;
@@ -2596,9 +2607,10 @@ function sceneSvg(){const sc=S.sc;let s='';
     if(R.fd){const c=devXY('bc:'+R.fd);s+=`<g id="scRoad33" class="sc-road" hidden>${CONE(c.x-12,c.y+70)}${CONE(c.x+12,c.y+70)}${DIGGER(c.x+30,c.y+76)}</g>`;}}
   return s;}
 // a fire engine's place: it drives in from the right edge of the diagram, parks, and later drives away
-function engAt(e,t,tin,tout){if(!e)return;const on=t>=tin&&t<tout+5;showIf(e,on);if(!on)return;const X=+e.dataset.x,Y=+e.dataset.y,ease=f=>f*f*(3-2*f);
-  const x=t<tin+5?1240-(1240-X)*ease(clamp((t-tin)/5,0,1)):t>=tout?X+(1240-X)*ease(clamp((t-tout)/5,0,1)):X,dir=t>=tout?-1:1;
-  setAttr(e,'transform',`translate(${x.toFixed(1)} ${Y}) scale(${dir} 1)`);e.classList.toggle('moving',t<tin+5||t>=tout);}
+function engAt(e,t,tin,tout){if(!e)return;const X=+e.dataset.x,Y=+e.dataset.y,d=Math.max(2,(1240-X)/CREW_SPEED*1.5),on=t>=tin&&t<tout+d;showIf(e,on);if(!on)return;
+  // at the crews' driving speed, in from the right-hand edge and back out the same way
+  const x=t<tin+d?1240-(1240-X)*clamp((t-tin)/d,0,1):t>=tout?X+(1240-X)*clamp((t-tout)/d,0,1):X,dir=t>=tout?-1:1;
+  setAttr(e,'transform',`translate(${x.toFixed(1)} ${Y}) scale(${dir} 1)`);e.classList.toggle('moving',t<tin+d||t>=tout);}
 // the stadium's score: two teams, goals at times fixed for the shift
 const STAD_TEAMS=['JPK','VFC'];
 function stadScore(t){const KO=1185,HT=1230,H2=1245,FT=1296;if(t<KO)return `KO 19:45`;
