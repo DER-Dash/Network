@@ -110,7 +110,7 @@ const commsOut=p=>!!(p&&S&&S.comms&&S.comms[p]);
 const cordonOn=k=>{const c=S&&S.cordon;if(!c||S.t<(c.from||0)||S.t>=c.until)return false;const kk=String(k).replace(/^ptw:/,''),t=kk.split(':')[0];return['in','pt','lf'].includes(t)&&siteOf(kk)===c.p;};
 // comms outages are drawn on the diagram on any shift that plans one
 const cmxOn=()=>!!(S&&(S.sc.comms||S.dc||(S.commsPlan&&S.commsPlan.length)));
-const crewOnSite=p=>!!(S&&S.crews&&S.crews.some(c=>!c.to&&c.at&&siteOf(c.at)===p));
+const crewOnSite=p=>!!(S&&S.crews&&S.crews.some(c=>!c.to&&c.at&&siteOf(c.at)===p&&!(c.job&&c.job.wait>S.t)));// not one waiting at a fire cordon
 const CAREER=GAME==='cr'?['quiet','grid','storm','heat','jan','ev','snow','xmas','morning','roads','match','gsp','mesh','comms','fire','busbar','thunder','endure','black']:['may','storm','jan'];
 const RANKS=GAME==='cr'?[[0,'Trainee control engineer'],[3,'Assistant control engineer'],[6,'Control engineer'],[10,'Senior control engineer'],[14,'Control room manager'],[18,'Head of network operations']]
   :[[0,'Trainee flexibility analyst'],[2,'Flexibility analyst'],[4,'Flexibility engineer'],[6,'Senior flexibility engineer'],[9,'DSO manager']];
@@ -300,7 +300,7 @@ const SCENARIOS={
     tips:{sub:'Joule Street has no transformer today. Its High Street feeder comes back through the 11 kV link from Ohm No, and Joule Park and Watt Way through their Volt Face backfeeds.',
       risk:'Everything Joule Street carries is on backfeeds and the Ohm No link today. Check their headroom before the evening peak, not during it.'},
     build(r){const at=505+Math.round(r()*10),rtu=575+Math.round(r()*20);
-      return{events:[],cutout:null,risk:[{start:960,end:1140,mult:1.5,label:'Cold evening'}],cordon:{p:'js',from:at,until:690},
+      return{events:[],cutout:null,risk:[{start:960,end:1140,mult:1.5,label:'Cold evening'}],cordon:{p:'js',from:at+15,until:690},
         sched:[{k:'pt:js',m:at,dur:4000,cause:'Transformer fire',done:false,fire:true}],
         comms:[{p:'js',from:rtu,to:rtu+200+Math.round(r()*30),cause:'Smoke damage in the Joule Street control building'}],
         notes:[{m:at+3,lvl:'alarm',text:'Joule Street: the fire service is on its way. Staff on site report flames from the transformer and have left the building.'},
@@ -615,7 +615,7 @@ const boltAt=(id,cx,cy)=>`<g id="${id}" class="lfx" hidden><title>Fault in this 
 const showIf=(e,on)=>{if(!e)return;if(on){if(e.hasAttribute('hidden'))e.removeAttribute('hidden');}else if(!e.hasAttribute('hidden'))e.setAttribute('hidden','');};
 // Field crew's van while travelling: white with a Watts Up yellow stripe, cab to the right, wheels at y=4
  const VAN_TRAILER='<g class="vn-tr"><path class="vn-bar" d="M-12 0 H-15"/><rect class="vn-tb" x="-26" y="-6.5" width="11" height="8.5" rx="1.6"/><path class="vn-tg" d="M-21.4 -4.6 l-2 3.4 h1.8 l-1 2.6 l2.6 -3.6 h-1.8 l1.2 -2.4 z"/><circle class="vn-wh" cx="-20.5" cy="3" r="1.9"/></g>';
-const VAN_FIG='<path class="vn-b" d="M-12 2.5 V-6 Q-12 -8.5 -9.5 -8.5 H3.5 L8 -3.2 H10.4 Q12 -3.2 12 -1.6 V2.5 Z"/><path class="vn-s" d="M-12 -1.2 H12"/><path class="vn-w" d="M4.2 -7.2 L7 -3.8 H4.2 Z"/><circle class="vn-wh" cx="-6.5" cy="3" r="2.4"/><circle class="vn-wh" cx="6.5" cy="3" r="2.4"/>'+VAN_TRAILER;
+const VAN_FIG='<ellipse class="gsh" cx="0" cy="5.2" rx="13" ry="1.8"/><path class="vn-dr" d="M-12 -7.6 L-16.5 -6.4 V1.6 L-12 2.5 Z"/><path class="vn-b" d="M-12 2.5 V-6 Q-12 -8.5 -9.5 -8.5 H3.5 L8 -3.2 H10.4 Q12 -3.2 12 -1.6 V2.5 Z"/><path class="vn-s" d="M-12 -1.2 H12"/><path class="vn-bolt" d="M-3.3 -7.6 -6 -3.9h2.1l-1.2 3.1 3.4-4.2h-2.1l1.1-2.5z"/><path class="vn-w" d="M4.2 -7.2 L7 -3.8 H4.2 Z"/><rect class="vn-bc vn-bc1" x="-9" y="-10.2" width="3" height="1.8" rx=".7"/><rect class="vn-bc vn-bc2" x="-1" y="-10.2" width="3" height="1.8" rx=".7"/><circle class="vn-wh" cx="-6.5" cy="3" r="2.4"/><circle class="vn-wh" cx="6.5" cy="3" r="2.4"/>'+VAN_TRAILER;
 // Field crew: an engineer in a white hard hat and hi-vis vest, drawn round the feet at (0, 4). Legs and arms swing when walking.
 const CREW_FIG='<path class="cf-leg cf-l" d="M-1.5 -3.5 L-2 4"/><path class="cf-leg cf-r" d="M1.5 -3.5 L2 4"/>'+
   '<path class="cf-arm cf-al" d="M-3.6 -9.6 L-5 -4.2"/><path class="cf-arm cf-ar" d="M3.6 -9.6 L5 -4.2"/>'+
@@ -1390,25 +1390,41 @@ const crewFor=k=>S.crews.find(c=>c.job&&c.job.k===k);
 function devXY(k){const b=SELBOX[k];return b?{x:b[0]+b[2]/2,y:b[1]+b[3]/2}:{x:DEPOT.x,y:DEPOT.y};}
 // towing once it has picked the generator up (past the yard or the old site)
 function passedVia(c,tNow){if(!c.via)return true;const f=clamp((tNow-c.dep)/Math.max(.01,c.arr-c.dep),0,1),len=(a,b)=>Math.abs(b.x-a.x)+Math.abs(b.y-a.y),l1=len(c.from,c.via),l2=len(c.via,c.to);return f*(l1+l2)>=l1;}
+// what each crew is doing, shown on the diagram: its pose (switching, a permit, repairing, waiting at the fire cordon),
+// a short status line, and its van parked beside it while it's out on a job
+function crewDeco(tNow){S.crews.forEach(c=>{const g=$('crew'+c.n);if(!g)return;const j=c.job,home=c.at==='depot'&&!c.to;let pose='',st='';
+  if(c.to)st=`→ ${fmtT(c.arr)}`+((S.sc.traffic||1)>1?' · slow traffic':'');
+  else if(j&&j.wait&&tNow<j.wait){pose='wait';st=`Waiting at the cordon · ${fmtT(j.wait)}`;}
+  else if(j&&j.act){const pt=j.k.startsWith('ptw:');pose=pt?'clip':'op';st=pt?(j.act==='issue'?'Issuing a permit':'Cancelling a permit'):j.k.startsWith('mg:')?(j.act==='close'?'Connecting generator':'Disconnecting generator'):'Switching';}
+  else if(!home&&c.at&&c.at.startsWith('ptw:')){const[p,i]=lfP(c.at.slice(4)),F=S.lff[p]&&S.lff[p][i];if(F&&F.ptw==='issued'){pose='kneel';st=`Repairing · ${Math.max(1,Math.ceil(F.until-tNow))} min`;}else if(F&&F.ptw==='done')st='Repaired: cancel the permit';}
+  if(!st&&!home&&!c.to&&c.at)st='Standing by';
+  ['op','clip','kneel','wait'].forEach(k=>g.classList.toggle('p-'+k,pose===k));
+  const gap=!c.to&&!home&&feederGap(c.at)!=null;g.classList.toggle('park',!c.to&&!home&&!gap&&pose!=='wait');
+  txt('crs'+c.n,st);
+  if(pose==='wait'&&S.cordon){const q=cordTape(j.k);setAttr(g,'transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(1.25)`);}});}
+// where a crew waits for the fire cordon to lift: at the tape on the near side, level with the device it's going to
+const cordTape=k=>{const B=subBox(S.cordon.p),q=devXY(k.replace(/^ptw:/,''));return B?{x:B.x-14,y:clamp(q.y,B.y+24,B.y+B.h-8)}:q;};
 function crewPos(c,tNow){if(!c.to)return{x:c.x,y:c.y};const f=clamp((tNow-c.dep)/Math.max(.01,c.arr-c.dep),0,1);
   const leg=(a,b,d)=>{const dx=b.x-a.x,dy=b.y-a.y;return d<=Math.abs(dx)?{x:a.x+Math.sign(dx)*d,y:a.y}:{x:b.x,y:a.y+Math.sign(dy)*Math.min(Math.abs(dy),d-Math.abs(dx))};},len=(a,b)=>Math.abs(b.x-a.x)+Math.abs(b.y-a.y);
   if(!c.via)return leg(c.from,c.to,f*(len(c.from,c.to)||1));
   const l1=len(c.from,c.via),l2=len(c.via,c.to),d=f*(l1+l2||1);return d<=l1?leg(c.from,c.via,d):leg(c.via,c.to,d-l1);}
 function dispatch(k,act){if(!S||S.ended||!CREW_ON)return;
-  if(cordonOn(k)){const c=S.cordon;showBanner({m:S.t,text:`The fire service has a cordon round ${PR[c.p].name} until about ${fmtT(c.until)}. No one can go on site to operate the ${devName(k.replace(/^ptw:/,''))} until then.`,lvl:'warn'},'Breakers at the substation can still be operated from here while its RTU is working. Switches out on the feeders are outside the cordon.');return;}
+  const cordW=cordonOn(k)?S.cordon.until:0;
   if(crewFor(k)){showBanner({m:S.t,text:`Crew ${crewFor(k).n} is already on its way to the ${devName(k)}.`,lvl:'warn'});return;}
   let mgu=null,opT=k.startsWith('ptw:')?PTW_MIN:CREW_OP;if(k.startsWith('mg:')&&act==='close'){const id=k.slice(3);if(mgAt(id)&&mgAt(id).conn)return;
     const here=mgAt(id),swap=S.mgSwap&&here&&!here.conn&&!here.pend;S.mgSwap=false;
     if(!here||swap){const sz=S.mgPick||'S',free=S.mgu.filter(x=>x.sz===sz&&!x.conn&&!x.pend&&x!==here);mgu=free.find(x=>!x.site)||free[0];
       if(!mgu){showBanner({m:S.t,text:`No ${MG_SZ[sz].toLowerCase()} generator is free: ${S.mgu.filter(x=>x.sz===sz).length>1?'they are':'it is'} connected or on the way somewhere else. Pick another size or disconnect one.`,lvl:'warn'},'The yard has two small (5 MW), one medium (10 MW) and one large (15 MW) generator.');return;}opT=MG_CONN;
       if(swap){here.ret=true;logE(S.t,`The ${mgName(here)} at ${siteFn(id)} will go back to the yard when its replacement is connected.`,'info');}}}
-  let c=crewAt(k)&&!crewAt(k).job?crewAt(k):null;const tgt=devXY(k);
+  let c=crewAt(k)&&!crewAt(k).job?crewAt(k):null;const tgt=cordW?cordTape(k):devXY(k);
   if(!c){const idle=S.crews.filter(x=>!x.job);if(!idle.length){showBanner({m:S.t,text:S.crews.length===1?'Your only field crew is busy. Wait for it to finish its job.':`All ${['','one','two','three','four'][S.crews.length]||S.crews.length} field crews are busy. Wait for one to finish its job.`,lvl:'warn'},'Crews walk to manual switches, which takes time. Send one ahead to stand by where you will need it.');return;}
     c=idle.sort((a,b)=>{const pa=crewPos(a,S.t),pb=crewPos(b,S.t);return(Math.abs(pa.x-tgt.x)+Math.abs(pa.y-tgt.y))-(Math.abs(pb.x-tgt.x)+Math.abs(pb.y-tgt.y));})[0];}
   const p=crewPos(c,S.t),via=mgu?(mgu.site?devXY('mg:'+mgu.site):{x:DEPOT.x,y:DEPOT.y}):null,mh=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),
     dist=via?mh(p,via)+mh(via,tgt):mh(p,tgt),travel0=c.at===k&&!via?0:Math.max(2,Math.round(dist/CREW_SPEED*(S.sc.traffic||1)))+(via?MG_HITCH:0);const travel=travel0+rareDelay(c,k,travel0);
   if(travel){c.from={x:p.x,y:p.y};c.via=via;c.to=tgt;c.dep=S.t;c.arr=S.t+travel;c.at=null;}
   c.job={k,act,at:S.t+travel+(act?opT:0),arr:S.t+travel,t0:S.t};
+  if(cordW&&c.job.at<cordW+(act?opT:0)){c.job.at=cordW+(act?opT:0);c.job.wait=cordW;const cc=S.cordon;
+    showBanner({m:S.t,text:`The fire service has a cordon round ${PR[cc.p].name} until about ${fmtT(cc.until)}. Crew ${c.n} will wait at the tape and go in to the ${devName(k.replace(/^ptw:/,''))} when it's lifted.`,lvl:'warn'},'Breakers at the substation can still be operated from here while its RTU is working. Switches out on the feeders are outside the cordon.');}
   if(mgu){logE(S.t,`Crew ${c.n} is collecting the ${mgName(mgu)} from ${mgu.site?siteFn(mgu.site):'the yard at the depot'}, to tow it to ${siteFn(k.slice(3))}.`,'info');mgu.site=k.slice(3);mgu.conn=false;mgu.pend=true;}
   logE(S.t,act?`Crew ${c.n} sent to ${opLabel(k,act).toLowerCase()}${opT===MG_CONN?' (collecting and towing it, then '+MG_CONN+' min to connect)':''}. Arrives ${fmtT(S.t+travel)}, done by ${fmtT(c.job.at)}.`:`Crew ${c.n} sent to stand by at the ${devName(k)}. Arrives ${fmtT(S.t+travel)}.`,'info');
   play('click');lastInsp='';render(true);}
@@ -1682,7 +1698,7 @@ function buildMimic(){gfxReset();
       <rect class="cmx-tag" x="${l+6}" y="${t+6}" width="${w-12}" height="16" rx="8"/><text id="cmxt_${p}" class="cmx-t" x="${l+w/2}" y="${t+17.5}" text-anchor="middle">NO COMMS</text></g>`;});
   s+=`<rect id="coachRing" class="coach-ring" x="0" y="0" width="0" height="0" rx="10" visibility="hidden"/>`;
   if(CREW_ON){s+=`<g class="depot"><text class="nb-name crew-n" x="1188" y="34" text-anchor="end">CREW DEPOT</text><text class="nb-r" x="1188" y="48" text-anchor="end">${S.crews.length===1?"1 field crew":S.crews.length+" field crews"}</text>${LV_ON?'<text id="yardT" class="nb-r yard-t" x="1086" y="83" text-anchor="end"></text>':''}<g class="depot-i"><path class="dp-b" d="M1090 75 L1105 64 L1120 75 V89 H1090 Z"/><rect class="dp-d" x="1097" y="77" width="16" height="12" rx="1"/><path class="dp-l" d="M1097 80.5 h16 M1097 84 h16 M1097 87.5 h16"/></g></g><g id="crews">`+
-    [1,2,3].map(n=>`<g id="crew${n}" class="crew"><g class="crew-b">${CREW_FIG}</g><g class="crew-van"><g id="van${n}">${VAN_FIG}</g></g><g class="crew-tag"><circle id="crr${n}" class="crew-ring" cx="6.2" cy="-16.4" r="6.4" pathLength="100" transform="rotate(-90 6.2 -16.4)" visibility="hidden"/><circle cx="6.2" cy="-16.4" r="3.9"/><text class="crew-t" x="6.2" y="-14.3" text-anchor="middle">${n}</text></g></g>`).join('')+'</g>';}
+    [1,2,3].map(n=>`<g id="crew${n}" class="crew"><g class="crew-park"><g transform="translate(-17 1) scale(.62)">${VAN_FIG}</g><g transform="translate(-29 4.4) scale(.55)">${CONE(0,0)}</g></g><ellipse class="gsh crew-sh" cx="0" cy="4.6" rx="5.6" ry="1.5"/><g class="crew-b">${CREW_FIG}<path class="cf-kn" d="M-1.5 -3.5 L-4.5 1.2 L-.5 3.8 M1.5 -3.5 L3.4 3.8"/><g class="cf-clip"><rect x="-8.6" y="-9.6" width="4.4" height="5.6" rx=".6"/><path d="M-7.8 -8 h2.8 M-7.8 -6.6 h2.8 M-7.8 -5.2 h2"/></g></g><g class="crew-van"><g id="van${n}">${VAN_FIG}</g></g><g class="crew-tag"><circle id="crr${n}" class="crew-ring" cx="6.2" cy="-16.4" r="6.4" pathLength="100" transform="rotate(-90 6.2 -16.4)" visibility="hidden"/><circle cx="6.2" cy="-16.4" r="3.9"/><text class="crew-t" x="6.2" y="-14.3" text-anchor="middle">${n}</text></g><text id="crs${n}" class="crew-s" x="0" y="13" text-anchor="middle"></text></g>`).join('')+'</g>';}
   s+=`<rect id="selbox" class="selbox" x="0" y="0" width="0" height="0" rx="6" visibility="hidden"/>`;
   if(GAME==='fc')s=s.replace(/<rect class="hit" data-sel="(?:bc|in|tie|it|bs|lf|nop|lk|nb|pt):[^"]*"[^>]*\/>/g,'');
   {const lg=$('lgLK');if(lg)lg.hidden=!LKIDS.length;}
@@ -1801,6 +1817,7 @@ function renderMimic(){
     // standing at a first-half generator: in the gap below its icon, clear of the feeder's breaker and mid-point switch
     side=!c.to&&!!c.at&&/^mg:.*n$/.test(c.at),gap=!c.to&&!side?feederGap(c.at):null;
     setAttr(g,'transform',gap!=null?`translate(${(p.x+gap+(gap>0?same*8:-same*8)).toFixed(1)} ${(p.y+2).toFixed(1)}) scale(1)`:side?`translate(${(p.x-same*9).toFixed(1)} ${(p.y+41).toFixed(1)}) scale(1)`:`translate(${(p.x+off).toFixed(1)} ${(p.y+(c.at==='depot'&&!c.to?16:-4)+(c.to?(i-1)*5:0)).toFixed(1)}) scale(1.25)`);g.classList.toggle('walk',!!c.to&&S.running&&!S.paused);g.classList.toggle('drive',!!c.to);g.classList.toggle('tow',!!(c.to&&c.job&&c.job.k.startsWith('mg:')&&c.job.act==='close'&&(!c.via||crewPos(c,tNow).x!==c.via.x||crewPos(c,tNow).y!==c.via.y)&&passedVia(c,tNow)));{const v=$('van'+c.n);if(v)setAttr(v,'transform',c.to&&c.to.x<c.from.x-1?'scale(-1 1)':'');}g.classList.toggle('home',c.at==='depot'&&!c.to);g.classList.toggle('busy',!!c.job);{const r=$('crr'+c.n),j=c.job,f=j&&j.t0!=null&&j.at>j.t0?clamp((tNow-j.t0)/(j.at-j.t0),0,1):null;if(r){setAttr(r,'visibility',f==null?'hidden':'visible');if(f!=null)setAttr(r,'stroke-dasharray',`${(f*100).toFixed(1)} 100`);}}});if(LV_ON){const y=S.mgu.filter(u=>!u.site);txt('yardT',y.length?'Yard: '+y.map(u=>u.cap).join(' · ')+' MW':'Yard empty');}}
+  if(CREW_ON)crewDeco(S.t+(S.running&&!S.paused&&!S.ended?acc:0));
   if(S.sc.gsp){const G=S.sc.gsp,on=S.t>=G.start&&S.t<G.end;txt('gspT',on?`LIMIT ${G.limit} MW · NOW ${Math.round(S.gspLoad)} MW`:S.t>=G.warn&&S.t<G.start?'SUPERGRID FAULT EXPECTED':'');setAttr($('gspT'),'class','gsp-t'+(on&&S.gspLoad>G.limit?' alarm':on?' ok':''));}
   const sb=$('selbox'),bx=S.sel&&SELBOX[S.sel];
   if(bx){setAttr(sb,'x',String(bx[0]));setAttr(sb,'y',String(bx[1]));setAttr(sb,'width',String(bx[2]));setAttr(sb,'height',String(bx[3]));setAttr(sb,'visibility','visible');}else setAttr(sb,'visibility','hidden');
@@ -2550,24 +2567,62 @@ const FLAME=(x,y,s)=>`<g class="sc-fire" transform="translate(${x} ${y}) scale($
 const SMOKE=(x,y)=>`<g class="sc-smoke" transform="translate(${x} ${y})"><circle class="sm1" r="7"/><circle class="sm2" r="9"/><circle class="sm3" r="6"/></g>`;
 const CONE=(x,y)=>`<g class="sc-cone" transform="translate(${x} ${y})"><path d="M-4 0 -1.6-10h3.2L4 0z"/><path class="cs" d="M-2.9-4.6h5.8"/><rect x="-5.5" y="-.6" width="11" height="1.8" rx=".6"/></g>`;
 const DIGGER=(x,y,f)=>`<g class="sc-dig" transform="translate(${x} ${y}) scale(${f||1} 1)"><rect x="-12" y="-11" width="16" height="8" rx="1.5"/><rect class="cab" x="-4" y="-17" width="8" height="7" rx="1"/><path class="arm" d="M4-14 14-22 22-12"/><path class="bkt" d="M22-12l3 4h-6z"/><rect class="trk" x="-13" y="-3.5" width="18" height="4" rx="2"/></g>`;
-const ENGINE=(x,y)=>`<g class="sc-engine" transform="translate(${x} ${y})"><rect x="-15" y="-10" width="24" height="10" rx="1.5"/><path d="M9-7h4l3 4v3H9z"/><circle cx="-9" cy="1" r="2.6"/><circle cx="10" cy="1" r="2.6"/><path class="ld" d="M-14-12h20"/><rect class="bl" x="-2" y="-13" width="4" height="2" rx=".8"/></g>`;
+// fire engine, facing left: red body, white stripe, ladder on the roof, blue lights; drawn round its wheels' base at (0,0)
+const ENGINE=()=>`<ellipse class="gsh" cx="1" cy="3.6" rx="19" ry="2.2"/><path class="fe-b" d="M-17 1.5V-7.5Q-17-10-14.5-10H-9.5L-7-12.5H17V1.5Z"/><path class="fe-cab" d="M-17-7.5Q-17-10-14.5-10H-9.5V-3H-17Z"/><path class="fe-w" d="M-15.8-8.8H-10.8V-5H-15.8Z"/><path class="fe-st" d="M-17-1.6H17"/><g class="fe-lad"><path d="M-7-14.5H18M-7-16.8H18"/><path d="M-4-16.8V-14.5M0-16.8V-14.5M4-16.8V-14.5M8-16.8V-14.5M12-16.8V-14.5M16-16.8V-14.5"/></g><rect class="fe-lt fe-lt1" x="-15.5" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-lt fe-lt2" x="-11.6" y="-12.2" width="3.4" height="2" rx=".8"/><rect class="fe-reel" x="6" y="-8.5" width="7" height="6" rx="3"/><circle class="fe-wh" cx="-10" cy="1.8" r="3"/><circle class="fe-wh" cx="10" cy="1.8" r="3"/>`;
 function sceneSvg(){const sc=S.sc;let s='';
   if(sc.fire){const p=sc.fire.p,c=devXY('pt:'+p),B=subBox(p);
-    if(B)s+=`<rect id="scCordon" class="sc-cordon" x="${B.x-6}" y="${B.y-6}" width="${B.w+12}" height="${B.h+12}" rx="6" hidden/>`+`<g id="scEngine" hidden>${ENGINE(B.x+B.w+26,B.y+B.h-40)}</g>`;
-    s+=`<g id="scFire" hidden>${FLAME(c.x-5,c.y+6,1.15)}${FLAME(c.x+8,c.y+8,.75)}${SMOKE(c.x,c.y-26)}</g><g id="scSmoke" hidden>${SMOKE(c.x+2,c.y-16)}</g><circle id="scScorch" class="sc-scorch" cx="${c.x}" cy="${c.y}" r="15" hidden/>`;}
-  if(sc.prio)Object.entries(sc.prio).forEach(([k,P])=>{if(P.kind!=='event')return;const b=BLDXY[k];if(!b)return;const x=b.x+86,y=b.y+22;
-    s+=`<path class="sc-stad-l" d="M${b.x+9} ${b.y+9} H${x-30}"/><g id="scStad" class="sc-stad" transform="translate(${x} ${y}) scale(1.25)"><title>${esc(P.name)}</title><g class="beam"><path d="M-17-30 L-34 0 H-4z"/><path d="M17-30 L34 0 H4z"/></g><path class="st-bowl" d="M-20 0V-9c6-3.5 13-5 20-5s14 1.5 20 5V0z"/><path class="st-roof" d="M-20-9c6-3.5 13-5 20-5s14 1.5 20 5"/><path class="st-pitch" d="M-11-3h22"/><path class="mast" d="M-17 0V-30M17 0V-30"/><rect class="lamp" x="-20" y="-33" width="6" height="3.5" rx="1"/><rect class="lamp" x="14" y="-33" width="6" height="3.5" rx="1"/></g>`;});
+    if(B)s+=`<rect id="scCordon" class="sc-cordon" x="${B.x-6}" y="${B.y-6}" width="${B.w+12}" height="${B.h+12}" rx="6" hidden/>`;
+    s+=`<circle id="scScorch" class="sc-scorch" cx="${c.x}" cy="${c.y}" r="15" hidden/><g id="scFire" hidden>${FLAME(c.x-5,c.y+6,1.15)}${FLAME(c.x+8,c.y+8,.75)}${SMOKE(c.x,c.y-26)}</g><g id="scSteam" class="sc-steam" hidden>${SMOKE(c.x+2,c.y-16)}${SMOKE(c.x-8,c.y-12)}</g>`;
+    if(B){const P1={x:B.x+B.w+28,y:B.y+B.h-34},h0={x:P1.x-17,y:P1.y-2},h1={x:c.x+14,y:c.y+10};
+      s+=`<path id="scHose" class="sc-hose" d="M${h0.x} ${h0.y} C${h0.x-20} ${h0.y+10} ${h1.x+30} ${h1.y+24} ${h1.x+6} ${h1.y+4}" hidden/>`+
+        `<g id="scWater" class="sc-water" hidden><path d="M${h1.x+6} ${h1.y+4} Q${h1.x} ${h1.y-12} ${c.x-2} ${c.y-6}"/><path class="w2" d="M${h1.x+6} ${h1.y+4} Q${h1.x-2} ${h1.y-6} ${c.x+3} ${c.y-1}"/></g>`+
+        `<g id="scEng1" class="sc-engine" hidden data-x="${P1.x}" data-y="${P1.y}">${ENGINE()}</g><g id="scEng2" class="sc-engine" hidden data-x="${P1.x+6}" data-y="${P1.y-30}">${ENGINE()}</g>`;}}
+  if(sc.prio)Object.entries(sc.prio).forEach(([k,P])=>{if(P.kind!=='event')return;const b=BLDXY[k];if(!b)return;const x=b.x+92,y=b.y+20;
+    // 3/4 view: four stands round a pitch, a floodlight tower at each corner, the crowd as dots, a scoreboard
+    const seats=[];for(let r=0;r<2;r++)for(let j=0;j<12;j++){seats.push([-24+j*4.4,-15.5+r*2.6]);seats.push([-24+j*4.4,7.4+r*2.4]);}
+    for(let r=0;r<2;r++)for(let j=0;j<5;j++){seats.push([-30.5+r*2.4,-10+j*4.2]);seats.push([28.5+r*2.4,-10+j*4.2]);}
+    const tow=[[-30,-18],[30,-18],[-34,11],[34,11]];
+    s+=`<path class="sc-stad-l" d="M${b.x+9} ${b.y+9} H${x-36}"/><g id="scStad" class="sc-stad" transform="translate(${x} ${y}) scale(1.2)"><title>${esc(P.name)}</title>
+      <ellipse class="gsh" cx="0" cy="15" rx="38" ry="4"/>
+      <g class="beam">${tow.map(([tx,ty])=>`<path d="M${tx} ${ty-26} L${tx*.25-4} ${ty*.2+1} L${tx*.25+4} ${ty*.2+4}z"/>`).join('')}</g>
+      <path class="st-bowl" d="M-34 -14 Q-34-20-28-20H28Q34-20 34-14V9Q34 14 28 14H-28Q-34 14-34 9Z"/>
+      <path class="st-pitch" d="M-22-9H22V6H-22Z"/><path class="st-line" d="M0-9V6M-22-4.5H-18.5V1.5H-22M22-4.5H18.5V1.5H22"/><circle class="st-line" cx="0" cy="-1.5" r="3"/>
+      <g class="crowd">${seats.map(([sx,sy],n)=>`<circle class="c${n%3}" data-i="${(n*37)%seats.length}" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.05"/>`).join('')}</g>
+      <g class="flashes">${[[-14,-14],[9,-15],[-20,9],[17,8],[3,9]].map(([fx,fy],n)=>`<circle style="animation-delay:${n*.17}s" cx="${fx}" cy="${fy}" r="1.3"/>`).join('')}</g>
+      ${tow.map(([tx,ty])=>`<path class="mast" d="M${tx} ${ty}V${ty-26}"/><rect class="lamp" x="${tx-3.5}" y="${ty-29}" width="7" height="3.4" rx="1"/>`).join('')}
+      <g class="st-sb" transform="translate(0 -30)"><rect x="-16" y="-5" width="32" height="9" rx="1.5"/><text id="scScore" x="0" y="1.6" text-anchor="middle"></text></g></g>`;});
   if(S.roads){const R=S.roads;Object.entries(R).forEach(([k,sec])=>{if(k==='fd')return;const b=BLDXY[k],l=devXY('lf:'+k);if(!b)return;
       const y=sec?b.y+40:l.y+24,x=b.x;s+=`<g class="sc-road">${CONE(x-14,y)}${CONE(x+14,y)}${sec?DIGGER(x+2,y+2):''}</g>`;});
     if(R.fd){const c=devXY('bc:'+R.fd);s+=`<g id="scRoad33" class="sc-road" hidden>${CONE(c.x-12,c.y+70)}${CONE(c.x+12,c.y+70)}${DIGGER(c.x+30,c.y+76)}</g>`;}}
   return s;}
+// a fire engine's place: it drives in from the right edge of the diagram, parks, and later drives away
+function engAt(e,t,tin,tout){if(!e)return;const on=t>=tin&&t<tout+5;showIf(e,on);if(!on)return;const X=+e.dataset.x,Y=+e.dataset.y,ease=f=>f*f*(3-2*f);
+  const x=t<tin+5?1240-(1240-X)*ease(clamp((t-tin)/5,0,1)):t>=tout?X+(1240-X)*ease(clamp((t-tout)/5,0,1)):X,dir=t>=tout?-1:1;
+  setAttr(e,'transform',`translate(${x.toFixed(1)} ${Y}) scale(${dir} 1)`);e.classList.toggle('moving',t<tin+5||t>=tout);}
+// the stadium's score: two teams, goals at times fixed for the shift
+const STAD_TEAMS=['JPK','VFC'];
+function stadScore(t){const KO=1185,HT=1230,H2=1245,FT=1296;if(t<KO)return `KO 19:45`;
+  const r=rngFrom((S.seed||1)^0x5eed),goals=[];for(let n=0;n<4;n++)if(r()<.55)goals.push({m:KO+3+Math.floor(r()*(FT-KO-18)),side:r()<.55?0:1});
+  const sc=[0,0];goals.forEach(g=>{if(g.m>=HT&&g.m<H2)return;if(t>=g.m)sc[g.side]++;});
+  const min=t<HT?Math.floor(t-KO)+1:t<H2?'HT':t<FT?Math.floor(t-KO-15)+1:'FT';return `${STAD_TEAMS[0]} ${sc[0]}-${sc[1]} ${STAD_TEAMS[1]} ${typeof min==='number'?min+"'":min}`;}
 function gfxScene(){const L=gfxLayer('gfxScn');if(!L)return;const key=S.key+'|'+S.seed;
   if(L.dataset.k!==key){L.dataset.k=key;L.innerHTML=sceneSvg();}
-  const sc=S.sc,t=S.t;
-  if(sc.fire){const T=S.pt[sc.fire.p].fault,on=!!(T&&T.fire),c=S.cordon,cord=!!(c&&t>=c.from&&t<c.until);
-    showIf($('scFire'),on&&t<sc.fire.out);showIf($('scSmoke'),on&&t>=sc.fire.out&&t<sc.fire.out+90);showIf($('scScorch'),on);showIf($('scCordon'),cord);showIf($('scEngine'),cord);}
-  const st=$('scStad');if(st){const P=Object.values(sc.prio)[0],k=Object.keys(sc.prio)[0],[p,i]=[k.slice(0,2),+k.slice(2)],open=t>=P.from&&t<P.to,fed=secFeed(p,i,P.sec)!==null;
-    st.classList.toggle('lit',open&&fed);st.classList.toggle('dark',open&&!fed);}
+  const sc=S.sc,t=S.t+(S.running&&!S.paused&&!S.ended?acc:0);
+  if(sc.fire){const T=S.pt[sc.fire.p].fault,on=!!(T&&T.fire),c=S.cordon,from=c?c.from:0,until=c?c.until:0,out=sc.fire.out,hose=on&&t>=from-2&&t<until;
+    showIf($('scFire'),on&&t<out);showIf($('scSteam'),on&&t>=out&&t<until);showIf($('scScorch'),on);showIf($('scCordon'),!!(c&&t>=from&&t<until));
+    showIf($('scHose'),hose);showIf($('scWater'),hose);const w=$('scWater');if(w)w.classList.toggle('damp',t>=out);
+    if(c){engAt($('scEng1'),t,from-8,until);engAt($('scEng2'),t,from-5,from+25);}}
+  const st=$('scStad');if(st){const k=Object.keys(sc.prio)[0],P=sc.prio[k],[p,i]=[k.slice(0,2),+k.slice(2)],open=S.t>=P.from&&S.t<P.to,fed=secFeed(p,i,P.sec)!==null;
+    // floodlights take about 8 minutes to warm up after the supply comes back, and go out at once when it's lost
+    if(open&&fed){if(S.stadSince==null)S.stadSince=S.stadOut?S.t:P.from;}else{S.stadSince=null;if(open)S.stadOut=true;}
+    const lvl=S.stadSince==null?0:clamp((t-S.stadSince)/8,0,1);st.style.setProperty('--fl',lvl.toFixed(2));
+    st.classList.toggle('lit',lvl>0);st.classList.toggle('dark',open&&!fed);
+    // the crowd comes in from 18:30 and leaves after the final whistle
+    const crowd=clamp((S.t-1110)/70,0,1)*(1-clamp((S.t-1300)/35,0,1)),nC=Math.round(crowd*st.querySelectorAll('.crowd circle').length);
+    if(st.dataset.nc!==String(nC)){st.dataset.nc=nC;st.querySelectorAll('.crowd circle').forEach(e=>e.classList.toggle('in',+e.dataset.i<nC));}
+    st.classList.toggle('ko',S.t>=1185&&S.t<1189&&fed);txt('scScore',open?stadScore(S.t):'');}
+  // a TV pickup (half-time, full time): kettles on in every lit house
+  const M=$('mimic');if(M)M.classList.toggle('kettle',!!(sc.pickup&&sc.pickup.some(w=>S.t/60>=w.from&&S.t/60<w.to)));
   const r3=$('scRoad33');if(r3){const f=S.fd[S.roads.fd].fault;showIf(r3,!!(f&&!f.planned&&!f.ready));}}
 
 /* ---------- Pictures on the shift cards: a little scene for each day ---------- */

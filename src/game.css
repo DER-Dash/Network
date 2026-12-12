@@ -812,8 +812,6 @@ html.kiosk .zchips,html.kiosk .tpick{display:none!important}
 
 /* ---------- Crew vans ---------- */
 .crew-van{display:none}.crew.drive .crew-van{display:inline}.crew.drive .crew-b{display:none}
-.crew-van .vn-b{fill:#fff;stroke:#3b4660;stroke-width:.8;stroke-linejoin:round}
-.crew-van .vn-s{stroke:#ffd23f;stroke-width:1.8}.crew-van .vn-w{fill:#9cc6e8;stroke:#3b4660;stroke-width:.5}
 .crew-van .vn-wh{fill:#1d2a44;stroke:#9aa3b5;stroke-width:.8}
 .crew.busy .crew-van .vn-s{stroke:#ff8a3d}
 .crew.walk .crew-van{animation:vanBob .35s ease-in-out infinite alternate}
@@ -1225,18 +1223,78 @@ html.kiosk .home-btn{display:none!important}
 .sc-scorch{fill:#2b2b30;opacity:.25}
 .sc-cordon{fill:none;stroke:#e5322d;stroke-width:3;stroke-dasharray:9 7;opacity:.85;animation:scTape 1.6s linear infinite}
 @keyframes scTape{to{stroke-dashoffset:-32}}
-.sc-engine rect,.sc-engine path{fill:#d62f27}.sc-engine circle{fill:#1e2230}.sc-engine .ld{stroke:#e6e9ef;stroke-width:1.6;fill:none}
-.sc-engine .bl{fill:#4aa3ff;animation:opb .8s steps(2) infinite}
-.sc-stad .st-bowl{fill:var(--panel);stroke:var(--c-kn);stroke-width:1.6}.sc-stad .st-roof{fill:none;stroke:var(--c-kn);stroke-width:2.2}
-.sc-stad .st-pitch{stroke:#3fa35a;stroke-width:3;stroke-linecap:round}
-.sc-stad-l{fill:none;stroke:var(--c-kn);stroke-width:1.4;stroke-dasharray:2 2.5}
-.sc-stad .mast{stroke:var(--muted);stroke-width:1.4}.sc-stad .lamp{fill:var(--muted)}
-.sc-stad .beam{opacity:0;transition:opacity .6s ease}.sc-stad .beam path{fill:#fff3a6}
-.sc-stad.lit .beam{opacity:.38}.sc-stad.lit .lamp{fill:#ffe46b}
-.sc-stad.dark .st-bowl{stroke:var(--alarm)}.sc-stad.dark .lamp{fill:var(--alarm);animation:opb 1s steps(2) infinite}
 .sc-cone path{fill:#f2700f}.sc-cone .cs{stroke:#fff;stroke-width:1.6}.sc-cone rect{fill:#f2700f}
 .sc-dig rect,.sc-dig .bkt{fill:#f5b400}.sc-dig .cab{fill:#3a4152}.sc-dig .arm{fill:none;stroke:#f5b400;stroke-width:2.6;stroke-linejoin:round}.sc-dig .trk{fill:#2b3040}
-@media (prefers-reduced-motion:reduce){.sc-fire .fl1,.sc-fire .fl2,.sc-smoke circle,.sc-cordon,.sc-engine .bl,.sc-stad.dark .lamp{animation:none}.sc-smoke circle{opacity:.4}}
 .scn{position:relative;overflow:hidden}
 .scn .scn-art{display:block;flex:none;width:calc(100% + 32px);height:56px;margin:-14px -16px 4px;border-bottom:3px solid var(--sc)}
 .scn.locked .scn-art{filter:grayscale(1) brightness(.7)}
+
+/* ---------- Fire engines, the stadium, crews and their vans (December 2026): one cartoon style with ground shadows ---------- */
+.gsh{fill:#0b1f3a;opacity:.18;stroke:none}
+/* fire engine: drives in with its blue lights going, parks, runs a hose to the transformer, drives away */
+.sc-engine .fe-b{fill:#d62f27;stroke:#5c1410;stroke-width:.8;stroke-linejoin:round}
+.sc-engine .fe-cab{fill:#e8463c;stroke:#5c1410;stroke-width:.8}
+.sc-engine .fe-w{fill:#bfe0f7;stroke:#5c1410;stroke-width:.5}
+.sc-engine .fe-st{stroke:#fff;stroke-width:1.5}
+.sc-engine .fe-lad path{fill:none;stroke:#c9ced8;stroke-width:1;stroke-linecap:round}
+.sc-engine .fe-reel{fill:#8a1d17;stroke:#5c1410;stroke-width:.6}
+.sc-engine .fe-wh{fill:#1e2230;stroke:#9aa3b5;stroke-width:.9}
+.sc-engine .fe-lt{fill:#2a64c8}
+.sc-engine .fe-lt1{animation:feBlue .5s steps(2) infinite}.sc-engine .fe-lt2{animation:feBlue .5s steps(2) infinite reverse}
+@keyframes feBlue{0%{fill:#2a64c8}50%{fill:#7fc4ff}}
+.sc-engine.moving{animation:vanBob .3s ease-in-out infinite alternate}
+.sc-hose{fill:none;stroke:#e0b23a;stroke-width:2;stroke-linecap:round;stroke-dasharray:1 2.6}
+.sc-water path{fill:none;stroke:#7fc4ff;stroke-width:2;stroke-linecap:round;stroke-dasharray:2.5 3;opacity:.85;animation:feWater .5s linear infinite}
+.sc-water .w2{stroke-width:1.3;opacity:.6;animation-duration:.4s}
+.sc-water.damp path{stroke:#a9d8ff;opacity:.6}
+@keyframes feWater{to{stroke-dashoffset:-11}}
+.sc-steam circle{fill:#eef2f7;stroke:#c3ccd9;stroke-width:.5}
+/* stadium: stands round a pitch, a floodlight tower at each corner, the crowd, a scoreboard */
+.sc-stad-l{fill:none;stroke:var(--c-kn);stroke-width:1.4;stroke-dasharray:2 2.5}
+.sc-stad .st-bowl{fill:#3b4660;stroke:#1d2a44;stroke-width:1}
+.sc-stad .st-pitch{fill:#3fa35a;stroke:#2c7a42;stroke-width:.6}
+.sc-stad .st-line{fill:none;stroke:#e9f5ec;stroke-width:.6;opacity:.9}
+.sc-stad .mast{stroke:#8a93a6;stroke-width:1.3}
+.sc-stad .lamp{fill:#8a93a6;stroke:#1d2a44;stroke-width:.5}
+.sc-stad .beam{opacity:calc(var(--fl,0)*.6);transition:opacity .4s linear}.sc-stad .beam path{fill:#fff3a6}
+.sc-stad.lit .lamp{fill:color-mix(in srgb,#ffe46b calc(var(--fl,0)*100%),#8a93a6)}
+.sc-stad.lit .st-pitch{filter:brightness(calc(.85 + var(--fl,0)*.3))}
+.sc-stad.dark .lamp{fill:var(--alarm);animation:opb 1s steps(2) infinite}.sc-stad.dark .st-bowl{stroke:var(--alarm)}
+.sc-stad .crowd circle{display:none;stroke:none}.sc-stad .crowd circle.in{display:inline}
+.sc-stad .crowd .c0{fill:#e63b2e}.sc-stad .crowd .c1{fill:#3a7bd5}.sc-stad .crowd .c2{fill:#f2efe6}
+.sc-stad .flashes circle{fill:#fff;opacity:0}.sc-stad.ko .flashes circle{animation:stFlash .7s steps(2) infinite}
+@keyframes stFlash{0%{opacity:0}50%{opacity:1}}
+.sc-stad .st-sb rect{fill:#10161f;stroke:#8a93a6;stroke-width:.5}.sc-stad .st-sb text{font:700 5.2px var(--f-mono);fill:#ffd23f;stroke:none}
+/* half-time: kettles on in every lit house */
+.mimic-svg.kettle .bld:not(.off):not(.flt) .bw{animation:kettle .55s steps(2) infinite;filter:drop-shadow(0 0 2px rgba(255,210,63,.95))}
+@keyframes kettle{0%{fill:#ffe46b}50%{fill:#fff6c4}}
+/* crews: what they're doing */
+.crew-b .cf-kn,.crew-b .cf-clip{display:none}
+.crew-b .cf-kn{fill:none;stroke:#1d2a44;stroke-width:2.5}
+.crew-b .cf-clip rect{fill:#f4efe2;stroke:#5a6478;stroke-width:.5}.crew-b .cf-clip path{stroke:#5a6478;stroke-width:.45}
+.crew[class*=" p-"] .crew-b .cf-al{transform-origin:-3.6px -9.6px}.crew[class*=" p-"] .crew-b .cf-ar{transform-origin:3.6px -9.6px}
+.crew.p-op .crew-b .cf-ar{transform:rotate(-150deg)}
+.crew.p-clip .crew-b .cf-clip{display:inline}.crew.p-clip .crew-b .cf-al{transform:rotate(25deg)}
+.crew.p-kneel .crew-b{transform:translateY(2.6px)}.crew.p-kneel .crew-b .cf-leg{display:none}.crew.p-kneel .crew-b .cf-kn{display:inline}
+.crew.p-kneel .crew-b .cf-ar{transform:rotate(-55deg)}
+.crew.p-wait .crew-b .cf-al{transform:rotate(-20deg)}.crew.p-wait .crew-b .cf-ar{transform:rotate(20deg)}
+.crew.drive .crew-sh,.crew.home .crew-sh{display:none}
+.crew-s{font:600 5.6px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:2.2px;stroke-linejoin:round}
+.mimic-svg .crew .crew-s{stroke:var(--panel);stroke-opacity:1}
+.crew.home .crew-s,.crew.drive .crew-s{font-size:5px}
+.crew.p-wait .crew-s{fill:var(--warn)}
+/* its van parked beside it, beacons going, back doors open, a cone behind */
+.crew-park{display:none}.crew.park .crew-park{display:inline}
+.crew-van .vn-dr,.crew-van .vn-bc{display:none}
+.crew-park .vn-dr{display:inline;fill:#1b355e;stroke:#e8eef7;stroke-width:.7}
+.crew-park .vn-bc{display:inline;fill:#e89a1c}
+.crew-park .vn-bc1{animation:vnBeacon .6s steps(2) infinite}.crew-park .vn-bc2{animation:vnBeacon .6s steps(2) infinite reverse}
+@keyframes vnBeacon{0%{fill:#e89a1c}50%{fill:#ffd23f}}
+/* Watts Up livery: navy with the yellow stripe and bolt */
+.crew-van .vn-b,.crew-park .vn-b{fill:#13294b;stroke:#e8eef7;stroke-width:.8;stroke-linejoin:round}
+.crew-van .vn-s,.crew-park .vn-s{stroke:#ffd23f;stroke-width:1.8}
+.crew-van .vn-bolt,.crew-park .vn-bolt{fill:#ffd23f;stroke:none}
+.crew-park .vn-w{fill:#9cc6e8;stroke:#3b4660;stroke-width:.5}.crew-park .vn-wh{fill:#1d2a44;stroke:#9aa3b5;stroke-width:.8}
+.crew-park .vn-tr{display:none}
+.crew.busy .crew-van .vn-s{stroke:#ff8a3d}
+@media (prefers-reduced-motion:reduce){.sc-fire .fl1,.sc-fire .fl2,.sc-smoke circle,.sc-cordon,.sc-engine *,.sc-engine.moving,.sc-water path,.sc-stad.dark .lamp,.sc-stad.ko .flashes circle,.mimic-svg.kettle .bw,.crew-park .vn-bc{animation:none!important}.sc-smoke circle{opacity:.4}}
