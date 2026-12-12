@@ -73,9 +73,13 @@ const CABLE_CAUSES=['Cable joint failure','Third-party dig-in','Cable insulation
 // Priority customers (control room only): a hospital, care homes and Priority Services Register customers on some
 // 11 kV feeders. While their half of the feeder is off supply they cost pts a minute on top of the usual CI/CML.
 const PRIO_ON=GAME==='cr';
-const PRK={hosp:{label:'Hospital',ch:'H',pts:25},care:{label:'Care home',ch:'C',pts:15},psr:{label:'Priority Services Register customers',ch:'P',pts:10}};
+const PRK={hosp:{label:'Hospital',ch:'H',pts:25},care:{label:'Care home',ch:'C',pts:15},psr:{label:'Priority Services Register customers',ch:'P',pts:10},event:{label:'Stadium',ch:'S',pts:20}};
 const PRIO={hw1:{kind:'hosp',name:'Kings Hill Hospital',sec:1},ml2:{kind:'care',name:'Mill Lane Care Home',sec:0},rv1:{kind:'psr',name:'Resistor Row PSR customers',sec:1},js2:{kind:'care',name:'Watt Way Care Home',sec:1},kc1:{kind:'psr',name:'Close South PSR customers',sec:0}};
-const prioOf=(p,i)=>PRIO_ON?PRIO[p+i]||null:null;
+// a scenario can add its own priority customer for part of the day (sc.prio: the stadium on Match night)
+const prioSc=k=>{const P=S&&S.sc&&S.sc.prio&&S.sc.prio[k];return P&&S.t>=P.from&&S.t<P.to?P:null;};
+const prioOf=(p,i)=>PRIO_ON?prioSc(p+i)||PRIO[p+i]||null:null;
+const prioAny=(p,i)=>PRIO_ON?(S&&S.sc&&S.sc.prio&&S.sc.prio[p+i])||PRIO[p+i]||null:null;// drawn all shift, lit only while it counts
+const prioName=k=>((S&&S.sc&&S.sc.prio&&S.sc.prio[k])||PRIO[k]||{name:k}).name;
 const prioTxt=P=>`${P.name}: ${P.kind==='psr'?'on':'fed from'} the ${P.sec?'second':'first'} half · ${PRK[P.kind].pts} extra points a minute while off`;
 const SECN=['first half (breaker to mid-point switch)','second half (beyond the mid-point switch)'];
 // Customer calls (control room only): customers ring in when their supply is lost. Some calls on an 11 kV fault say what
@@ -87,7 +91,7 @@ const ROADN=['Amp','Coil','Diode','Faraday','Fuse','Gauss','Henry','Joule','Kelv
 const CALL_TXT=['No power at all here.','The lights have just gone out. Is there a power cut?','Everything has gone off, and the whole street is dark.','My neighbours are off too.','Power\'s gone. I\'ve got a freezer full of food.','Is there a problem? We\'ve lost everything.','The electric\'s off. Any idea how long?','We\'ve no power. The street lights are out as well.'];
 const HINT_OH=['Heard a loud bang from the pole at the end of the road, then the lights went.','There\'s a big branch lying across the overhead wires.','Saw a blue flash and sparks up on the line, then everything went off.','One of the wires on the poles is hanging down low over the field.'];
 const HINT_UG=['There\'s a smell of burning from the pavement, and the power went at the same time.','Workmen were digging by the junction, there was a bang, and everything went off.','Smoke is coming out of a crack in the footpath outside.'];
-const HINT_PRIO={hosp:'Estates manager at Kings Hill Hospital: we\'ve lost the mains and we\'re running on our standby generators.',care:'Calling from the care home: the power\'s off and we have residents on oxygen concentrators.',psr:'I\'m on the Priority Services Register. My medical equipment has gone onto its battery.'};
+const HINT_PRIO={hosp:'Estates manager at Kings Hill Hospital: we\'ve lost the mains and we\'re running on our standby generators.',care:'Calling from the care home: the power\'s off and we have residents on oxygen concentrators.',psr:'I\'m on the Priority Services Register. My medical equipment has gone onto its battery.',event:'Stadium operations at Joule Park: we\'ve lost the mains. The floodlights are out and we\'re on emergency lighting with a full house.'};
 const EMERG=1.2,EMERG_MIN=30,SHORT=1.5,SHORT_MIN=5,PAR_MAX=30,OV_MIN=10,INCIDENT_PTS=500,AL_ON=.8,AL_OFF=.75;
 const RATE={0.5:CFG.rate/2,1:CFG.rate,2:CFG.rate*2,3:CFG.rate*3},spdTxt=v=>(v===.5?'½':v)+'×';
 const ISO_A=25;// easy shifts: minutes per fault that customers can be left off and still get an A
@@ -102,8 +106,12 @@ const remoteSw=k=>{const Rm=S&&S.sc&&S.sc.remote;if(!Rm||!Rm.length||!k)return f
 // Comms down: the substation a device is at (33 kV feeder breakers 'bc' are at Blackout Canyon, so they stay remote)
 const siteOf=k=>{const[t,id]=(k||'').split(':');return['in','pt'].includes(t)?id:['lf','mid','nop','mg'].includes(t)?id.slice(0,2):null;};
 const commsOut=p=>!!(p&&S&&S.comms&&S.comms[p]);
+// Fire at Joule Street: while the fire service has the site cordoned off, no crew can operate anything at the substation itself
+const cordonOn=k=>{const c=S&&S.cordon;if(!c||S.t<(c.from||0)||S.t>=c.until)return false;const kk=String(k).replace(/^ptw:/,''),t=kk.split(':')[0];return['in','pt','lf'].includes(t)&&siteOf(kk)===c.p;};
+// comms outages are drawn on the diagram on any shift that plans one
+const cmxOn=()=>!!(S&&(S.sc.comms||S.dc||(S.commsPlan&&S.commsPlan.length)));
 const crewOnSite=p=>!!(S&&S.crews&&S.crews.some(c=>!c.to&&c.at&&siteOf(c.at)===p));
-const CAREER=GAME==='cr'?['quiet','grid','storm','heat','jan','ev','snow','xmas','morning','gsp','mesh','comms','busbar','endure','black']:['may','storm','jan'];
+const CAREER=GAME==='cr'?['quiet','grid','storm','heat','jan','ev','snow','xmas','morning','roads','match','gsp','mesh','comms','fire','busbar','thunder','endure','black']:['may','storm','jan'];
 const RANKS=GAME==='cr'?[[0,'Trainee control engineer'],[3,'Assistant control engineer'],[6,'Control engineer'],[10,'Senior control engineer'],[14,'Control room manager'],[18,'Head of network operations']]
   :[[0,'Trainee flexibility analyst'],[2,'Flexibility analyst'],[4,'Flexibility engineer'],[6,'Senior flexibility engineer'],[9,'DSO manager']];
 const ACH=[
@@ -141,7 +149,7 @@ const rankOf=n=>{let r=RANKS[0][1];RANKS.forEach(([t,nm])=>{if(n>=t)r=nm;});retu
 const nextRank=n=>RANKS.find(([t])=>t>n);
 // Shifts added to the career later. A shift after one of these still unlocks from the shift before it,
 // so existing careers keep what they had unlocked.
-const CAREER_ADDED=['ev','xmas','morning','comms','busbar'];
+const CAREER_ADDED=['ev','xmas','morning','comms','busbar','roads','match','fire','thunder'];
 const unlockedK=(c,k)=>{let i=CAREER.indexOf(k);if(i<=0)return true;if(!CAREER_ADDED.includes(k))while(i>1&&CAREER_ADDED.includes(CAREER[i-1]))i--;return CAREER.slice(i-1).some(j=>(c.stars[j]||0)>=1);};
 // Starting the career again: stars, rank and achievements are kept (they are the best ever, and online sync keeps the
 // best from every device), but the career runs through the shifts in order again from the chosen one. c.run is the
@@ -281,6 +289,89 @@ const SCENARIOS={
     tips:{risk:'With a busbar section out, the transformers you have left and the neighbours carry everything. Watch their headroom before the evening peak, and use the 11 kV links to spread the load.'},
     build(r){const sec=pick(r,['B1','B2','B3']),at=540+Math.round(r()*150),dur=330+Math.round(r()*90);
       return{events:[],cutout:null,risk:[{start:960,end:1140,mult:2,label:'Freezing fog'}],sched:[{k:'bb:'+sec,m:at,dur,cause:pick(r,BB_CAUSES),done:false}]};}},
+  // Fire at Joule Street: its 33/11 kV transformer catches fire early in the shift and is out for good. The fire service
+  // cordons the site until late morning (no crew can go in), and smoke takes out the RTU for a while.
+  fire:{color:'var(--c-gas)',diff:3,title:'Fire at Joule Street',when:'Monday 16 November',focus:'A substation lost all shift',soc0:0,nbShape:'demand',noGen:true,links:true,faults:1.5,fire:{p:'js',out:640},
+    nb:{kn:{base:70,dip:24},fm:{base:64,dip:26}},
+    blurb:'At 08:25 the Joule Street 33/11 kV transformer catches fire. It won\'t be back today. The fire service closes the site until about 11:30, so no crew can go in, and smoke in the control building takes the RTU out mid-morning. Open Joule Street\'s feeder breakers from here while you still can, then get its customers back through the Volt Face backfeeds and the Ohm No link, and keep it all inside its ratings through the evening peak.',
+    demand:[[0,84],[4,74],[6,80],[7.5,110],[9,120],[11,114],[13,112],[15,118],[16.5,140],[17.5,154],[18.5,150],[20,134],[21.5,116],[23,96],[24,88]],
+    solar:{peak:0,start:7.6,end:16.4,cloud:0},wind:{mean:0,var:0},
+    causes:['Cable joint failure','Insulator flashover','Tree contact on the overhead line','Cable joint failure under the extra load'],
+    tips:{sub:'Joule Street has no transformer today. Its High Street feeder comes back through the 11 kV link from Ohm No, and Joule Park and Watt Way through their Volt Face backfeeds.',
+      risk:'Everything Joule Street carries is on backfeeds and the Ohm No link today. Check their headroom before the evening peak, not during it.'},
+    build(r){const at=505+Math.round(r()*10),rtu=575+Math.round(r()*20);
+      return{events:[],cutout:null,risk:[{start:960,end:1140,mult:1.5,label:'Cold evening'}],cordon:{p:'js',from:at,until:690},
+        sched:[{k:'pt:js',m:at,dur:4000,cause:'Transformer fire',done:false,fire:true}],
+        comms:[{p:'js',from:rtu,to:rtu+200+Math.round(r()*30),cause:'Smoke damage in the Joule Street control building'}],
+        notes:[{m:at+3,lvl:'alarm',text:'Joule Street: the fire service is on its way. Staff on site report flames from the transformer and have left the building.'},
+          {m:at+15,lvl:'warn',text:'The fire service has put a cordon round Joule Street substation until about 11:30. No one can go on site, so nothing there can be operated by hand: breakers only from here, while the RTU is working.'},
+          {m:640,lvl:'info',text:'Joule Street: the fire is out. The fire service is damping down and will hand the site back at about 11:30.'},
+          {m:690,lvl:'ok',text:'The fire service has handed Joule Street back and the cordon is lifted: crews can go on site again. The transformer is a write-off and its replacement will take weeks.'}]};}},
+  // Match night: an evening cup replay at Joule Park stadium (on the Joule Park feeder at Joule Street). Its load climbs from
+  // 17:00, the stadium is a priority customer while it's open, and half-time and full time bring a TV pickup everywhere.
+  match:{color:'var(--c-kn)',diff:2,title:'Match night',when:'Tuesday 9 February',focus:'A stadium to keep on',start:720,end:1380,soc0:0,nbShape:'demand',noGen:true,links:true,faults:2,
+    nb:{kn:{base:70,dip:26},fm:{base:66,dip:26}},
+    prio:{js1:{kind:'event',name:'Joule Park stadium',sec:1,from:1020,to:1335}},
+    boost(h){const ramp=(a,b)=>clamp((h-a)/(b-a),0,1);let k=0;
+      if(h>=17&&h<22.3)k=.55*ramp(17,18.5)+.2*ramp(18.5,19.5)-.75*ramp(21.6,22.3);
+      if(h>=20.5&&h<20.78)k+=.35;return{js1:1+Math.max(0,k)};},
+    pickup:[{from:20.5,to:20.75,k:.06},{from:21.6,to:21.8,k:.05}],
+    blurb:'Cup replay night at Joule Park. The stadium is on the far half of the Joule Park feeder at Joule Street. From 17:00 its floodlights, catering and turnstiles pull more and more, and from then until the crowd has gone it\'s a priority customer: every minute it\'s off costs points. Kick-off is 19:45. At half-time and the final whistle the whole canyon puts the kettle on at once. Get the stadium a backup supply ready before the crowd arrives.',
+    demand:COLD_EVE,
+    solar:{peak:0,start:7.8,end:16.8,cloud:0},wind:{mean:0,var:0},
+    causes:['Cable joint failure','Insulator flashover','Overheated cable termination','Tree contact on the overhead line'],
+    tips:{risk:'The stadium adds load at Joule Street from 17:00, and the half-time pickup hits every substation at once. Leave headroom on Watts This and the Joule Street feeder before 19:45.',
+      sub:'If Joule Street goes, the stadium can come back through the Volt Face backfeed on the Joule Park feeder or a mobile generator at its far end.'},
+    build(r){const f=1150+Math.round(r()*15);
+      return{events:[],cutout:null,risk:[{start:1140,end:1300,mult:1.5,label:'Frost'}],
+        sched:[{k:'lv:js1',m:f,dur:90+Math.round(r()*40),sec:0,tr:false,cause:'Overheated cable termination under the stadium load',done:false}],
+        notes:[{m:1020,lvl:'info',text:'Joule Park stadium has switched its floodlights on and opened the catering. Its load climbs from now until kick-off, and it\'s a priority customer until the crowd has gone.'},
+          {m:1110,lvl:'info',text:'The turnstiles are open at Joule Park: 20,000 people expected for a 19:45 kick-off.'},
+          {m:1185,lvl:'info',text:'Kick-off at Joule Park.'},
+          {m:1230,lvl:'warn',text:'Half-time: the TV pickup. Kettles go on all over Blackout Canyon for the next quarter of an hour.'},
+          {m:1296,lvl:'warn',text:'Full time at Joule Park. Another TV pickup, and the stadium winds down over the next 40 minutes.'}]};}},
+  // Roadworks day: a contractor digging up Station Road for new gas mains keeps hitting cables, and the diversions slow
+  // every crew down.
+  roads:{color:'var(--warn)',diff:2,title:'Roadworks day',when:'Wednesday 21 April',focus:'Dig-ins · slow crews',soc0:0,nbShape:'demand',noGen:true,links:true,faults:1.5,traffic:1.5,
+    nb:{kn:{base:70,dip:24},fm:{base:68,dip:24}},
+    blurb:'A contractor is digging up Station Road for new gas mains, and their digger keeps finding our cables: the Marsh Road feeder at Shocking Place, the High Street feeder at Joule Street, and later something much bigger. Every dig-in is a permanent cable fault. Diversions round the roadworks make every crew trip take half as long again, so send crews early.',
+    demand:[[0,82],[4,72],[6,78],[7.5,106],[9,116],[11,110],[13,108],[15,114],[16.5,134],[17.5,148],[18.5,144],[20,128],[21.5,110],[23,94],[24,86]],
+    solar:{peak:0,start:6.4,end:19.8,cloud:0},wind:{mean:0,var:0},
+    causes:['Cable joint failure','Insulator flashover','Tree contact on the overhead line','Bird strike on the overhead line'],
+    tips:{lvfind:'A dig-in is an underground cable fault, so there\'s no auto-reclose. The roadworks are at the far end of Marsh Road and the near end of High Street: let that guide which half you test first.',
+      sub:'With Shocking Place\'s 33 kV cable damaged, the Marsh Road feeder can still come back through the 11 kV link from Hertz House.'},
+    build(r){const a=555+Math.round(r()*20),b=695+Math.round(r()*20),c=850+Math.round(r()*20),d=965+Math.round(r()*20),dig='Digger strike on the underground cable (Station Road roadworks)';
+      return{events:[],cutout:null,risk:[{start:1020,end:1140,mult:1.5,label:'Rush hour'}],roads:{ml0:1,js0:0,fd:'ml'},
+        sched:[{k:'lv:ml0',m:a,dur:130+Math.round(r()*30),sec:1,tr:false,cause:dig,done:false},
+          {k:'lv:js0',m:b,dur:120+Math.round(r()*30),sec:0,tr:false,cause:dig,done:false},
+          {k:'lv:ml0',m:c,dur:120+Math.round(r()*30),sec:1,tr:false,cause:dig,done:false},
+          {k:'fd:ml',m:d,dur:230+Math.round(r()*30),cause:'Digger strike on the 33 kV cable under Station Road',done:false}],
+        notes:[{m:480,lvl:'info',text:'Station Road is closed for the gas main works, with diversions all round Shocking Place and Joule Street. Crew journeys take about half as long again today.'},
+          {m:d+4,lvl:'alarm',text:'The Station Road contractor has gone through the 33 kV cable to Shocking Place. Nobody is hurt, but the cable needs a joint bay dug and that takes hours.'}]};}},
+  // Thunderstorm: a hot, still summer day, then three bands of storms cross the canyon from 16:00. Most lightning trips
+  // clear on auto-reclose; one in each band doesn't. Cloud kills the solar farm's output just as demand peaks.
+  thunder:{color:'var(--c-storm)',diff:3,title:'Thunderstorm',when:'Thursday 23 July',focus:'Lightning · fast faults',soc0:40,nbShape:'demand',faults:1.5,
+    nb:{kn:{base:62,dip:20},fm:{base:58,dip:20}},
+    wxAt:[[0,'heat'],[930,'storm'],[1170,'rain']],ohCauses:['Insulator flashover','Bird strike on the overhead line','Tree contact on the overhead line','Conductor sag in the heat'],
+    dark:[{from:15.4,to:19.4,k:.9}],
+    blurb:'A hot, still July day: the solar farm flat out and air conditioning pushing demand up all afternoon. From 16:00 three bands of thunderstorms cross Blackout Canyon, about an hour apart. Each brings a burst of lightning trips in a few minutes: most clear on auto-reclose, one in each band doesn\'t, and one may take out an RTU. The storm clouds kill the solar output just as the evening peak arrives.',
+    demand:[[0,72],[4,64],[6,68],[8,86],[10,102],[12,112],[14,120],[15.5,124],[17,126],[18.5,120],[20,108],[22,92],[24,76]],
+    solar:{peak:95,start:5,end:21,cloud:.05},wind:{mean:14,var:10},
+    causes:['Insulator flashover','Cable joint failure in hot ground','Overheated cable termination','Tree contact on the overhead line'],
+    tips:{risk:'When the storm clouds arrive, Shocking Place loses its solar output in minutes. Arm the battery, the CHP and demand response before 16:00.',
+      lvfind:'After a burst, look at which breakers locked out rather than which auto-reclosed: those are the permanent faults.'},
+    build(r){const L='Lightning strike on the overhead line',oh=[];['hw','ml','rv','js'].forEach(p=>LF_OH[p].forEach((v,i)=>{if(v)oh.push(p+i);}));
+      const sched=[],bands=[960+Math.round(r()*10),1030+Math.round(r()*15),1100+Math.round(r()*15)];
+      bands.forEach((b,n)=>{const pool=oh.slice();const take=()=>pool.splice(Math.floor(r()*pool.length),1)[0];
+        for(let j=0;j<3;j++)sched.push({k:'lv:'+take(),m:b+Math.round(r()*9),dur:0,sec:r()<.5?0:1,tr:true,cause:L,done:false});
+        sched.push({k:'lv:'+take(),m:b+2+Math.round(r()*8),dur:80+Math.round(r()*40),sec:r()<.5?0:1,tr:false,cause:L,done:false});
+        sched.push({k:'ar:'+pick(r,['hw','ml','rv','js']),m:b+Math.round(r()*10),dur:0,cause:L,done:false});
+        if(n===1)sched.push({k:'fd:'+pick(r,['hw','rv']),m:b+6+Math.round(r()*6),dur:100+Math.round(r()*40),cause:'Lightning strike on the 33 kV overhead line',done:false});});
+      const rp=pick(r,['ml','rv','hw']);
+      return{events:[],cutout:null,risk:bands.map(b=>({start:b-5,end:b+30,mult:3,label:'Thunderstorms'})),sched,
+        comms:[{p:rp,from:bands[1]+4,to:bands[1]+80,cause:'Lightning damage to the RTU'}],
+        notes:[{m:900,lvl:'warn',text:'Met Office amber warning: thunderstorms reaching Blackout Canyon from about 16:00, in three bands about an hour apart. Expect a burst of lightning trips with each.'}]
+          .concat(bands.map((b,n)=>({m:b-6,lvl:'warn',text:`The ${['first','second','third'][n]} band of thunderstorms is about to reach Blackout Canyon.`})))};}},
   endure:{color:'var(--c-storm)',diff:3,title:'Storm endurance',when:'Tuesday 3 November',focus:'18-hour storm shift',start:360,end:1440,soc0:30,nbShape:'demand',links:true,
     blurb:'The storm stalls over Blackout Canyon and you have the whole of it: 06:00 to midnight. Three bands of severe gale, strong wind in between, the wind farm cutting out and no planned work to hide behind. The 11 kV links and Volt Face are there when the ties run out. Pace yourself.',
     demand:[[0,74],[4,66],[6,72],[7.5,100],[9,114],[12,104],[15,108],[16.5,128],[17.5,146],[18.5,144],[20,128],[22,100],[24,78]],
@@ -370,6 +461,10 @@ const HANDOVER=GAME==='cr'?{
   comms:{from:'Sam, night shift',text:'Heads up: the roadworks on Station Road are right on top of the fibre to Shocking Place, and the comms contractor says the cabinet at Ohm No is on its last legs. If we lose an RTU, we can\'t see that substation or switch anything there from here. Trips won\'t alarm and polling won\'t get an answer. Every breaker there will need a crew, and the customers ringing in will be the first you hear of trouble. Keep a crew close to anywhere you can\'t see.'},
   morning:{from:'Sam, night shift',text:'Sorry, rough night. Here\'s what I\'ve left you. Hertz House is on Ampy Place through its tie, with its Blackout Canyon feeder breaker open. Joule Street is on Watts This, its feeder open at both ends. Mill Lane (Shocking Place) and Resistor Row (Ohm No) are on Volt Face backfeeds. Mobile generator 1 is still running at the far end of Marsh Road with the mid-point switch open: disconnect it before you close that switch. And the T2–T3 bus section is open. Every repair is finished. Get it back to normal before teatime, when the neighbours run out of room.'},
   busbar:{from:'Jo, night shift',text:'Protection engineers found partial discharge on the Blackout Canyon 33 kV switchboard last week and the replacement panels aren\'t due until spring. If busbar protection operates it takes a whole section out at once: transformer, bus section breakers and feeders. Know your ties, interconnectors and 11 kV links before it happens.'},
+  fire:{from:'Pat, night shift',text:'Quiet night. Joule Street\'s transformer has been running hot since the weekend and the oil sample came back bad on Friday, so it\'s on the list for this week. Everything else is normal and the three crews are at the depot. Watts This and Volt Face are in good shape if you need them.'},
+  match:{from:'Sam, day shift',text:'Afternoon. Joule Park has the cup replay tonight, 19:45 kick-off, and the club has asked us to keep the lights on. The stadium is on the far half of the Joule Park feeder at Joule Street, with a Volt Face backfeed at its far end. Last time the half-time kettles nearly took Watts This over its limit.'},
+  roads:{from:'Jo, night shift',text:'The gas main works on Station Road start today. The contractor has our cable records, but they said that last time too. Station Road is closed with diversions everywhere, so crews will be slow getting about. Marsh Road at Shocking Place and High Street at Joule Street both run under the dig.'},
+  thunder:{from:'Pat, night shift',text:'Warm night and it\'s going to be a scorcher. The solar farm will be flat out by late morning. The Met Office has an amber warning for thunderstorms from about 16:00. When they come, the lightning trips come in bunches, and the solar output goes with the sunshine.'},
   black:{from:'Jo, night shift',text:'At 05:50 busbar protection at Steve Towers tripped the 132 kV section feeding all three of our transformers, so Blackout Canyon is dark. National Grid expect to give us back T1 about 06:15, T2 about 06:50 and T3 about 07:45. I\'ve opened all four 33 kV feeder breakers so nothing comes back at once. Customers have been off since ten to six, so expect cold load pickup: each feeder draws much more than normal when it comes back, and settles over about an hour. Ampy Place can spare a little, and Watts This and Volt Face are fine. Restore in stages.'},
   endure:{from:'Pat, night shift',text:'Three trips since midnight, all repaired and back to normal running, and it\'s getting worse, not better. Three crews have to cover the whole storm, so plan their trips. Use the quiet spells to put the network back to normal.'}}
 :{
@@ -471,8 +566,10 @@ function secFeed(p,i,s,sup){if(!S.lf[p])return null;const mid=midOn(p,i);let r;
 function feedOf(p,i,sup){const a=secFeed(p,i,0,sup);return a!==null?a:secFeed(p,i,1,sup);}
 const secOff=(p,i)=>[0,1].filter(s=>secFeed(p,i,s)===null);
 // Cold load pickup (Black start): a feeder that has been off for a while draws extra when it comes back, settling over about an hour
-const clpK=(p,i)=>(S&&S.clp&&S.clp[p+i])||1;
-function dem(c,p){let f=0;PIDS.forEach(q=>LF[q].forEach((v,i)=>SECF.forEach((h,s)=>{if(secFeed(q,i,s)===p)f+=S.share[q]*v*h*clpK(q,i);})));return c.demand*f;}
+// times a feeder's normal share of the load: cold load pickup, and an event on it (a stadium, from the scenario's boost)
+const clp0=(p,i)=>(S&&S.clp&&S.clp[p+i])||1,fkOf=(c,k)=>(c&&c.fk&&c.fk[k])||1;
+const clpK=(p,i)=>clp0(p,i)*fkOf(S&&S.c,p+i);
+function dem(c,p){let f=0;PIDS.forEach(q=>LF[q].forEach((v,i)=>SECF.forEach((h,s)=>{if(secFeed(q,i,s)===p)f+=S.share[q]*v*h*clp0(q,i)*fkOf(c,q+i);})));return c.demand*f;}
 const lfP=id=>[id.slice(0,2),parseInt(id.slice(2))];
 const srcMW=(p,i,src)=>SECF.reduce((a,h,s)=>a+(secFeed(p,i,s)===src?h:0),0)*lfMW(p,i);
 const vfFrac=p=>VFI.reduce((a,i)=>a+SECF.reduce((b,h,s)=>b+(secFeed(p,i,s)==='vf'?LF[p][i]*h*clpK(p,i):0),0),0),lfMW=(p,i)=>S.c?S.c.demand*S.share[p]*LF[p][i]*clpK(p,i):0;
@@ -493,18 +590,23 @@ const ICONS={solar:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12
   storm:'<path d="M7 16a4 4 0 0 1 .3-8A5.5 5.5 0 0 1 18 9.5a3.3 3.3 0 0 1 0 6.5"/><path d="M13 11l-3 5h4l-2 5"/>',
   heat:'<circle cx="12" cy="7" r="3"/><path d="M12 1.5v1M6.5 7h-1M18.5 7h-1M3.5 14c2.1-1.5 4.2 1.5 6.3 0s4.2-1.5 6.3 0 2.8 1.2 4.4 0M3.5 19c2.1-1.5 4.2 1.5 6.3 0s4.2-1.5 6.3 0 2.8 1.2 4.4 0"/>',
   plug:'<path d="M9 2v5M15 2v5M6 7h12v3a6 6 0 0 1-12 0zM12 16v3a3 3 0 0 0 3 3h3"/>',
+  fire:'<path d="M12 2.5c1 3.2 5.5 5.2 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.3 2.6-5.6.4 1.9 1.3 2.9 2.4 3.3-.3-2.9.1-5.4.5-8.2z"/><path d="M12 21a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.6 2.4-4.1 1 1.5 2.4 2.5 2.4 4.1A2.4 2.4 0 0 1 12 21z"/>',
+  stadium:'<path d="M3 20V12c3-1.6 6-2.4 9-2.4s6 .8 9 2.4v8"/><path d="M3 15.5c3-1.4 6-2 9-2s6 .6 9 2M7 20v-3M12 20v-3.5M17 20v-3"/><path d="M5 9V3M19 9V3M3.5 3h3M17.5 3h3"/>',
+  cone:'<path d="M9.5 4h5l4 15H5.5z"/><path d="M8.3 9h7.4M7 14h10M3 19h18"/>',
   flood:'<path d="M4 11l8-6 8 6M6 10v4M18 10v4"/><path d="M2.5 17c2-1.5 3.8 1.5 5.8 0s3.8-1.5 5.8 0 3.8 1.5 5.8 0M2.5 21c2-1.5 3.8 1.5 5.8 0s3.8-1.5 5.8 0 3.8 1.5 5.8 0"/>',
   comms:'<path d="M12 13v8M8 21h8"/><circle cx="12" cy="11" r="1.6"/><path d="M8.5 7.5a5 5 0 0 1 7 0M5.6 4.6a9 9 0 0 1 12.8 0"/><path d="M3 3l18 18"/>',
   bus:'<path d="M2 8h20M6 8v12M12 8v4M18 8v12"/><path d="M14 12l-3 4.5h3.5L12 22"/>',
   pylon:'<path d="M12 2 7.5 22M12 2l4.5 20M4 7h16M6 12h12M9.6 7l4.8 5M14.4 7l-4.8 5M8.6 17h6.8M8.6 17l6.8 5M15.4 17l-6.8 5"/>'};
 // Each day's scene: the icon on its card and the weather drawn behind the diagram
-const SCENE={busbar:'bus',comms:'comms',morning:'sun',black:'pylon',xmas:'flood',ev:'plug',quiet:'sun',grid:'pylon',storm:'storm',heat:'heat',jan:'snow',snow:'snow',gsp:'pylon',mesh:'pylon',endure:'storm',may:'sun',tut:'snow'};
-const WX={busbar:'cloud',comms:'cloud',morning:'cloud',black:'cloud',xmas:'rain',ev:'snow',grid:'cloud',gsp:'cloud',mesh:'snow'};
+const SCENE={fire:'fire',match:'stadium',roads:'cone',thunder:'storm',busbar:'bus',comms:'comms',morning:'sun',black:'pylon',xmas:'flood',ev:'plug',quiet:'sun',grid:'pylon',storm:'storm',heat:'heat',jan:'snow',snow:'snow',gsp:'pylon',mesh:'pylon',endure:'storm',may:'sun',tut:'snow'};
+const WX={fire:'cloud',match:'cloud',roads:'cloud',busbar:'cloud',comms:'cloud',morning:'cloud',black:'cloud',xmas:'rain',ev:'snow',grid:'cloud',gsp:'cloud',mesh:'snow'};
 const sceneOf=k=>SCENE[k]||'pylon',wxOf=k=>WX[k]||{pylon:'cloud'}[sceneOf(k)]||sceneOf(k);
+// a scenario's weather at minute m, when it changes in the day (sc.wxAt: [[from minute, weather], …])
+const wxAtNow=m=>{let w=null;(S.sc.wxAt||[]).forEach(([f,x])=>{if(m>=f)w=x;});return w||wxOf(S.key);};
 // Street-level demand at the end of each 11 kV feeder: houses, or shops and offices for town centres, stations and
 // business parks. Windows are lit while the far half of the feeder has supply and go dark when it doesn't.
 const BIZ=/Centre|High Street|Station|Park|Row/;
-function bld(cx,t,p,i){const nm=(LFN[p]||[])[i]||'',w=(x,y,a,b)=>`<rect class="bw" x="${x}" y="${y}" width="${a}" height="${b}" rx=".5"/>`;
+function bld(cx,t,p,i){BLDXY[p+i]={x:cx,y:t};const nm=(LFN[p]||[])[i]||'',w=(x,y,a,b)=>`<rect class="bw" x="${x}" y="${y}" width="${a}" height="${b}" rx=".5"/>`;
   return `<g id="lft_${p}${i}" class="sym bld"><title>${esc(nm)}</title>`+(BIZ.test(nm)
     ?`<path class="bb" d="M${cx-8} ${t+2} H${cx+8} V${t+15} H${cx-8} Z"/><path class="br" d="M${cx-8.6} ${t+2} H${cx+8.6}"/>`+[0,1].map(r=>[0,1,2].map(c=>w(cx-6.2+c*4.6,t+4.2+r*5,3.2,3)).join('')).join('')
     :`<path class="bb" d="M${cx-8} ${t+7} L${cx} ${t} L${cx+8} ${t+7} V${t+15} H${cx-8} Z"/>`+w(cx-5.3,t+8.6,3.4,3.2)+w(cx+1.9,t+8.6,3.4,3.2)+`<rect class="bd" x="${cx-1.3}" y="${t+11}" width="2.6" height="4"/>`)+'</g>';}
@@ -729,8 +831,8 @@ function genLvFaults(seed,sc,risk){if(!LV_ON||!sc.faults)return[];
   PIDS.filter(p=>PR[p].fd).forEach(p=>comps.push({k:'ar:'+p,w:2,oh:true}));
   const W=comps.reduce((a,c)=>a+c.w,0),tot=sc.faults*2.2,out=[];
   comps.forEach(c=>{for(let m=START+20;m<END;m++){if(rng()<tot*c.w/W*mult(m)/integ){
-    if(c.k.startsWith('ar:'))out.push({k:c.k,m,dur:0,cause:pick(rng,OH_CAUSES),done:false});
-    else{const tr=c.oh&&rng()<.6,dur=Math.round(sc.easy?40+rng()*30:50+rng()*100);out.push({k:c.k,m,dur,sec:rng()<.5&&!sc.easy?0:1,tr,cause:pick(rng,c.oh?OH_CAUSES:CABLE_CAUSES),done:false});if(!tr)m+=dur+PATROL;}}}});
+    if(c.k.startsWith('ar:'))out.push({k:c.k,m,dur:0,cause:pick(rng,sc.ohCauses||OH_CAUSES),done:false});
+    else{const tr=c.oh&&rng()<.6,dur=Math.round(sc.easy?40+rng()*30:50+rng()*100);out.push({k:c.k,m,dur,sec:rng()<.5&&!sc.easy?0:1,tr,cause:pick(rng,c.oh?sc.ohCauses||OH_CAUSES:CABLE_CAUSES),done:false});if(!tr)m+=dur+PATROL;}}}});
   return out;}
 // 33/11 kV transformer faults at the substations (control room, not the easy shift). Own random stream too.
 const PT_CAUSES=['Buchholz relay alarm and trip','Transformer differential protection operated','Tap changer fault','Low oil level alarm and trip'];
@@ -756,7 +858,7 @@ function newGame(key,o){GFX.intro=false;o=o||{};
   const sched=o.dc?[]:genFaults(rng,sc,b.risk).concat(genLvFaults(seed,sc,b.risk),genPtFaults(seed,sc,b.risk),b.sched||[]).sort((a,b)=>a.m-b.m),dv=sc.demand.map(x=>x[1]);
   S={key,sc,mode,date,seed,surgeK,t:START-60,dmin:Math.min(...dv),dmax:Math.max(...dv),
     events:b.events.map(e=>({...e,fired:false,noticed:false})),cutout:b.cutout?{...b.cutout,fired:false,done:false}:null,
-    risk:b.risk,sched,N,commsPlan:(b.comms||[]).map(c=>({...c,done:false,back:false})),comms:{},commsSnap:{},rng2:rngFrom(seed^0x5bd1e995),rngE:rngFrom(seed^0x6a09e667),rngC:rngFrom(seed^0x3c6ef372),flood:b.flood?{...b.flood,warned:false,near:false,arrived:false,live:null,receded:false}:null,
+    risk:b.risk,sched,N,commsPlan:(b.comms||[]).map(c=>({...c,done:false,back:false})),comms:{},commsSnap:{},rng2:rngFrom(seed^0x5bd1e995),rngE:rngFrom(seed^0x6a09e667),rngC:rngFrom(seed^0x3c6ef372),flood:b.flood?{...b.flood,warned:false,near:false,arrived:false,live:null,receded:false}:null,notes:(b.notes||[]).map(n=>({...n,done:false})),cordon:b.cordon?{...b.cordon}:null,roads:b.roads||null,wxNow:null,
     tx:[0,1,2].map(()=>({temp:60,out:null,em:0,sh:0,L:0,flow:0})),
     share,lf:Object.fromEntries(Object.keys(LF).map(p=>[p,LF[p].map(()=>true)])),nop:Object.fromEntries(Object.keys(LF).map(p=>[p,LF[p].map(()=>false)])),lk:{hm:false,mr:false,rj:false},
     mid:Object.fromEntries(Object.keys(LF).map(p=>[p,LF[p].map(()=>true)])),lff:Object.fromEntries(Object.keys(LF).map(p=>[p,LF[p].map(()=>null)])),pt:Object.fromEntries(Object.keys(LF).map(p=>[p,{closed:true,fault:null}])),
@@ -784,7 +886,7 @@ function newGame(key,o){GFX.intro=false;o=o||{};
   S.risk.forEach(w=>logE(START,`Weather warning: ${w.label.toLowerCase()} ${fmtT(w.start)}–${fmtT(w.end)}. Faults are ${w.mult}× more likely.`,'warn'));
   $('scnLabel').innerHTML=esc(sc.title+' · Blackout Canyon 33 kV')+(daily?` <span class="mode-tag">Daily ${esc(fmtDate(date))}</span>`:'');
   $('dayLabel').textContent=sc.when;
-  {const w=$('wx');if(w)w.className='wx wx-'+wxOf(key);}
+  {const w=$('wx');if(w)w.className='wx wx-'+(sc.wxAt?wxAtNow(START):wxOf(key));}
   hideBanner();hideTip();lastSky='';lastInsp='';closeSheet();applyZoom();render(true);
 }
 
@@ -798,11 +900,14 @@ function comps(m,fc){
   if(sc.surge)demand+=surgeMW(h)*(fc?sc.surge.seen:1);
   let solar=0;const f=(h-sc.solar.start)/(sc.solar.end-sc.solar.start);
   if(sc.solar.peak>0&&f>0&&f<1){const clear=sc.solar.peak*Math.pow(Math.sin(Math.PI*f),1.4);const red=sc.solar.cloud*(fc?1:1+.7*N.c1(m)+.3*N.c2(m));solar=Math.max(0,clear*(1-red));}
+  if(sc.dark)sc.dark.forEach(w=>{if(h>w.from&&h<w.to)solar*=1-w.k*clamp(Math.min((h-w.from)*4,(w.to-h)*4),0,1);});
+  if(sc.pickup)sc.pickup.forEach(w=>{if(h>=w.from&&h<w.to)demand*=1+w.k*clamp(Math.min((h-w.from)*15,(w.to-h)*15),0,1);});
+  const fk=sc.boost?sc.boost(h):null;
   let wind=0;if(sc.wind.mean>0){wind=sc.wind.mean+sc.wind.var*N.w1(m);if(!fc)wind+=4*N.w2(m);wind=clamp(wind,0,60);}
   if(!fc&&S.dc){const w=(o,ramp)=>o&&m>=o.from&&m<o.to?clamp(Math.min((m-o.from)/ramp,(o.to-m)/ramp),0,1):0,G=S.dc.gens||{};
     demand*=1+.12*w(S.dc.cold,10);solar*=1-w(G.solar,1);wind*=1-w(G.wind,1);}
   if(!fc&&S.cutout&&m>=S.cutout.start&&m<S.cutout.end){const k=Math.min(1,(m-S.cutout.start)/4,(S.cutout.end-m)/10);wind*=1-clamp(k,0,1);}
-  return{demand,solar,wind};
+  return{demand,solar,wind,fk};
 }
 function netP(c,p,a){let v=dem(c,p);
   if(p==='hw')v+=-a.dsr+a.bchg-a.bdis;
@@ -976,7 +1081,7 @@ function renderCalls(){const el=$('callBody');if(!el||!CALLS_ON)return;
   txt('callCount',n?String(n):'');setAttr($('callCount'),'class','al-count'+(n?' high':''));
   {const pc=$('pCalls');if(pc)pc.classList.toggle('ringing',L.some(c=>live(c)&&S.t-c.m<5));}}
 // The diagram shows what the RTUs have reported: a trip that hasn't come through yet still shows the breaker closed.
-function renderComms(){if(!S.sc.comms&&!S.dc)return;PIDS.forEach(p=>{const g=$('cmx_'+p);if(!g)return;const out=commsOut(p),crew=out&&crewOnSite(p);showIf(g,out);if(!out)return;
+function renderComms(){if(!cmxOn())return;PIDS.forEach(p=>{const g=$('cmx_'+p);if(!g)return;const out=commsOut(p),crew=out&&crewOnSite(p);showIf(g,out);if(!out)return;
   setAttr(g,'class','cmx'+(crew?' crew':''));txt('cmxt_'+p,crew?'CREW ON SITE':'NO COMMS');
   if(!crew){txt('pn_'+p,'net ? MW');txt('av_load_'+p,'? MW');txt('ps_'+p,'No comms');}});}
 function seenAs(fn){const cp=S.comms?Object.keys(S.comms).filter(p=>S.commsSnap[p]&&!crewOnSite(p)):[];if(!cp.length)return seenAs0(fn);
@@ -1030,6 +1135,9 @@ function step(){
     logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}
   ITIDS.forEach(k=>{const f=S.it[k];if(f.fault&&!f.fault.ready&&m>=f.fault.until){f.fault.ready=true;const msg=`The ${devName('it:'+k)} has been repaired. It can be closed again.`;logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
   PIDS.forEach(p=>{const f=S.fd[p];if(f.fault&&!f.fault.ready&&m>=f.fault.until){f.fault.ready=true;const msg=f.fault.planned?`${PR[p].name} feeder maintenance is finished. Close its breaker at Blackout Canyon and its incomer at ${PR[p].name} to put it back.`:`The ${PR[p].name} feeder has been repaired. Close its breaker at Blackout Canyon and its incomer at ${PR[p].name} to put it back.`;logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
+  // scenario messages at set times (the fire service, kick-off, the storm warnings), and weather that changes in the day
+  if(S.notes&&!S.silent)for(const n of S.notes){if(n.done||m<n.m)continue;n.done=true;logE(m,n.text,n.lvl||'info');if(n.lvl!=='info'||n.alert)queueAlert(n.text,n.lvl||'info',n.lvl==='alarm');play(n.lvl==='alarm'?'fault':n.lvl==='ok'?'ok':'warn');}
+  if(S.sc.wxAt&&!S.silent){const w=wxAtNow(m);if(w!==S.wxNow){S.wxNow=w;const e=$('wx');if(e)e.className='wx wx-'+w;}}
   for(const e of S.events){
     if(!e.noticed&&m>=e.start-60&&m<e.start){e.noticed=true;logE(m,`${e.fd?PR[e.fd].name+' feeder':'T'+(e.tx+1)} planned outage starts in an hour, at ${fmtT(e.start)}.`,'warn');}
     if(!e.fired&&m>=e.start&&e.fd){e.fired=true;const f=S.fd[e.fd],was=f.brk&&f.inc;f.brk=false;f.inc=false;f.fault={until:Math.max(e.end,f.fault&&!f.fault.ready?f.fault.until:0),ready:false,label:'Planned maintenance',planned:true};mark(m,'planned',PR[e.fd].name+' feeder out');
@@ -1055,8 +1163,8 @@ function step(){
         if(!S.sc.easy&&dv==='lf:'+p+i&&(commsOut(p)||S.rngC()<TELE_P)){f2.hid=true;S.tele[p+i]={m,until:commsOut(p)?1e9:m+TELE_MIN+Math.floor(S.rngC()*TELE_VAR),mk,al};continue;}}// the RTU is slow to report it
       logE(m,mk(m),'alarm');al.forEach(a=>alEv(m,...a));queueAlert(mk(m),'alarm',true,p+i);play('fault');fx(elOf(dv));}
     else if(type==='pt'){const p=id,T=S.pt[p];if(!PIDS.includes(p)||T.fault)continue;let n=0;LF[p].forEach((v,i)=>[0,1].forEach(s=>{if(secFeed(p,i,s)===p)n+=custOf(p,i,s);}));
-      const was=T.closed;T.closed=false;T.fault={until:m+f.dur,ready:false,label:f.cause};S.faults++;S.chain.push(`a fault on the ${PR[p].name} transformer`);mark(m,'fault',`${PR[p].name} transformer fault`);
-      const s=`Fault on the ${PR[p].name} 33/11 kV transformer: ${f.cause.toLowerCase()}. ${was?`Its 33 kV breaker tripped automatically, so the 11 kV feeders at ${PR[p].name} have lost their supply (${nf(n)} customers). `:''}Repair expected by ${fmtT(m+f.dur)}. ${ptHow(p)}`;
+      const was=T.closed;T.closed=false;T.fault={until:m+f.dur,ready:false,label:f.cause,fire:!!f.fire};S.faults++;S.chain.push(`a fault on the ${PR[p].name} transformer`);mark(m,'fault',`${PR[p].name} transformer fault`);
+      const s=`Fault on the ${PR[p].name} 33/11 kV transformer: ${f.cause.toLowerCase()}. ${was?`Its 33 kV breaker tripped automatically, so the 11 kV feeders at ${PR[p].name} have lost their supply (${nf(n)} customers). `:''}${m+f.dur>=END?'It won\'t be back in service today.':`Repair expected by ${fmtT(m+f.dur)}.`} ${ptHow(p)}`;
       logE(m,s,'alarm');if(was)alEv(m,'trip',`${PR[p].name} transformer breaker`,'pt:'+p,'fault');queueAlert(s,'alarm',true);play('fault');fx('ptg_'+p);}
     else if(type==='bb'){const sec=id;if(S.bb&&!S.bb.ready)continue;const until=m+f.dur,fs=PIDS.filter(p=>PR[p].fd&&FSEC[p]===sec),lost=fs.filter(p=>fdOn(p)&&S.sup[p]==='bc');
       let n=0;lost.forEach(p=>LF[p].forEach((v,i)=>[0,1].forEach(s=>{if(secFeed(p,i,s)===p)n+=custOf(p,i,s);})));
@@ -1162,7 +1270,7 @@ function step(){
     const P=prioOf(p,i),pr=P&&P.sec===sx?P:null;
     if(!fed){const o=C.off[k]=(C.off[k]||0)+1,w=(C.why||(C.why={}))[k]=offWhy(p,i,sx,sup);let d=0;const eK=S.sc.ensK||1;if(o===1)callsFor(m,p,i,sx,n);if(o===LONG_INT)C.long=(C.long||0)+n;if(o===SHORT_INT){C.ci+=n;C.cml+=SHORT_INT*n;d=n/100+SHORT_INT*n/500;}else if(o>SHORT_INT){C.cml+=n;d=n/500;}lose(m,w.k,w.r,w.l,d*eK);
       if(pr&&!S.silent){const x=PRK[pr.kind].pts*eK;C.pri+=x;C.pmin[p+i]=(C.pmin[p+i]||0)+1;lose(m,'prio:'+p+i,w.r==='repair'?'prio_rep':'prio',`${pr.name} off supply (${lfName(p,i)}, ${PR[p].name})`,x);
-        if(o===1){const s=`${pr.name} is off supply on the ${lfName(p,i)} at ${PR[p].name}. ${PRK[pr.kind].label==='Hospital'?'The hospital':pr.kind==='care'?'The care home':'These customers'} cost${pr.kind==='psr'?'':'s'} ${x} extra points a minute until restored.`;logE(m,s,'alarm');queueAlert(s,'alarm',false);}}}
+        if(o===1){const s=`${pr.name} is off supply on the ${lfName(p,i)} at ${PR[p].name}. ${PRK[pr.kind].label==='Hospital'?'The hospital':pr.kind==='care'?'The care home':pr.kind==='event'?'The stadium':'These customers'} cost${pr.kind==='psr'?'':'s'} ${x} extra points a minute until restored.`;logE(m,s,'alarm');queueAlert(s,'alarm',false);}}}
     else if(C.off[k]){if(S.sc.clp&&!S.silent){const K=S.clp||(S.clp={}),x=1+.65*Math.min(1,(C.off[k]+(S.sc.clpPre||0))/120);if(x>(K[p+i]||1)+.05){K[p+i]=x;if(sx===0||!S.lf[p][i])logE(m,`Cold load pickup: ${LFN[p][i]} (${PR[p].name}) is drawing about ${Math.round((x-1)*100)}% more than normal after being off. It settles over the next hour.`,'warn');}}
       if(C.off[k]<SHORT_INT){C.si+=n;const w=C.why&&C.why[k];if(w)lose(m,w.k,w.r,w.l,n/500);}
       if(pr&&!S.silent)logE(m,`${pr.name} back on supply after ${C.off[k]} min.`,'ok');C.off[k]=0;}})));
@@ -1287,6 +1395,7 @@ function crewPos(c,tNow){if(!c.to)return{x:c.x,y:c.y};const f=clamp((tNow-c.dep)
   if(!c.via)return leg(c.from,c.to,f*(len(c.from,c.to)||1));
   const l1=len(c.from,c.via),l2=len(c.via,c.to),d=f*(l1+l2||1);return d<=l1?leg(c.from,c.via,d):leg(c.via,c.to,d-l1);}
 function dispatch(k,act){if(!S||S.ended||!CREW_ON)return;
+  if(cordonOn(k)){const c=S.cordon;showBanner({m:S.t,text:`The fire service has a cordon round ${PR[c.p].name} until about ${fmtT(c.until)}. No one can go on site to operate the ${devName(k.replace(/^ptw:/,''))} until then.`,lvl:'warn'},'Breakers at the substation can still be operated from here while its RTU is working. Switches out on the feeders are outside the cordon.');return;}
   if(crewFor(k)){showBanner({m:S.t,text:`Crew ${crewFor(k).n} is already on its way to the ${devName(k)}.`,lvl:'warn'});return;}
   let mgu=null,opT=k.startsWith('ptw:')?PTW_MIN:CREW_OP;if(k.startsWith('mg:')&&act==='close'){const id=k.slice(3);if(mgAt(id)&&mgAt(id).conn)return;
     const here=mgAt(id),swap=S.mgSwap&&here&&!here.conn&&!here.pend;S.mgSwap=false;
@@ -1297,7 +1406,7 @@ function dispatch(k,act){if(!S||S.ended||!CREW_ON)return;
   if(!c){const idle=S.crews.filter(x=>!x.job);if(!idle.length){showBanner({m:S.t,text:S.crews.length===1?'Your only field crew is busy. Wait for it to finish its job.':`All ${['','one','two','three','four'][S.crews.length]||S.crews.length} field crews are busy. Wait for one to finish its job.`,lvl:'warn'},'Crews walk to manual switches, which takes time. Send one ahead to stand by where you will need it.');return;}
     c=idle.sort((a,b)=>{const pa=crewPos(a,S.t),pb=crewPos(b,S.t);return(Math.abs(pa.x-tgt.x)+Math.abs(pa.y-tgt.y))-(Math.abs(pb.x-tgt.x)+Math.abs(pb.y-tgt.y));})[0];}
   const p=crewPos(c,S.t),via=mgu?(mgu.site?devXY('mg:'+mgu.site):{x:DEPOT.x,y:DEPOT.y}):null,mh=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),
-    dist=via?mh(p,via)+mh(via,tgt):mh(p,tgt),travel0=c.at===k&&!via?0:Math.max(2,Math.round(dist/CREW_SPEED))+(via?MG_HITCH:0);const travel=travel0+rareDelay(c,k,travel0);
+    dist=via?mh(p,via)+mh(via,tgt):mh(p,tgt),travel0=c.at===k&&!via?0:Math.max(2,Math.round(dist/CREW_SPEED*(S.sc.traffic||1)))+(via?MG_HITCH:0);const travel=travel0+rareDelay(c,k,travel0);
   if(travel){c.from={x:p.x,y:p.y};c.via=via;c.to=tgt;c.dep=S.t;c.arr=S.t+travel;c.at=null;}
   c.job={k,act,at:S.t+travel+(act?opT:0),arr:S.t+travel,t0:S.t};
   if(mgu){logE(S.t,`Crew ${c.n} is collecting the ${mgName(mgu)} from ${mgu.site?siteFn(mgu.site):'the yard at the depot'}, to tow it to ${siteFn(k.slice(3))}.`,'info');mgu.site=k.slice(3);mgu.conn=false;mgu.pend=true;}
@@ -1530,7 +1639,7 @@ function buildMimic(){gfxReset();
     if(a.type==='load'){const p=a.prim,by=ay+16;
       sym=LDX.map((dx,i)=>LV_ON?`<line id="lfl_${p}${i}" class="cond mv" x1="${x+dx}" y1="${by}" x2="${x+dx}" y2="${ay+44}"/><line id="lfm_${p}${i}" class="cond mv" x1="${x+dx}" y1="${ay+56}" x2="${x+dx}" y2="${y+4}"/><line id="lff0_${p}${i}" class="flow fl-lv idle" x1="${x+dx}" y1="${by}" x2="${x+dx}" y2="${ay+44}"/><line id="lff1_${p}${i}" class="flow fl-lv idle" x1="${x+dx}" y1="${ay+56}" x2="${x+dx}" y2="${y+4}"/><rect id="lfb_${p}${i}" class="brk sw" x="${x+dx-6}" y="${by+6}" width="12" height="12"/><rect id="midb_${p}${i}" class="brk sw man mid" x="${x+dx-6}" y="${ay+44}" width="12" height="12" rx="6"/>${bld(x+dx,y+3,p,i)}${boltAt('lfx0_'+p+i,x+dx,ay+39)}${boltAt('lfx1_'+p+i,x+dx,ay+63)}<g id="lfq_${p}${i}" class="lfq" hidden><title>Fault on this feeder: location not known yet</title><circle cx="${x+dx-9}" cy="${ay+50}" r="4.6"/><text x="${x+dx-9}" y="${ay+52.6}" text-anchor="middle">?</text></g>`
         :`<line id="lfl_${p}${i}" class="cond mv" x1="${x+dx}" y1="${by}" x2="${x+dx}" y2="${y+4}"/><line id="lff0_${p}${i}" class="flow fl-lv idle" x1="${x+dx}" y1="${by}" x2="${x+dx}" y2="${y+4}"/><rect id="lfb_${p}${i}" class="brk sw" x="${x+dx-6}" y="${by+8}" width="12" height="12"/>${bld(x+dx,y+3,p,i)}`).join('');
-      if(PRIO_ON)LDX.forEach((dx,i)=>{const P=prioOf(p,i);if(!P)return;const fx=x+dx+12,K=PRK[P.kind];sym+=`<g id="pri_${p}${i}" class="pri pri-${P.kind}"><title>${esc(P.name)}</title><circle cx="${fx}" cy="${y-3}" r="7"/><text x="${fx}" y="${y+0.3}" text-anchor="middle">${K.ch}</text></g>`;});
+      if(PRIO_ON)LDX.forEach((dx,i)=>{const P=prioAny(p,i);if(!P)return;const fx=x+dx+12,K=PRK[P.kind];sym+=`<g id="pri_${p}${i}" class="pri pri-${P.kind}"><title>${esc(P.name)}</title><circle cx="${fx}" cy="${y-3}" r="7"/><text x="${fx}" y="${y+0.3}" text-anchor="middle">${K.ch}</text></g>`;});
       if(LV_ON)LDX.forEach((dx,i)=>{const fx=x+dx;sym+=`<g id="mgg_${p}${i}" class="mg" hidden><path class="mg-l" d="M${fx} ${VF_ON&&VFI.includes(i)?y+40:y+17} V${y+45.5}"/><circle cx="${fx}" cy="${y+52}" r="6.5"/><text x="${fx}" y="${y+55}" text-anchor="middle">G</text><g class="mg-ex"><circle cx="${fx+6}" cy="${y+46}" r="2"/><circle cx="${fx+6}" cy="${y+46}" r="2"/></g></g>`;SELBOX['mg:'+p+i]=[fx-9,y+43,18,18];
         sym+=`<g id="mgg_${p}${i}n" class="mg mgn" hidden><title>Mobile generator on the LV at the first-half substations</title><path class="mg-l" d="M${fx-3} ${ay+37} H${fx-7.5}"/><circle cx="${fx-13}" cy="${ay+37}" r="6"/><text x="${fx-13}" y="${ay+39.8}" text-anchor="middle">G</text><g class="mg-ex"><circle cx="${fx-19}" cy="${ay+31}" r="2"/><circle cx="${fx-19}" cy="${ay+31}" r="2"/></g></g>`;SELBOX['mg:'+p+i+'n']=[fx-21,ay+29,16,16];});
       s+=`<line id="alb_load_${p}" class="cond mv" x1="${x+LDX[0]-2}" y1="${by}" x2="${x+LDX[2]+2}" y2="${by}" style="stroke-width:3"/>`;
@@ -1567,8 +1676,8 @@ function buildMimic(){gfxReset();
       <rect class="hit" data-sel="nb:vf" x="8" y="18" width="210" height="76"/></g>`;SELBOX['nb:vf']=[8,18,210,76];}
   if(S.sc.gsp)s+=`<text id="gspT" class="gsp-t" x="812" y="44"></text>`;
   if(CREW_ON)SELBOX.depot=[1080,22,114,74];
-  if(S.sc.comms||S.dc)s+=`<defs><pattern id="cmxHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="cmx-h1" width="8" height="8"/><line class="cmx-h2" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>`;
-  if(S.sc.comms||S.dc)PIDS.forEach(p=>{const a=ASSETS.find(x=>x.id==='load_'+p);if(!a)return;const t=pY(p)+6,b=pY(p)+TXD+48+LVD+86,l=a.x-54,w=108;
+  if(cmxOn())s+=`<defs><pattern id="cmxHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="cmx-h1" width="8" height="8"/><line class="cmx-h2" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>`;
+  if(cmxOn())PIDS.forEach(p=>{const a=ASSETS.find(x=>x.id==='load_'+p);if(!a)return;const t=pY(p)+6,b=pY(p)+TXD+48+LVD+86,l=a.x-54,w=108;
     s+=`<g id="cmx_${p}" class="cmx" hidden><title>No comms to ${esc(PR[p].name)}: its state is unknown</title><rect class="cmx-b" x="${l}" y="${t}" width="${w}" height="${b-t}" rx="8"/>
       <rect class="cmx-tag" x="${l+6}" y="${t+6}" width="${w-12}" height="16" rx="8"/><text id="cmxt_${p}" class="cmx-t" x="${l+w/2}" y="${t+17.5}" text-anchor="middle">NO COMMS</text></g>`;});
   s+=`<rect id="coachRing" class="coach-ring" x="0" y="0" width="0" height="0" rx="10" visibility="hidden"/>`;
@@ -1662,7 +1771,7 @@ function renderMimic(){
         const u=mgAt(p+i),g=$('mgg_'+p+i);const gh=$('mgh_'+p+i);if(gh){if(u)gh.removeAttribute('hidden');else gh.setAttribute('hidden','');}if(g){if(u)g.removeAttribute('hidden');else g.setAttribute('hidden','');setAttr(g,'class','mg'+(u&&u.conn?' on':'')+(crewFor('mg:'+p+i)?' operating':''));}
         {const un=mgAt(p+i+'n'),gn=$('mgg_'+p+i+'n');showIf($('mgh_'+p+i+'n'),!!un);showIf(gn,!!un);if(gn)setAttr(gn,'class','mg mgn'+(un&&un.conn?' on':'')+(crewFor('mg:'+p+i+'n')?' operating':''));}}
       else setAttr($('lfl_'+p+i),'class','cond mv'+(f0!==null?'':' dead'));
-      {const P=prioOf(p,i);if(P)setAttr($('pri_'+p+i),'class','pri pri-'+P.kind+(secFeed(p,i,P.sec)===null?' off':''));}
+      {const P=prioAny(p,i),on=prioOf(p,i)===P;if(P)setAttr($('pri_'+p+i),'class','pri pri-'+P.kind+(!on?' idle':secFeed(p,i,P.sec)===null?' off':''));}
       {const mwv=lfMW(p,i)*6,s0=f0===null?0:f0===p&&v?mwv*(f1===p?1:.5):-mwv*.5,s1=f1===null?0:f1===p?mwv*.5:-mwv*(f0===f1?1:.5);
         if(LV_ON){setFlow($('lff0_'+p+i),s0);setFlow($('lff1_'+p+i),s1);showIf($('lfx0_'+p+i),!!(F&&F.found&&F.sec===0));showIf($('lfx1_'+p+i),!!(F&&F.found&&F.sec===1));showIf($('lfq_'+p+i),!!(F&&!F.found));}
         else{const f=feedOf(p,i);setFlow($('lff0_'+p+i),f===null?0:f===p?mwv:-mwv);}}
@@ -2428,6 +2537,60 @@ function gfxLines(){const set=(el,L,closed)=>{if(!el)return;const w=closed?(2.4+
 // battery charging or discharging, CHP smoke that follows its output
 function gfxGen(){const bl=$('battLvl');if(bl&&S.act){const b=(S.act.bdis||0)-(S.act.bchg||0);bl.classList.toggle('chg',b<-.5);bl.classList.toggle('dis',b>.5);}
   const ch=$('gi_chp');if(ch&&S.act)ch.style.setProperty('--chp',clamp((S.act.chp||0)/25,0,1).toFixed(2));}
+/* ---------- Scene graphics: night falling on the diagram, and each scenario's own story drawn on it ---------- */
+// how dark it is (0 day … 1 night), from the scenario's sunrise and sunset
+function nightAt(m){const sc=S.sc,r=sc.solar.start,st=sc.solar.end,h=m/60;return clamp(Math.max((h-(st+.1))/1.3,(r+.2-h)/1.3),0,1);}
+function gfxNight(){const n=nightAt(S.t),w=$('wx');if(!w)return;const v=(Math.round(n*20)/20).toFixed(2),M=$('mimic');
+  if(w.style.getPropertyValue('--night')!==v)w.style.setProperty('--night',v);if(M)M.classList.toggle('night',n>.45);}
+// building positions, kept when the diagram is drawn, for pictures that sit by a feeder's far end
+const BLDXY={};
+// the substation's outline (as the comms hatch uses)
+function subBox(p){const a=ASSETS.find(x=>x.id==='load_'+p);if(!a)return null;const t=pY(p)+6,b=pY(p)+TXD+48+LVD+86;return{x:a.x-54,y:t,w:108,h:b-t};}
+const FLAME=(x,y,s)=>`<g class="sc-fire" transform="translate(${x} ${y}) scale(${s})"><path class="fl1" d="M0 0c-9 0-13-7-11-14 1-5 5-7 5-13 4 3 5 7 4 10 3-2 4-6 3-10 7 5 11 12 10 18-1 6-5 9-11 9z"/><path class="fl2" d="M0-2c-5 0-7-4-6-8 1-3 3-4 3-8 3 2 4 5 3 8 2-1 3-3 3-6 3 3 5 7 4 10-1 3-3 4-7 4z"/></g>`;
+const SMOKE=(x,y)=>`<g class="sc-smoke" transform="translate(${x} ${y})"><circle class="sm1" r="7"/><circle class="sm2" r="9"/><circle class="sm3" r="6"/></g>`;
+const CONE=(x,y)=>`<g class="sc-cone" transform="translate(${x} ${y})"><path d="M-4 0 -1.6-10h3.2L4 0z"/><path class="cs" d="M-2.9-4.6h5.8"/><rect x="-5.5" y="-.6" width="11" height="1.8" rx=".6"/></g>`;
+const DIGGER=(x,y,f)=>`<g class="sc-dig" transform="translate(${x} ${y}) scale(${f||1} 1)"><rect x="-12" y="-11" width="16" height="8" rx="1.5"/><rect class="cab" x="-4" y="-17" width="8" height="7" rx="1"/><path class="arm" d="M4-14 14-22 22-12"/><path class="bkt" d="M22-12l3 4h-6z"/><rect class="trk" x="-13" y="-3.5" width="18" height="4" rx="2"/></g>`;
+const ENGINE=(x,y)=>`<g class="sc-engine" transform="translate(${x} ${y})"><rect x="-15" y="-10" width="24" height="10" rx="1.5"/><path d="M9-7h4l3 4v3H9z"/><circle cx="-9" cy="1" r="2.6"/><circle cx="10" cy="1" r="2.6"/><path class="ld" d="M-14-12h20"/><rect class="bl" x="-2" y="-13" width="4" height="2" rx=".8"/></g>`;
+function sceneSvg(){const sc=S.sc;let s='';
+  if(sc.fire){const p=sc.fire.p,c=devXY('pt:'+p),B=subBox(p);
+    if(B)s+=`<rect id="scCordon" class="sc-cordon" x="${B.x-6}" y="${B.y-6}" width="${B.w+12}" height="${B.h+12}" rx="6" hidden/>`+`<g id="scEngine" hidden>${ENGINE(B.x+B.w+26,B.y+B.h-40)}</g>`;
+    s+=`<g id="scFire" hidden>${FLAME(c.x-5,c.y+6,1.15)}${FLAME(c.x+8,c.y+8,.75)}${SMOKE(c.x,c.y-26)}</g><g id="scSmoke" hidden>${SMOKE(c.x+2,c.y-16)}</g><circle id="scScorch" class="sc-scorch" cx="${c.x}" cy="${c.y}" r="15" hidden/>`;}
+  if(sc.prio)Object.entries(sc.prio).forEach(([k,P])=>{if(P.kind!=='event')return;const b=BLDXY[k];if(!b)return;const x=b.x+86,y=b.y+22;
+    s+=`<path class="sc-stad-l" d="M${b.x+9} ${b.y+9} H${x-30}"/><g id="scStad" class="sc-stad" transform="translate(${x} ${y}) scale(1.25)"><title>${esc(P.name)}</title><g class="beam"><path d="M-17-30 L-34 0 H-4z"/><path d="M17-30 L34 0 H4z"/></g><path class="st-bowl" d="M-20 0V-9c6-3.5 13-5 20-5s14 1.5 20 5V0z"/><path class="st-roof" d="M-20-9c6-3.5 13-5 20-5s14 1.5 20 5"/><path class="st-pitch" d="M-11-3h22"/><path class="mast" d="M-17 0V-30M17 0V-30"/><rect class="lamp" x="-20" y="-33" width="6" height="3.5" rx="1"/><rect class="lamp" x="14" y="-33" width="6" height="3.5" rx="1"/></g>`;});
+  if(S.roads){const R=S.roads;Object.entries(R).forEach(([k,sec])=>{if(k==='fd')return;const b=BLDXY[k],l=devXY('lf:'+k);if(!b)return;
+      const y=sec?b.y+40:l.y+24,x=b.x;s+=`<g class="sc-road">${CONE(x-14,y)}${CONE(x+14,y)}${sec?DIGGER(x+2,y+2):''}</g>`;});
+    if(R.fd){const c=devXY('bc:'+R.fd);s+=`<g id="scRoad33" class="sc-road" hidden>${CONE(c.x-12,c.y+70)}${CONE(c.x+12,c.y+70)}${DIGGER(c.x+30,c.y+76)}</g>`;}}
+  return s;}
+function gfxScene(){const L=gfxLayer('gfxScn');if(!L)return;const key=S.key+'|'+S.seed;
+  if(L.dataset.k!==key){L.dataset.k=key;L.innerHTML=sceneSvg();}
+  const sc=S.sc,t=S.t;
+  if(sc.fire){const T=S.pt[sc.fire.p].fault,on=!!(T&&T.fire),c=S.cordon,cord=!!(c&&t>=c.from&&t<c.until);
+    showIf($('scFire'),on&&t<sc.fire.out);showIf($('scSmoke'),on&&t>=sc.fire.out&&t<sc.fire.out+90);showIf($('scScorch'),on);showIf($('scCordon'),cord);showIf($('scEngine'),cord);}
+  const st=$('scStad');if(st){const P=Object.values(sc.prio)[0],k=Object.keys(sc.prio)[0],[p,i]=[k.slice(0,2),+k.slice(2)],open=t>=P.from&&t<P.to,fed=secFeed(p,i,P.sec)!==null;
+    st.classList.toggle('lit',open&&fed);st.classList.toggle('dark',open&&!fed);}
+  const r3=$('scRoad33');if(r3){const f=S.fd[S.roads.fd].fault;showIf(r3,!!(f&&!f.planned&&!f.ready));}}
+
+/* ---------- Pictures on the shift cards: a little scene for each day ---------- */
+function sceneArt(k){const v=SCENARIOS[k]||{},sn=sceneOf(k),wx=(v.wxAt&&v.wxAt[v.wxAt.length-1][1])||wxOf(k),eve=(v.start||CFG.start)>=600||/evening|night/i.test(v.title+v.focus);
+  const pal=eve?['#1b2459','#5a3f80']:wx==='sun'||wx==='heat'?['#3f8ad8','#cfe6ff']:wx==='snow'?['#7d8fb0','#e8eef7']:wx==='storm'?['#2b3350','#6b7590']:wx==='rain'?['#56607a','#a8b2c4']:['#6b8fbf','#d6e2f0'];
+  const id='sa'+k;let fx='',fg='';
+  if(wx==='sun'||wx==='heat')fx+=`<circle cx="168" cy="14" r="${wx==='heat'?9:7}" fill="#ffd23f"/>`;
+  if(eve)fx+=`<circle cx="166" cy="13" r="6" fill="#f3efd0"/><circle cx="169" cy="11" r="5.4" fill="${pal[0]}"/>`;
+  if(wx==='storm'||wx==='rain'||wx==='cloud'||wx==='snow')fx+=`<g fill="${wx==='storm'?'#3a4260':'#eef2f8'}" opacity="${wx==='storm'?.95:.85}"><ellipse cx="44" cy="14" rx="20" ry="7"/><ellipse cx="58" cy="10" rx="13" ry="7"/><ellipse cx="128" cy="17" rx="17" ry="6"/></g>`;
+  if(wx==='rain'||wx==='storm')fx+=`<path d="M30 24l-3 8M42 24l-3 8M54 24l-3 8M118 26l-3 8M130 26l-3 8" stroke="#cfe0ff" stroke-width="1.2" opacity=".8"/>`;
+  if(wx==='snow')fx+=`<g fill="#fff">${[[20,20],[48,30],[80,14],[110,26],[140,12],[176,30],[64,40],[96,36]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')}</g>`;
+  if(wx==='storm')fx+=`<path d="M60 16l-6 11h5l-4 9 10-13h-5l4-7z" fill="#ffd23f"/>`;
+  const city=`<path d="M0 56V44h10v-6h8v6h6V36l7-5 7 5v8h8v-9h10v9h6v-4h9v4h7V34h12v10h6v-6h10v6h7v-8h9v8h8V39l6-4 6 4v5h9v-7h10v7h8v12z" fill="#0b1f3a"/>`;
+  const win=eve?`<g fill="#ffd23f">${[[13,47],[33,40],[52,46],[87,40],[93,46],[139,44],[150,41],[172,46]].map(([x,y])=>`<rect x="${x}" y="${y}" width="2.4" height="2.4"/>`).join('')}</g>`:'';
+  const pylon=`<path d="M150 56 157 20l7 36M153 30h8M151 40h12M157 20v-2" stroke="#0b1f3a" stroke-width="1.6" fill="none"/>`;
+  if(sn==='fire')fg=`<g transform="translate(96 34)"><circle cx="0" cy="6" r="7" fill="#3a3f4d"/><circle cx="0" cy="-2" r="7" fill="#4a5060"/></g>${'<g transform="translate(96 30) scale(1.15)"><path d="M0 0c-9 0-13-7-11-14 1-5 5-7 5-13 4 3 5 7 4 10 3-2 4-6 3-10 7 5 11 12 10 18-1 6-5 9-11 9z" fill="#f26a2e"/><path d="M0-2c-5 0-7-4-6-8 1-3 3-4 3-8 3 2 4 5 3 8 2-1 3-3 3-6 3 3 5 7 4 10-1 3-3 4-7 4z" fill="#ffd23f"/></g>'}<g fill="#5d6577" opacity=".7"><circle cx="104" cy="6" r="6"/><circle cx="114" cy="3" r="5"/><circle cx="96" cy="2" r="4"/></g>`;
+  else if(sn==='stadium')fg=`<g transform="translate(100 50)"><path d="M-26-28-44 6H-8zM26-28 44 6H8z" fill="#fff7c2" opacity=".35"/><path d="M-30 6V-6c8-5 18-7 30-7s22 2 30 7V6z" fill="#0b1f3a"/><path d="M-24-28V-4M24-28V-4" stroke="#0b1f3a" stroke-width="2"/><rect x="-28" y="-32" width="8" height="4" fill="#fff4b0"/><rect x="20" y="-32" width="8" height="4" fill="#fff4b0"/></g>`;
+  else if(sn==='cone')fg=`<g transform="translate(70 52)" fill="#f2700f"><path d="M-5 0-2-13h4L5 0z"/><path d="M19 0 22-13h4L29 0z"/><path d="M-3.6-6.4h7.2M20.4-6.4h7.2" stroke="#fff" stroke-width="2"/></g><g transform="translate(112 52)" fill="#ffc928"><rect x="-14" y="-12" width="20" height="9" rx="2"/><rect x="-5" y="-19" width="9" height="8" rx="1" fill="#0b1f3a"/><path d="M6-15 18-25 28-12" stroke="#ffc928" stroke-width="3" fill="none"/><path d="M28-12l4 5h-8z"/><rect x="-15" y="-4" width="22" height="5" rx="2.5" fill="#0b1f3a"/></g>`;
+  else if(sn==='flood')fg=`<path d="M0 50c10-4 18 4 28 0s18-4 28 0 18 4 28 0 18-4 28 0 18 4 28 0 18-4 28 0 18 4 28 0v6H0z" fill="#4f8fd6" opacity=".9"/>`;
+  else if(sn==='plug')fg=`<g transform="translate(100 47)"><path d="M-16 0v-6l4-6h20l5 6h4v6z" fill="#ffd23f"/><circle cx="-9" cy="1" r="3" fill="#0b1f3a"/><circle cx="8" cy="1" r="3" fill="#0b1f3a"/><path d="M13-4c6 0 8-6 14-6" stroke="#ffd23f" stroke-width="1.6" fill="none"/></g>`;
+  else if(sn==='comms')fg=`<g transform="translate(104 50)" stroke="#0b1f3a" stroke-width="2" fill="none"><path d="M0 0V-26M-6 0h12"/><path d="M-7-31a10 10 0 0 1 14 0M-12-36a17 17 0 0 1 24 0"/><path d="M-14-40 14-8" stroke="#ff5a4f"/></g>`;
+  else if(sn==='bus')fg=`<g transform="translate(100 42)"><rect x="-30" y="-4" width="60" height="5" fill="#0b1f3a"/><path d="M-20 1v12M0 1v12M20 1v12" stroke="#0b1f3a" stroke-width="2.4"/><path d="M4-26l-8 13h6l-4 11 11-15h-6l4-9z" fill="#ffd23f"/></g>`;
+  return `<svg class="scn-art" viewBox="0 0 200 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="200" height="56" fill="url(#${id})"/>${fx}${sn==='fire'||sn==='stadium'||sn==='cone'||sn==='plug'||sn==='comms'||sn==='bus'?'':pylon}${city}${win}${fg}</svg>`;}
 // lightning: a flash across the diagram when a lightning strike causes a fault
 function strike(){if(S.silent||RMQ.matches)return;const w=$('wx');if(!w)return;w.classList.remove('strike');void w.offsetWidth;w.classList.add('strike');setTimeout(()=>w.classList.remove('strike'),900);}
 // the intro card at the start of a shift: date, title, weather and what to watch for
@@ -2437,7 +2600,7 @@ function introCard(){if(GFX.intro||!S||S.key==='tut'||S.silent)return;GFX.intro=
   c.style.setProperty('--sc',sc.color||'var(--accent)');
   c.innerHTML=`<div class="in-card"><span class="in-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[sceneOf(S.key)]||''}</svg></span><p class="in-when">${esc(sc.when)} · ${fmtT(START)}</p><h2>${esc(sc.title)}</h2><p class="in-focus">${esc(sc.focus||'')}</p>${wx?`<p class="in-wx">${esc(wx)}</p>`:''}</div>`;
   c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');clearTimeout(introCard.t);introCard.t=setTimeout(()=>{c.hidden=true;c.classList.remove('go');},RMQ.matches?1600:3000);}
-function gfxAll(){if(!S||!$('mimic'))return;if(S.running&&!S.ended)introCard();gfxArcs();gfxLines();gfxGen();if(gfxCan())gfxRings();}
+function gfxAll(){if(!S||!$('mimic'))return;if(S.running&&!S.ended)introCard();gfxArcs();gfxLines();gfxGen();gfxNight();gfxScene();if(gfxCan())gfxRings();}
 let lastRender=0;
 function frame(now){
   const dt=Math.min(.25,(now-lastFrame)/1000);lastFrame=now;
@@ -2670,7 +2833,7 @@ function startSheet(){
   const date=todayUK();
   const cc=career(),keys=mode==='career'?CAREER.filter(k=>SCENARIOS[k]):Object.keys(SCENARIOS).filter(k=>!SCENARIOS[k].hidden).concat(mode==='free'&&SCENARIOS.gk?['gk']:[]);
   if(mode==='career'&&!unlockedK(cc,chosen)){chosen=CAREER.find(k=>unlockedK(cc,k)&&!(cc.stars[k]>=1))||CAREER[0];}
-  const sc=keys.map(k=>[k,SCENARIOS[k]]).map(([k,v])=>`<button type="button" class="scn${mode==='career'&&!unlockedK(cc,k)?' locked':''}" data-scn="${k}"${mode==='career'&&!unlockedK(cc,k)?' disabled':''} style="--sc:${v.color}" aria-pressed="${k===chosen}"><span class="scn-top">${ico(sceneOf(k),v.color)}<span class="f">${mode==='career'?`Shift ${CAREER.indexOf(k)+1} · `:''}${v.focus}</span></span><b>${v.title}${mode==='career'?` <span class="stars">${unlockedK(cc,k)?starStr(cc.stars[k]||0):'🔒'}</span>`:''}</b>${diffHtml(v.diff,v.color)}<span class="d">${v.when}</span><span class="best">${ls('best-'+k)?'Your best: <b>'+nf(+ls('best-'+k))+'</b>':'Not played yet'}</span><p>${v.blurb}</p></button>`).join('');
+  const sc=keys.map(k=>[k,SCENARIOS[k]]).map(([k,v])=>`<button type="button" class="scn${mode==='career'&&!unlockedK(cc,k)?' locked':''}" data-scn="${k}"${mode==='career'&&!unlockedK(cc,k)?' disabled':''} style="--sc:${v.color}" aria-pressed="${k===chosen}">${GAME==='cr'?sceneArt(k):''}<span class="scn-top">${ico(sceneOf(k),v.color)}<span class="f">${mode==='career'?`Shift ${CAREER.indexOf(k)+1} · `:''}${v.focus}</span></span><b>${v.title}${mode==='career'?` <span class="stars">${unlockedK(cc,k)?starStr(cc.stars[k]||0):'🔒'}</span>`:''}</b>${diffHtml(v.diff,v.color)}<span class="d">${v.when}</span><span class="best">${ls('best-'+k)?'Your best: <b>'+nf(+ls('best-'+k))+'</b>':'Not played yet'}</span><p>${v.blurb}</p></button>`).join('');
   // The start screen: the same look as the generation shifts' menu (src/gen): full-screen navy, big headline, numbered how-to
   $('overlay').classList.add('start-ov');
   $('sheet').innerHTML=`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><span>Watts <b>Up</b></span></div>
@@ -2850,7 +3013,7 @@ function showEnd(){
       <tr><td>Full shift bonus</td><td>${sg(F.parts.bonus)}</td></tr>
       <tr><td>Minutes at risk (${S.insecureMin} × 20)</td><td>${sg(F.parts.risk)}</td></tr>
       <tr><td>Customer interruptions: ${nf(S.cust.ci)} CI, ${nf(S.cust.cml)} CML, ${nf(S.cust.si)} short (under 3 min)</td><td>${sg(F.parts.ens)}</td></tr>
-      ${PRIO_ON?`<tr><td>Priority customers off (${nf(Object.values(S.cust.pmin||{}).reduce((a,b)=>a+b,0))} min${Object.keys(S.cust.pmin||{}).length?': '+esc(Object.entries(S.cust.pmin).map(([k,v])=>`${PRIO[k].name} ${v}`).join(', ')):''})</td><td>${sg(F.parts.prio)}</td></tr>`:''}
+      ${PRIO_ON?`<tr><td>Priority customers off (${nf(Object.values(S.cust.pmin||{}).reduce((a,b)=>a+b,0))} min${Object.keys(S.cust.pmin||{}).length?': '+esc(Object.entries(S.cust.pmin).map(([k,v])=>`${prioName(k)} ${v}`).join(', ')):''})</td><td>${sg(F.parts.prio)}</td></tr>`:''}
       <tr><td>Switching incidents (${S.incidents} × ${INCIDENT_PTS})</td><td>${sg(F.parts.inc)}</td></tr>
       ${LV_ON?`<tr><td>Closed onto a fault (${S.trial||0} × ${TRIAL_PTS})</td><td>${sg(F.parts.trial)}</td></tr>`:''}
       ${NOGEN()?'':`<tr><td>Spend (${gbp(F.spend)} ÷ 10)</td><td>${sg(F.parts.spend)}</td></tr>`}</tbody></table></div>`;

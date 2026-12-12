@@ -1207,3 +1207,36 @@ html.kiosk .home-btn{display:none!important}
 /* keyboard: a clear ring on the diagram item that has focus */
 .hit:focus{outline:none}
 .hit:focus-visible{fill:rgba(255,201,40,.16);stroke:#FFC928;stroke-width:3;stroke-dasharray:6 3}
+
+/* ---------- Scenario pictures on the diagram (gfxScene), night falling (gfxNight), the shift cards' scenes ---------- */
+.pri-event{--pc:var(--c-kn)}.pri-tag.pri-event{--pc:var(--c-kn)}
+.pri.idle{opacity:.45}
+.wx::after{content:'';position:absolute;inset:0;background:#0b1f3a;opacity:calc(var(--night,0)*.13);transition:opacity 2s linear;pointer-events:none}
+.mimic-svg.night .bld .bw{filter:drop-shadow(0 0 2.2px rgba(255,210,63,.95))}
+.mimic-svg.night .sym.bld.off .bw,.mimic-svg.night .sym.bld.flt .bw{filter:none}
+.sc-fire .fl1{fill:#f26a2e}.sc-fire .fl2{fill:#ffd23f}
+.sc-fire{transform-box:fill-box;transform-origin:50% 100%}
+.sc-fire .fl1,.sc-fire .fl2{transform-box:fill-box;transform-origin:50% 100%;animation:scFlick .5s ease-in-out infinite alternate}
+.sc-fire .fl2{animation-duration:.37s}
+@keyframes scFlick{from{transform:scale(1,1)}to{transform:scale(.88,1.12)}}
+.sc-smoke circle{fill:#6b7180;opacity:0;animation:scSmoke 3.2s linear infinite}
+.sc-smoke .sm2{animation-delay:1.05s}.sc-smoke .sm3{animation-delay:2.1s}
+@keyframes scSmoke{0%{opacity:0;transform:translate(0,8px) scale(.5)}20%{opacity:.55}100%{opacity:0;transform:translate(8px,-26px) scale(1.5)}}
+.sc-scorch{fill:#2b2b30;opacity:.25}
+.sc-cordon{fill:none;stroke:#e5322d;stroke-width:3;stroke-dasharray:9 7;opacity:.85;animation:scTape 1.6s linear infinite}
+@keyframes scTape{to{stroke-dashoffset:-32}}
+.sc-engine rect,.sc-engine path{fill:#d62f27}.sc-engine circle{fill:#1e2230}.sc-engine .ld{stroke:#e6e9ef;stroke-width:1.6;fill:none}
+.sc-engine .bl{fill:#4aa3ff;animation:opb .8s steps(2) infinite}
+.sc-stad .st-bowl{fill:var(--panel);stroke:var(--c-kn);stroke-width:1.6}.sc-stad .st-roof{fill:none;stroke:var(--c-kn);stroke-width:2.2}
+.sc-stad .st-pitch{stroke:#3fa35a;stroke-width:3;stroke-linecap:round}
+.sc-stad-l{fill:none;stroke:var(--c-kn);stroke-width:1.4;stroke-dasharray:2 2.5}
+.sc-stad .mast{stroke:var(--muted);stroke-width:1.4}.sc-stad .lamp{fill:var(--muted)}
+.sc-stad .beam{opacity:0;transition:opacity .6s ease}.sc-stad .beam path{fill:#fff3a6}
+.sc-stad.lit .beam{opacity:.38}.sc-stad.lit .lamp{fill:#ffe46b}
+.sc-stad.dark .st-bowl{stroke:var(--alarm)}.sc-stad.dark .lamp{fill:var(--alarm);animation:opb 1s steps(2) infinite}
+.sc-cone path{fill:#f2700f}.sc-cone .cs{stroke:#fff;stroke-width:1.6}.sc-cone rect{fill:#f2700f}
+.sc-dig rect,.sc-dig .bkt{fill:#f5b400}.sc-dig .cab{fill:#3a4152}.sc-dig .arm{fill:none;stroke:#f5b400;stroke-width:2.6;stroke-linejoin:round}.sc-dig .trk{fill:#2b3040}
+@media (prefers-reduced-motion:reduce){.sc-fire .fl1,.sc-fire .fl2,.sc-smoke circle,.sc-cordon,.sc-engine .bl,.sc-stad.dark .lamp{animation:none}.sc-smoke circle{opacity:.4}}
+.scn{position:relative;overflow:hidden}
+.scn .scn-art{display:block;flex:none;width:calc(100% + 32px);height:56px;margin:-14px -16px 4px;border-bottom:3px solid var(--sc)}
+.scn.locked .scn-art{filter:grayscale(1) brightness(.7)}
