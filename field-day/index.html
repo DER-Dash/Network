@@ -580,6 +580,14 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
 .fd-card-x{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#9cc3f0}
 .gs.expo .fd-cards,.gs.expo .fd-cards-h{display:none}
 @media (max-width:560px){.fd-cards{grid-template-columns:1fr 1fr}.fd-card b{font-size:15px}.fd-card-d{font-size:12px}}
+
+/* the permit transfer: the board beside their copy */
+.fd-hand{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.fd-hand-h{margin:0 0 4px;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fd-board.still{max-width:none}.fd-board.still .pn{cursor:default}
+#ovCard.wide{width:min(1040px,100%)}
+.fd-hand{grid-template-columns:1.4fr 1fr}
+@media (max-width:700px){.fd-hand{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1191,7 +1199,8 @@ function handCopy(j){const s=SITES[j.p],bad=j.bad&&!j.badFixed?j.bad:null,oi=(j.
   return{no:bad==='no'?'PTW '+(+j.permitNo.slice(4)+40):j.permitNo,circuit:bad==='circuit'?`${oth} ${othNm}, ${s.name}`:`${j.F} ${j.nm}, ${s.name}`,
     iso:`${j.F} circuit breaker: open, locked off, Danger notice`,earth:bad==='earth'?`${oth} circuit earth: on, locked, Caution notice`:`${j.F} circuit earth: on, locked, Caution notice`,work:j.work};}
 function ovHand(){const j=J(),c=handCopy(j);ov(`<h2>Permit transfer</h2><p>The afternoon crew's leader hands you their copy. Check every line against the switchboard and the permit tag on the panel.</p>
-  <table class="fd-copy"><tr><th>Permit</th><td>${esc(c.no)}</td></tr><tr><th>Circuit</th><td>${esc(c.circuit)}</td></tr><tr><th>Isolated at</th><td>${esc(c.iso)}</td></tr><tr><th>Earthed at</th><td>${esc(c.earth)}</td></tr><tr><th>Work</th><td>${esc(c.work)}</td></tr></table>
+  <div class="fd-hand"><div class="fd-hand-b"><p class="fd-hand-h">On site: ${esc(SITES[j.p].name)}</p>${boardHtml(j.p,true)}</div><div><p class="fd-hand-h">Their copy</p>
+  <table class="fd-copy"><tr><th>Permit</th><td>${esc(c.no)}</td></tr><tr><th>Circuit</th><td>${esc(c.circuit)}</td></tr><tr><th>Isolated at</th><td>${esc(c.iso)}</td></tr><tr><th>Earthed at</th><td>${esc(c.earth)}</td></tr><tr><th>Work</th><td>${esc(c.work)}</td></tr></table></div></div>
   <div class="go"><button type="button" class="btn danger" data-a="hstop">Stop: it doesn't match</button><button type="button" class="btn primary" data-a="hsign">Sign the transfer</button></div>`);}
 function handSign(){const j=J();if(j.type!=='hand'||j.handDone)return;closeOv();spend(4);j.handDone=true;did('hsign','Signed the transfer');note(`Signed the transfer of ${j.permitNo} to the afternoon crew.`);
   if(j.bad&&!j.badFixed)incident('minor','You signed the transfer on a copy that didn\'t match the site. The afternoon crew would be working to a permit that doesn\'t describe their cable.');render();}
@@ -1241,8 +1250,9 @@ function mapKey(){const fj=faultJob();return `<p class="fd-key"><b>Cable route, 
 const VAN='<g transform="scale(.9)"><ellipse cx="0" cy="5" rx="13" ry="2" class="v-sh"/><path class="v-b" d="M-12 2.5V-6Q-12-8.5-9.5-8.5H3.5L8-3.2H10.4Q12-3.2 12-1.6V2.5Z"/><path class="v-s" d="M-12-1.2H12"/><path class="v-bolt" d="M-3.3-7.6-6-3.9h2.1l-1.2 3.1 3.4-4.2h-2.1l1.1-2.5z"/><path class="v-w" d="M4.2-7.2 7-3.8H4.2Z"/><circle class="v-wh" cx="-6.5" cy="3" r="2.4"/><circle class="v-wh" cx="6.5" cy="3" r="2.4"/></g>';
 const LOCK='<path d="M-3 -2v-3a3 3 0 0 1 6 0v3"/><rect x="-4.5" y="-2" width="9" height="7" rx="1.2"/>';
 const tag=(x,y,t,cls,w)=>`<g transform="translate(${x} ${y})" class="ntc ${cls}"><rect width="${w||58}" height="14" rx="1.5"/><text x="${(w||58)/2}" y="10" text-anchor="middle">${t}</text></g>`;
-function boardHtml(k){const S=G.sites[k],sel=G.sel;
-  const pan=(P,n)=>{const x=n*86+6,flag=P.trip&&!P.cb?'trip':P.cb?'on':'off';return `<g class="pn${sel===n?' sel':''}${P.inc?' inc':''}" data-pn="${n}" role="button" tabindex="0" aria-label="${esc(P.id+' '+P.name)}" transform="translate(${x} 6)">
+const boardSvg=(k,pan,still)=>`<svg class="fd-board${still?' still':''}" viewBox="0 0 350 162" role="${still?'img':'group'}" aria-label="The 11 kV switchboard at ${esc(SITES[k].name)}">${G.sites[k].panels.map(pan).join('')}</svg>`;
+function boardHtml(k,still){const S=G.sites[k],sel=still?null:G.sel;
+  const pan=(P,n)=>{const x=n*86+6,flag=P.trip&&!P.cb?'trip':P.cb?'on':'off';return `<g class="pn${sel===n?' sel':''}${P.inc?' inc':''}" ${still?'':`data-pn="${n}" role="button" tabindex="0" aria-label="${esc(P.id+' '+P.name)}"`} transform="translate(${x} 6)">
     <rect width="78" height="150" rx="4" class="pn-b"/><rect x="5" y="6" width="68" height="24" rx="2" class="pn-plate"/><text x="39" y="16" text-anchor="middle" class="pn-id">${esc(P.id)}</text><text x="39" y="26" text-anchor="middle" class="pn-nm">${esc(P.name.length>19?P.name.slice(0,18)+'…':P.name)}</text>
     <rect x="22" y="38" width="34" height="16" rx="2" class="pn-flag ${flag}"/><text x="39" y="50" text-anchor="middle" class="pn-ft">${flag==='trip'?'TRIP':P.cb?'ON':'OFF'}</text>
     ${P.lock?`<g transform="translate(64 46)" class="pl">${LOCK}</g>`:''}
@@ -1254,7 +1264,8 @@ function boardHtml(k){const S=G.sites[k],sel=G.sel;
     ${P.ptw?`<g transform="translate(39 82)" class="ptw-tag"><rect x="-26" y="-6" width="52" height="11" rx="2"/><text y="3" text-anchor="middle">${esc(P.ptw.no)}</text></g>`:''}
     ${P.ptw2?`<g transform="translate(39 ${P.ptw?94:82})" class="ptw-tag t2"><rect x="-26" y="-6" width="52" height="11" rx="2"/><text y="3" text-anchor="middle">${esc(P.ptw2.no)}</text></g>`:''}</g>`;};
   const P=sel!=null?S.panels[sel]:null;
-  return `<svg class="fd-board" viewBox="0 0 350 162" role="group" aria-label="The 11 kV switchboard">${S.panels.map(pan).join('')}</svg>
+  if(still)return boardSvg(k,pan,true);
+  return `${boardSvg(k,pan)}
     ${P?`<div class="fd-ctl"><p class="fd-ctl-h"><b>${esc(P.id)}</b> ${esc(P.name)} <span class="${P.cb?'on':'off'}">${P.cb?'Breaker ON':'Breaker OFF'}</span>${P.trip&&!P.cb?'<span class="er">Tripped</span>':''}${P.earth?'<span class="er">Earthed</span>':''}${P.proved&&!P.cb?'<span class="pv">Proved dead '+fmt(P.proved)+'</span>':''}</p>
       ${P.trip&&!P.cb?`<p class="fd-note">Relay flags showing. <button type="button" class="btn sm" data-x="flags">Read the relay flags</button>${P.flagsRead?` <b>${esc(P.trip)}</b>`:''}</p>`:''}
       ${P.ptw2?`<p class="fd-note">Two permits on this circuit: <b>${esc(P.ptw?P.ptw.no+' and ':'')}${esc(P.ptw2.no)}</b> (the cable crew at the far end).</p>`:''}
@@ -1333,7 +1344,7 @@ function renderTray(){const t=$('tray'),s=SITES[G.at],on=['sub','span','pillar']
     <button type="button" class="tool" data-a="permit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>Permit book</b><span>${pLabel}</span></button>`;}
 
 /* ---------- Pop-ups ---------- */
-function ov(h){const c=$('ovCard');c.innerHTML=h;$('ov').hidden=false;c.scrollTop=0;const b=c.querySelector('.btn.primary');if(b)b.focus({preventScroll:true});}
+function ov(h){const c=$('ovCard');c.innerHTML=h;c.classList.toggle('wide',/fd-hand/.test(h));$('ov').hidden=false;c.scrollTop=0;const b=c.querySelector('.btn.primary');if(b)b.focus({preventScroll:true});}
 function closeOv(){$('ov').hidden=true;}
 /* ---------- End of the shift ---------- */
 const careerGet=()=>{try{const c=JSON.parse(ls('fd-career')||'null');return c&&typeof c.n==='number'?c:{n:0,best:[]};}catch(e){return{n:0,best:[]};}};

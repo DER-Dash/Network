@@ -142,7 +142,7 @@ function badReview(F){const out=[];F.G.jobs.forEach((j,n)=>{F.align(j.book,j.act
  {const P=shift([['gen','parallel']]),F=P.F;playTo(P,atIns(P,'genon'));ok(/flicker/.test(F.ins().text),'Control: close the generator on first');F.answer('do');['cab','run','gcb'].forEach(a=>F.act(a));ok(F.G.crit===1,'generator onto the mains with no synchronising: dangerous');}
  {const P=shift([['gen',null]]),F=P.F;playTo(P,atIns(P,'genback'));F.answer('do');F.act('mains');ok(F.G.crit===1,'mains back on with the generator still on: dangerous');}
  // a permit handover with the wrong copy
- {const P=shift([['hand','handbad']]),F=P.F,j=F.J();playTo(P,atIns(P,'handover'));F.answer('do');F.sel(j.i+1);F.permitBook();ok(/Permit transfer/.test(ovText(P)),'the new crew\'s copy');F.handSign();ok(F.G.minor===1,'signing a copy that doesn\'t match: a near miss');}
+ {const P=shift([['hand','handbad']]),F=P.F,j=F.J();playTo(P,atIns(P,'handover'));F.answer('do');F.sel(j.i+1);F.permitBook();ok(/Permit transfer/.test(ovText(P)),'the new crew\'s copy');ok(P.doc.querySelector('#ovCard svg.fd-board.still')&&P.doc.querySelector('#ovCard .ptw-tag')&&!P.doc.querySelector('#ovCard [data-pn]'),'with the switchboard beside it, to check against');F.handSign();ok(F.G.minor===1,'signing a copy that doesn\'t match: a near miss');}
  {const P=shift([['hand',null]]),F=P.F,j=F.J();playTo(P,atIns(P,'handover'));F.answer('do');F.sel(j.i+1);F.permitBook();const s0=F.G.score;F.handStop();ok(F.G.score===s0-30,'stopping a copy that matched costs points');}
  // refusing a safe instruction costs
  {const P=page();P.F.start('learn');const s0=P.F.G.score;P.F.answer('refuse');ok(P.F.G.score===s0-30&&/safe/.test(P.F.G.reply),'refusing a safe instruction costs points');}

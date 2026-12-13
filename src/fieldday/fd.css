@@ -179,3 +179,11 @@
 .fd-card-x{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#9cc3f0}
 .gs.expo .fd-cards,.gs.expo .fd-cards-h{display:none}
 @media (max-width:560px){.fd-cards{grid-template-columns:1fr 1fr}.fd-card b{font-size:15px}.fd-card-d{font-size:12px}}
+
+/* the permit transfer: the board beside their copy */
+.fd-hand{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.fd-hand-h{margin:0 0 4px;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fd-board.still{max-width:none}.fd-board.still .pn{cursor:default}
+#ovCard.wide{width:min(1040px,100%)}
+.fd-hand{grid-template-columns:1.4fr 1fr}
+@media (max-width:700px){.fd-hand{grid-template-columns:1fr}}
