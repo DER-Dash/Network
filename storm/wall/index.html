@@ -39,7 +39,7 @@ button{font:inherit;cursor:pointer}
 .wall{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;}
 .wall>.bar{grid-row:1}.wall>.strip{grid-row:2}#wbody,#coop,#att{grid-row:3;min-height:0}#ticker{grid-row:4}
 .bar{background:var(--navy);border-bottom:4px solid var(--zap);padding:12px 24px;display:flex;align-items:center;gap:24px}
-.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand{display:flex;align-items:center;gap:14px;flex:none}
 .brand svg{width:56px;height:56px;flex:none}
 .co{margin:0;font:700 13px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--zap)}
 .brand h1{margin:2px 0 0;font:700 32px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
@@ -298,7 +298,10 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .co-res .grade{display:inline-grid;place-items:center;width:130px;height:130px;border-radius:22px;background:var(--zap);color:var(--navy);font:700 100px/1 var(--f-display);margin-bottom:14px}
 .co-res p{font-size:24px;color:var(--navy-muted);margin:6px 0}
 .co-res .s{font:700 80px var(--f-mono);color:var(--zap)}
-@media (max-width:1300px){.join p{display:none}.brand h1{font-size:24px}.btn{font-size:16px;padding:10px 14px}}
+/* the title, "On air" and the QR code must never overlap: the words by the code go first, then everything gets smaller */
+@media (max-width:1750px){.join p{display:none}.bar{gap:18px}}
+@media (max-width:1500px){.brand h1{font-size:26px}.btn{font-size:17px;padding:10px 14px}.room b{font-size:32px}}
+@media (max-width:1300px){.brand h1{font-size:22px}.brand svg{width:44px;height:44px}.btn{font-size:15px;padding:9px 11px}.join .qr{width:70px;height:70px}.ctl{gap:6px}}
 </style>
 </head>
 <body>
