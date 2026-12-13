@@ -94,6 +94,16 @@ version** of the existing deployment (same URL).
 
 © 2026 Steve Backhouse. All rights reserved — see `../LICENSE`.
 
+## Phones (Storm Day and Power Cut)
+
+Both exhibition games fit a phone without scrolling between what you watch and what you tap. Upright (the best way to
+play): a compact header, then Storm Day's chart with its five providers as slim rows underneath, or Power Cut's network
+two feeders at a time (buttons above it jump between pairs; it still swipes). On its side: Storm Day's chart and providers
+side by side; Power Cut's feeders fit across. Tapping Start goes full screen on Android and keeps the phone upright;
+iPhones can't do that from the browser, so each game has a manifest (`storm/manifest.webmanifest`,
+`powercut/manifest.webmanifest`, edited directly) and opens full screen from Add to Home Screen. A phone held sideways
+gets a one-off tip to turn it round.
+
 ## Power Cut (`powercut/`)
 
 A stormy evening (16:00–21:00, about four minutes) on Valley Primary's 11 kV network: four feeders of three sections,

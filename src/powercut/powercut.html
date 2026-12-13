@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .main{display:grid;grid-template-columns:1fr 320px;gap:12px;padding:0 16px;min-height:0}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;box-shadow:0 1px 2px rgba(20,14,48,.05)}
-.p-net{position:relative;display:grid;grid-template-rows:auto auto 1fr;min-height:0;overflow:hidden}
+.p-net{position:relative;display:grid;grid-template-rows:auto auto auto 1fr;min-height:0;overflow:hidden}
 .status{display:flex;align-items:center;gap:8px 14px;padding:12px 16px 4px;flex-wrap:wrap}
 .pill{font:700 22px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:999px;border:2px solid;white-space:nowrap}
 .pill.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok)}
@@ -177,6 +177,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .demo-cap.fresh{animation:newsin .5s ease-out}
 .demo-tap{flex:none;font:700 18px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--zap)}
 html.demo .app{padding-bottom:78px}
+/* phones: the demo caption gets the width, and on a phone on its side it keeps to one short strip */
+@media (max-width:700px){.demo-bar{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}.demo-tag{font-size:15px;padding:3px 9px}.demo-cap{flex:1 1 calc(100% - 100px);font-size:16px}.demo-tap{flex:1 1 100%;font-size:13px;text-align:right}}
+@media (max-height:500px){.demo-bar{padding:5px 12px;gap:10px}.demo-tag{font-size:14px;padding:2px 8px}.demo-cap{font-size:15px}.demo-tap{display:none}html.demo .app{padding-bottom:44px}}
+
 .room-chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;font:700 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-on-navy);border:1px solid var(--navy-line);border-radius:999px;padding:6px 14px}
 .room-chip[hidden]{display:none}
 .room-chip.race{color:var(--navy);background:var(--zap);border-color:var(--zap);animation:pulse 2s infinite}
@@ -211,10 +215,37 @@ html.coop .kpi.hide-c{display:none}
 @media (max-height:620px){.main{grid-template-columns:1fr;grid-template-rows:1fr}.side{position:fixed;right:8px;bottom:8px;z-index:12;width:min(300px,45vw);display:block;overflow:visible;pointer-events:none}
   .side .panel{display:none}.side #secPanel.show{display:block;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:8px 12px}
   .secsub{margin:2px 0 6px;font-size:13px}.secname{font-size:19px}.bigbtn{min-height:48px;font-size:18px}.status{padding:4px 10px 0}.news{margin:2px 10px;min-height:30px;padding:3px 10px}.netbox{padding:0 4px 4px}.app{gap:4px;padding-bottom:4px}}
+/* phones: a compact header (title and buttons, then the clock and scores; one row on its side) */
+@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:6px 10px;align-items:center;flex-wrap:nowrap}
+  .brand{min-width:0;gap:8px}.brand>div{min-width:0}.brand svg{width:28px;height:28px}.co{display:none}.brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tools{grid-column:2;grid-row:1;gap:6px}.ibtn{width:36px;height:36px}.ibtn svg{width:19px;height:19px}
+  .clock,.kpis{grid-row:2}.clock{grid-column:1;flex-direction:row;align-items:baseline;gap:8px}.clock b{font-size:24px}.clock small{margin:0;font-size:11px;display:inline}.prog{display:none}
+  .kpis{grid-column:2;margin:0;gap:6px;flex-wrap:nowrap}.kpi{min-width:0;padding:2px 8px}.kpi .k{font-size:10px;letter-spacing:.04em}.kpi .v{font-size:18px}
+}
+@media (max-width:700px) and (orientation:portrait){.side{max-height:190px}}
+@media (max-height:500px) and (orientation:landscape){.bar{grid-template-columns:auto auto minmax(0,1fr) auto}.brand,.clock,.kpis,.tools{grid-row:1}.brand{grid-column:1}.clock{grid-column:2}.kpis{grid-column:3;justify-self:end}.tools{grid-column:4}.brand h1{font-size:15px}}
+/* a phone held upright: two feeders fill the width, and these buttons jump between them (the box still swipes) */
+.fpage{display:flex;gap:6px;padding:4px 10px 2px;overflow-x:auto}.fpage[hidden]{display:none}
+.fpage button{flex:1 1 0;min-width:0;min-height:40px;border-radius:8px;border:2px solid var(--rule);background:var(--sunk);color:var(--ink);font:700 14px/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 8px}
+.fpage button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fpage button.off{box-shadow:inset 0 -4px 0 var(--alarm)}
+/* phones: keep clear of the notch and home bar (the page runs edge to edge from the home screen) */
+@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  .bar{padding-top:max(6px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .app{padding-bottom:max(6px,env(safe-area-inset-bottom))}.main{padding-left:max(8px,env(safe-area-inset-left))}
+}
+@media (max-height:500px) and (orientation:landscape){.main{padding-right:0}}
+/* a phone on its side: a short tip to turn it upright */
+.rot{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:2px solid var(--zap);border-radius:999px;padding:8px 10px 8px 16px;font:600 15px var(--f-body);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:rotin .4s ease-out}
+.rot[hidden]{display:none}.rot svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--zap);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rot button{border:0;background:var(--navy-2);color:#fff;border-radius:999px;width:30px;height:30px;font:700 16px var(--f-body);cursor:pointer}
+@keyframes rotin{from{opacity:0;transform:translate(-50%,-10px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="rot" id="rotTip" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Best played upright: turn your phone round.</span><button type="button" id="rotX" aria-label="Close">×</button></div>
 <div class="app" id="app">
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
@@ -240,6 +271,7 @@ html.coop .kpi.hide-c{display:none}
         <p class="advice" id="advice"></p>
       </div>
       <div class="news" id="news" aria-live="polite"><span class="news-t num" id="newsT"></span><span class="news-m" id="newsM">Shift starting.</span></div>
+      <div class="fpage" id="fpage" hidden></div>
       <div class="netbox" id="netbox"><div class="flash" id="flash"></div></div>
     </section>
     <aside class="side">
@@ -343,14 +375,28 @@ function mineFn(){if(!CO||!CO.me)return null;const p=CO.patch||{},mine=p[CO.me]|
   return w=>mine.includes(w.f)||(w.g!=null&&mine.includes(w.g))||free.includes(w.f)||(w.g!=null&&free.includes(w.g));}
 function patchCols(){if(!CO)return null;const o={};Object.keys(CO.patch||{}).forEach((id,i)=>{(CO.patch[id]||[]).forEach(f=>{o[f]={col:CO.cols[id]||'#888'};});});return o;}
 function drawNet(force){const v=curView();if(!v)return;const pend=CO?CO.pend:null;
-  const small=!!(window.matchMedia&&matchMedia('(max-width:900px),(max-height:620px)').matches),cols=null;
-  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,v.par,sel,pend&&Object.keys(pend),cols,CO&&CO.patch,small]);
+  const small=!!(window.matchMedia&&matchMedia('(max-width:900px),(max-height:620px)').matches),port=small&&innerHeight>innerWidth&&innerWidth<=700,
+    cols=small?[0,v.n-1]:null,sz=small?$('netbox').clientWidth+'x'+$('netbox').clientHeight:'';// phones: leave out the 33 kV drawing at the top, so the feeders get the room
+  const key=JSON.stringify([v.live,v.sw,v.fl,v.ld,v.ff,v.cr,v.ar,v.lock,v.ov,v.par,sel,pend&&Object.keys(pend),cols,CO&&CO.patch,small,sz]);
   if(!force&&key===lastDraw)return;lastDraw=key;
   const box=$('netbox'),fl=$('flash');const sx=box.scrollLeft,sy=box.scrollTop;box.innerHTML=PC.draw(v,{sel,mine:mineFn(),pend,patch:patchCols(),cols});box.appendChild(fl);
   // small screens: the diagram keeps a readable size and the box scrolls, as in the control room
-  const sv=box.querySelector('svg');if(small&&sv){const vb=sv.viewBox.baseVal,k=Math.max(.9,(box.clientWidth-10)/vb.width);sv.style.width=Math.round(vb.width*k)+'px';sv.style.height=Math.round(vb.height*k)+'px';box.scrollLeft=sx;box.scrollTop=sy;
+  // phones: upright, two feeders (three in a six-feeder team game) fill the width; on its side, all the feeders fit across (scroll for the far ends)
+  const sv=box.querySelector('svg');if(small&&sv){const vb=sv.viewBox.baseVal,W=box.clientWidth-8,H=box.clientHeight-4,cw=vb.width/v.n;
+    const k=port?Math.min(1.3,W/(cw*Math.min(v.n,v.n>4?3:2))):Math.max(.5,W/vb.width);PH.k=k;PH.cw=cw;sv.style.width=Math.round(vb.width*k)+'px';sv.style.height=Math.round(vb.height*k)+'px';box.scrollLeft=sx;box.scrollTop=sy;
     // co-op: start scrolled to your own patch
-    if(CO&&CO.rows&&!CO.scrolled){CO.scrolled=true;box.scrollLeft=Math.max(0,(CO.rows[0]+1)*(1000-44)/v.n*k-20);}}}
+    if(CO&&CO.rows&&!CO.scrolled){CO.scrolled=true;box.scrollLeft=Math.max(0,CO.rows[0]*cw*k);}}
+  pager(v,port);}
+// the feeder buttons for an upright phone
+const PH={k:1,cw:239};
+function pager(v,port){const el=$('fpage'),box=$('netbox');el.hidden=!port;if(!port)return;const per=v.n>4?3:2,pages=Math.ceil(v.n/per),own=String(v.live).split(',').map(Number);
+  const h=Array.from({length:pages},(_,p)=>{const fs=[];for(let f=p*per;f<Math.min(v.n,(p+1)*per);f++)fs.push(f);
+    const off=fs.some(f=>[0,1,2].some(i=>own[f*3+i]<0));return`<button type="button" data-p="${p}"${off?' class="off"':''}>${fs.map(f=>esc(PC.FEEDERS[f].name)).join(' · ')}</button>`;}).join('');
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}
+  const cur=Math.round(box.scrollLeft/(PH.cw*PH.k*per));[...el.children].forEach((b,i)=>{b.classList.toggle('on',i===Math.min(pages-1,cur));});}
+$('fpage').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=curView();if(!v)return;const per=v.n>4?3:2;
+  $('netbox').scrollTo({left:+b.dataset.p*per*PH.cw*PH.k,behavior:'smooth'});});
+$('netbox').addEventListener('scroll',()=>{const v=curView();if(v)pager(v,!$('fpage').hidden);},{passive:true});
 function strike(){const f=$('flash');f.classList.remove('zap');void f.offsetWidth;f.classList.add('zap');clearTimeout(strike.t);strike.t=setTimeout(()=>f.classList.remove('zap'),800);}
 
 function render(force){const v=curView();if(!v)return;
@@ -415,7 +461,7 @@ function newGame(seed,normal){RATE=rateNow();const lv=normal||!window.EXPO?'norm
  S=PC.make({seed,n:4,rate:RATE,level:lv,mult:window.EXPO?EXPO.levelMult(lv):1});lastEvN=0;sel=-1;lastDraw='';acc=0;botAcc=0;}
 const daySeed=()=>PC.hashStr('pc-'+todayUK());
 function toAttract(){stopDemo();endCoop();if(window.EXPO&&mode!=='attract'&&mode!=='play')EXPO.resetLevel();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
-function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();
+function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;phoneFull();stopDemo();closeWho();audio();
   newGame(o.race?PC.hashStr('pc-race-'+ROOM+'-'+o.race):daySeed(),!!o.race);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;
   clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting.';show(null);mode='count';render(true);setTxt('countK','');
   let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();play('start');liveSend();
@@ -636,6 +682,19 @@ $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox'
 $('againBtn').addEventListener('click',()=>{if(CO)return;if(S&&S.demo){S=null;mode='results-x';startGame();}else toAttract();});
 $('quitBtn').addEventListener('click',()=>{if(confirm('End this game?'))quit();});
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
+/* ---------- Phones ----------
+ * Tapping Start goes full screen (Android; iPhones can't, so Add to Home Screen opens it without the browser bars),
+ * and keeps the phone upright where the browser allows it. Held on its side, a tip suggests turning it round (once). */
+const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width,screen.height)<=600;
+const APPMODE=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches));
+function phoneFull(){if(!PHONE||AUTODEMO||APPMODE()||document.fullscreenElement||document.webkitFullscreenElement)return;
+  const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;
+  try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
+let rotSeen=false;
+function rotCheck(){const side=PHONE&&!AUTODEMO&&innerWidth>innerHeight;if(side&&!rotSeen){rotSeen=true;$('rotTip').hidden=false;clearTimeout(rotCheck.t);rotCheck.t=setTimeout(()=>{$('rotTip').hidden=true;},7000);}
+  else if(!side)$('rotTip').hidden=true;}
+$('rotX').addEventListener('click',()=>{$('rotTip').hidden=true;});
+addEventListener('resize',rotCheck);addEventListener('orientationchange',()=>setTimeout(rotCheck,300));setTimeout(rotCheck,600);
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 drawKey();toAttract();sendPending();

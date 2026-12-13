@@ -32,6 +32,11 @@ LIVE_META=f'''<meta name="robots" content="noindex">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-image.png">
 <link rel="icon" href="../icons/cr-192.png">
 <link rel="apple-touch-icon" href="../icons/cr-apple-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Storm Day">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 '''
 def page(live):
     qr=rd('qr.svg').replace('<svg ','<svg aria-label="QR code for Storm Day at wattsupelectricity.co.uk/storm" role="img" ',1)

@@ -264,6 +264,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .adj.demo-press{transform:scale(.94);filter:brightness(.9);box-shadow:0 0 0 6px var(--zap)}
 html.demo .app{padding-bottom:78px}
 @media (max-height:780px){.demo-cap{font-size:17px}.demo-bar{padding:8px 14px}html.demo .app{padding-bottom:58px}}
+/* phones: the demo caption gets the width, and on a phone on its side it keeps to one short strip */
+@media (max-width:700px){.demo-bar{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}.demo-tag{font-size:15px;padding:3px 9px}.demo-cap{flex:1 1 calc(100% - 100px);font-size:16px}.demo-tap{flex:1 1 100%;font-size:13px;text-align:right}}
+@media (max-height:500px){.demo-bar{padding:5px 12px;gap:10px}.demo-tag{font-size:14px;padding:2px 8px}.demo-cap{font-size:15px}.demo-tap{display:none}html.demo .app{padding-bottom:44px}}
+
 /* Linked to a wall: who's playing, and races */
 .room-chip[hidden]{display:none!important}
 .room-chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;font:700 15px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok-on-navy);border:1px solid var(--navy-line);border-radius:999px;padding:5px 14px}
@@ -299,10 +303,54 @@ html.demo .app{padding-bottom:78px}
   .att,.res{grid-template-columns:1fr;gap:24px}.netbig b{font-size:28px}.advice{font-size:16px}.pill{font-size:17px}
   .news{font-size:15px}
 }
+/* ---------- Phones: everything on one screen, no scrolling between the chart and the providers ----------
+   Compact header (title and buttons, then the clock and scores), the chart takes what's left, and the five providers
+   become slim rows with their − and + buttons on the right. Upright, the rows sit under the chart; on its side, beside it. */
+@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  body{overflow:hidden}.app{height:100vh;height:100dvh;min-height:0;gap:6px;padding:0 0 6px}
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:6px 10px;align-items:center}
+  .brand{min-width:0;gap:8px}.brand>div{min-width:0}.brand svg{width:28px;height:28px}.co{display:none}.brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tools{grid-column:2;grid-row:1;display:flex;gap:6px}.ibtn{width:36px;height:36px}.ibtn svg{width:19px;height:19px}
+  .clock,.kpis{grid-row:2}.clock{grid-column:1;flex-direction:row;align-items:baseline;gap:8px}.clock b{font-size:24px}.clock small{margin:0;font-size:11px}.prog{display:none}
+  .kpis{grid-column:2;margin:0;gap:6px;flex-wrap:nowrap}.kpi{min-width:0;padding:2px 8px}.kpi .k{font-size:10px;letter-spacing:.04em}.kpi .v{font-size:18px}
+  .main{padding:0 8px;grid-template-columns:minmax(0,1fr)}.p-chart{height:auto;min-height:0}
+  .status{padding:6px 10px 0;gap:4px 10px;flex-wrap:nowrap}.pill{font-size:14px;padding:3px 10px}.advice{font-size:13px;line-height:1.2}.advice small{display:none}
+  .netbig b{font-size:22px}.netbig span{font-size:9px;letter-spacing:.06em}
+  .news{margin:4px 8px 2px;min-height:0;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden}.news>*{overflow:hidden;text-overflow:ellipsis}
+  .dock{padding:0 8px;min-height:0;overflow:auto}.dock-h{display:none}.cards{grid-template-columns:minmax(0,1fr);gap:5px}
+  .card{display:grid;grid-template-columns:minmax(0,1fr) auto 108px;grid-template-rows:auto auto auto;gap:1px 8px;align-items:center;padding:5px 6px 5px 8px;border-top-width:1px;border-left:6px solid var(--tc)}
+  .card{grid-template-columns:auto minmax(0,1fr) auto 108px}.c-top{display:contents}.ico{grid-column:1;grid-row:1}.c-top>div{grid-column:2;grid-row:1;min-width:0}.c-kind,.c-cost{display:none}
+  .c-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ico{width:24px;height:24px;border-radius:6px}.ico svg{width:16px;height:16px}
+  .ptag{grid-column:3;grid-row:2;justify-self:end;align-self:center;margin:0;font-size:10px;padding:1px 5px}
+  .c-val{grid-column:3;grid-row:1;gap:3px;justify-self:end}.c-val b{font-size:20px}.c-val span{font-size:11px}
+  .c-sub{grid-column:1/3;grid-row:2;min-height:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meter{grid-column:1/4;grid-row:3;height:4px}
+  .btns{grid-column:4;grid-row:1/4;gap:6px}.adj{min-height:46px;padding:2px}.adj b{font-size:26px}.adj small{display:none}
+}
+@media (max-width:700px) and (orientation:portrait){.app{grid-template-rows:auto minmax(170px,1fr) auto}.dock{max-height:52vh}}
+@media (max-width:700px) and (orientation:portrait) and (max-height:700px){.advice{display:none}.status{justify-content:space-between}}
+@media (max-height:500px) and (orientation:landscape){
+  .app{grid-template-columns:minmax(0,1fr) minmax(300px,40vw);grid-template-rows:auto minmax(0,1fr)}
+  .bar{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr) auto}.brand,.clock,.kpis,.tools{grid-row:1}.brand{grid-column:1}.clock{grid-column:2}.kpis{grid-column:3;justify-self:end}.tools{grid-column:4}
+  .brand h1{font-size:15px}.main{grid-column:1;grid-row:2;padding:0 0 0 8px}.dock{grid-column:2;grid-row:2;padding:0 8px 0 0}
+  .status{padding-top:4px}.adj{min-height:40px}
+}
+/* phones: keep clear of the notch and home bar (the page runs edge to edge from the home screen) */
+@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+  .bar{padding-top:max(6px,env(safe-area-inset-top));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .app{padding-bottom:max(6px,env(safe-area-inset-bottom))}.main{padding-left:max(8px,env(safe-area-inset-left))}
+}
+@media (max-height:500px) and (orientation:landscape){.main{padding-right:0}}
+/* a phone on its side: a short tip to turn it upright */
+.rot{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:2px solid var(--zap);border-radius:999px;padding:8px 10px 8px 16px;font:600 15px var(--f-body);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:rotin .4s ease-out}
+.rot[hidden]{display:none}.rot svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--zap);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rot button{border:0;background:var(--navy-2);color:#fff;border-radius:999px;width:30px;height:30px;font:700 16px var(--f-body);cursor:pointer}
+@keyframes rotin{from{opacity:0;transform:translate(-50%,-10px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="rot" id="rotTip" hidden role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>Best played upright: turn your phone round.</span><button type="button" id="rotX" aria-label="Close">×</button></div>
 <div class="app" id="app">
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
@@ -663,7 +711,8 @@ function drawChart(force){
   S.risk.forEach(r=>{const a=X(r.start),b=X(r.end);s+=`<rect class="gale" x="${a}" y="${T}" width="${b-a}" height="${H-T-B}"/><svg x="${a}" y="6" width="${b-a}" height="22"><rect class="galebar" width="100%" height="22" rx="4"/><text class="galetxt" x="8" y="16">${b-a>190?'SEVERE GALE ':'GALE '}${fmtT(r.start)}–${fmtT(r.end)}</text></svg>`;});
   // grid
   [-180,-120,-60,0,60,120,180].forEach(v=>{s+=`<line class="${v?'gl':'g0'}" x1="${L}" x2="${W-Rr}" y1="${Yv(v)}" y2="${Yv(v)}"/><text class="ax" x="${L-8}" y="${Yv(v)+4}" text-anchor="end">${v<0?'−':''}${Math.abs(v)}</text>`;});
-  for(let h=START;h<=END;h+=120){const x=X(h);s+=`<line class="gl" x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}"/><text class="ax" x="${x}" y="${H-9}" text-anchor="middle">${fmtT(h)}</text>`;}
+  for(let h=START;h<=END;h+=W<520?240:120){const x=X(h);// a narrow chart (a phone upright): every four hours
+    s+=`<line class="gl" x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+5}"/><text class="ax" x="${x}" y="${H-9}" text-anchor="middle">${fmtT(h)}</text>`;}
   s+=`<text class="ax" x="${L-8}" y="${T-6}" text-anchor="end">MW</text>`;
   // zone labels at the left edge, inside the current bands
   const n0=(S.hist[0]||{n:3}).n;if(n0>1){s+=`<text class="zl" x="${L+8}" y="${Yv(firmOf(n0))+20}" style="fill:var(--ok)">FIRM ZONE</text>`;}
@@ -785,7 +834,7 @@ function click(){tone(1400,.03,0,'square',.03);}
 /* ---------- Game flow ---------- */
 function show(id){['attract','results'].forEach(k=>{$(k).hidden=k!==id;});}
 function toAttract(){stopDemo();if(window.EXPO&&mode!=='attract'&&mode!=='play')EXPO.resetLevel();mode='attract';S=null;show('attract');renderBoard('boardA');idleT=0;fetchBoard();if(typeof roomChip==='function')roomChip();if(ROOM&&raceOpen()&&!joined&&dismissed!==race.seq)openWho('race');}
-function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;stopDemo();closeWho();audio();newGame(o.race?'normal':null);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);setTxt('countK','');
+function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))return;phoneFull();stopDemo();closeWho();audio();newGame(o.race?'normal':null);S.pName=o.name||'';S.race=o.race||0;liveId=o.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7);lastLive=0;clearTimeout(newsTimer);$('news').className='news';$('newsT').textContent='';$('newsM').textContent='Shift starting. Watch for the first gale.';show(null);mode='count';render(true);setTxt('countK','');
   let n=o.instant?0:3;const c=$('count'),b=$('countN');c.hidden=!n;const tick=()=>{if(n===0){c.hidden=true;mode='play';lastFrame=performance.now();speedAcc=0;play('start');liveSend();
       toast(`${S.race?'Race on! ':''}07:00 Monday 2 November. Two bands of severe gale today (${S.risk.map(r=>fmtT(r.start)+'–'+fmtT(r.end)).join(' and ')}), with a sunny break in between.`,'warn');return;}
     b.textContent=n;b.style.animation='none';void b.offsetWidth;b.style.animation='';play('count');n--;setTimeout(tick,800);};tick();}
@@ -1024,6 +1073,19 @@ $('skipBtn').addEventListener('click',()=>{$('saveBox').hidden=true;$('boardBox'
 $('againBtn').addEventListener('click',()=>{if(S&&S.demo){S=null;mode='results-x';startGame();}else toAttract();});
 $('quitBtn').addEventListener('click',()=>{if(confirm('End this game?'))quit();});
 $('muteBtn').addEventListener('click',()=>{SND.on=!SND.on;$('muteBtn').setAttribute('aria-pressed',String(SND.on));});
+/* ---------- Phones ----------
+ * Tapping Start goes full screen (Android; iPhones can't, so Add to Home Screen opens it without the browser bars),
+ * and keeps the phone upright where the browser allows it. Held on its side, a tip suggests turning it round (once). */
+const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&Math.min(screen.width,screen.height)<=600;
+const APPMODE=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches));
+function phoneFull(){if(!PHONE||AUTODEMO||APPMODE()||document.fullscreenElement||document.webkitFullscreenElement)return;
+  const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;
+  try{const p=f.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation.lock('portrait').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}}
+let rotSeen=false;
+function rotCheck(){const side=PHONE&&!AUTODEMO&&innerWidth>innerHeight;if(side&&!rotSeen){rotSeen=true;$('rotTip').hidden=false;clearTimeout(rotCheck.t);rotCheck.t=setTimeout(()=>{$('rotTip').hidden=true;},7000);}
+  else if(!side)$('rotTip').hidden=true;}
+$('rotX').addEventListener('click',()=>{$('rotTip').hidden=true;});
+addEventListener('resize',rotCheck);addEventListener('orientationchange',()=>setTimeout(rotCheck,300));setTimeout(rotCheck,600);
 $('fsBtn').addEventListener('click',()=>{const d=document;if(!d.fullscreenElement)(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);else(d.exitFullscreen||d.webkitExitFullscreen).call(d);});
 window.addEventListener('resize',()=>{lastChart='';if(S)drawChart(true);});
 document.addEventListener('contextmenu',e=>e.preventDefault());
