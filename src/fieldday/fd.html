@@ -1,0 +1,68 @@
+<div id="start" class="gs" hidden>
+  <div class="gs-in">
+    <div class="gs-top">
+      <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines</span></a>
+    </div>
+    <div class="gs-grid">
+      <div class="gs-l">
+        <p class="gs-eb">Field Day · You're the crew</p>
+        <h1 class="gs-h">Out on the network. <span>Home safe.</span></h1>
+        <p class="gs-lede">The control room sends the jobs; you drive out to Voltage Valley's substations and street switches and do the work by hand. Open the right switch, lock it, prove it dead, earth it, write the permit. And if Control gets it wrong, you're the one who has to say no.</p>
+        <div class="gs-tabs" role="group" aria-label="Which game">
+          <button type="button" class="gs-tab" data-gm="daily" aria-pressed="true"><b>Today's shift</b><span id="gsDay">Four jobs, the same for everyone today</span></button>
+          <button type="button" class="gs-tab" data-gm="practice" aria-pressed="false"><b>Practice shift</b><span>New jobs every time, with hints</span></button>
+        </div>
+        <button type="button" class="gs-learn" id="gsLearn">▶ New here? Your first job, step by step</button>
+        <p class="gs-best" id="gsBest"></p>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start the shift <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="gs-r">
+        <div class="gs-art">%%FDART%%</div>
+        <ul class="gs-how">
+          <li><i>1</i><span><b>Control</b> radios each instruction. Answer <b>Will do</b>, <b>Say again</b> if it doesn't make sense, or <b>Refuse</b> if it isn't safe.</span></li>
+          <li><i>2</i><span><b>Drive</b> to the site, find the <b>right panel</b> (check the label, not just the number) and do the work with your tools.</span></li>
+          <li><i>3</i><span>Before any earth goes on: <b>prove dead</b>. Test the tester, test all three phases, test the tester again.</span></li>
+          <li><i>4</i><span><b>Report back</b> when it's done. Safe and steady beats fast: one bad slip and you're sent home.</span></li>
+        </ul>
+        <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley and every place, person and company in this game are made up. Close to how GB distribution companies switch and issue permits under their safety rules, with some artistic licence: always follow your own company's rules.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="bar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="Watts Up"><rect width="100" height="100" rx="22" fill="#0B1F3A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg></span>
+    <div><p class="co">Watts Up Electricity Distribution</p><h1>Field Day <span class="mode-tag" id="modeTag">Today</span></h1></div>
+  </div>
+  <nav class="bar-links gk-ctl" aria-label="Game"><button type="button" class="bar-btn" id="quitBtn" title="Back to the Field Day start page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Quit</span></button></nav>
+</header>
+
+<main class="wrap fd">
+  <section class="status" aria-label="Your shift">
+    <div><span>Time</span><b id="stTime">08:00</b></div>
+    <div><span>Job</span><b id="stJob">1 of 4</b></div>
+    <div><span>Score</span><b id="stScore">0</b></div>
+    <div id="stSafeBox"><span>Safety</span><b id="stSafe">Clean</b></div>
+  </section>
+
+  <section class="radio" id="radio" aria-label="Radio" aria-live="polite"></section>
+
+  <section class="panel scene" id="scene" aria-label="Where you are"></section>
+
+  <section class="tray" id="tray" aria-label="Your tools" hidden></section>
+
+  <section class="panel" aria-label="Your notebook">
+    <h2>Notebook <small id="nbSub"></small></h2>
+    <ol class="nb" id="nb"></ol>
+  </section>
+
+  <footer class="foot">
+    <a class="lc-link" href="../control-room/"><b>Losing Control</b><span>The other side of the radio: run the control room on the same network →</span></a>
+    <p class="fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley is made up. This is a game, not training: always follow your own company's safety rules.</p>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="ov" class="ov" hidden><div class="card" id="ovCard" role="dialog" aria-modal="true"></div></div>

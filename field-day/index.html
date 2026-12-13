@@ -1,0 +1,929 @@
+<!doctype html>
+<!-- © 2026 Steve Backhouse. All rights reserved. Not open source: see https://github.com/DER-Dash/Network/blob/main/LICENSE -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field Day · Watts Up</title>
+<meta name="description" content="Field Day, a Watts Up game: you're the crew. Drive out, open the right switch, prove it dead, earth it, write the permit, and say no when Control gets it wrong.">
+<meta name="theme-color" content="#0B1F3A">
+<link rel="canonical" href="https://www.wattsupelectricity.co.uk/field-day/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Watts Up">
+<meta property="og:title" content="Field Day">
+<meta property="og:description" content="Field Day, a Watts Up game: you're the crew. Drive out, open the right switch, prove it dead, earth it, write the permit, and say no when Control gets it wrong.">
+<meta property="og:url" content="https://www.wattsupelectricity.co.uk/field-day/">
+<link rel="apple-touch-icon" href="../icons/cr-apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#ecebf3;--panel:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
+  --mv:#1b6a8a;--wu-navy:#0B1F3A;--accent:var(--wu-navy);--on-accent:#fff;--zap:#ffc928;
+  --ok:#21704a;--warn:#8f5c06;--alarm:#b02a20;--ok-bg:#d8ede0;--warn-bg:#f5e6c6;--alarm-bg:#f6d6d1;--scrim:rgba(20,14,48,.6);
+  --nb:#b0571f;--cand:#1b6a8a;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#100e1d;--panel:#18152b;--sunk:#201c38;--ink:#e8e6f5;--muted:#9a95b8;--rule:#322b55;--mv:#5db3d6;
+  --accent:color-mix(in srgb,var(--wu-navy) 30%,#fff);--on-accent:#120f22;--ok:#52b886;--warn:#e2a840;--alarm:#f0675a;
+  --ok-bg:#1d3a2c;--warn-bg:#3d3017;--alarm-bg:#47201c;--scrim:rgba(4,8,9,.7);--nb:#f0975a;--cand:#5db3d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#100e1d;--panel:#18152b;--sunk:#201c38;--ink:#e8e6f5;--muted:#9a95b8;--rule:#322b55;--mv:#5db3d6;
+  --accent:color-mix(in srgb,var(--wu-navy) 30%,#fff);--on-accent:#120f22;--ok:#52b886;--warn:#e2a840;--alarm:#f0675a;
+  --ok-bg:#1d3a2c;--warn-bg:#3d3017;--alarm-bg:#47201c;--scrim:rgba(4,8,9,.7);--nb:#f0975a;--cand:#5db3d6;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);font:600 15px var(--f-body);cursor:pointer;touch-action:manipulation}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn small{font-weight:500;opacity:.75;font-size:12px}
+.btn:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+
+/* header */
+.bar{background:var(--wu-navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:3px solid var(--zap)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo svg{width:38px;height:38px;display:block}
+.co{margin:0;font:700 10px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--zap)}
+.bar h1{margin:0;font:700 26px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-tag{font:700 11px var(--f-display);letter-spacing:.1em;background:var(--zap);color:var(--wu-navy);padding:3px 7px;border-radius:3px}
+.bar-link{color:#c9d3e0;font:600 13px var(--f-body);text-decoration:none;white-space:nowrap}
+.bar-link:hover{color:#fff;text-decoration:underline}
+@media (max-width:420px){.bar-link{display:none}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px}
+.status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.status>div{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;min-width:0}
+.status>div>span{display:block;font:700 10.5px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.status b{display:block;font:600 19px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.status small{font:500 12px var(--f-mono);color:var(--muted)}
+.status .bad{background:var(--alarm-bg);border-color:var(--alarm)}.status .bad b{color:var(--alarm)}
+@media (max-width:420px){.status{gap:6px}.status>div{padding:6px 8px}.status b{font-size:16px}.status small{font-size:11px}.status>div>span{font-size:9.5px;letter-spacing:.08em}}
+
+.cols{display:grid;gap:12px}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.side{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.panel h2{margin:0 0 6px;font:700 16px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.panel h3{margin:12px 0 4px;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.panel p{margin:4px 0}
+.tip{color:var(--muted);font-size:13px}
+
+/* diagram */
+@media (prefers-reduced-motion:reduce){.fl-svg.trip{animation:none}}
+.bus{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+
+/* clues and log */
+.clist,.calls,.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clist li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.calls li{background:var(--sunk);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:14px}
+.calls q{display:block;color:var(--muted);font-style:italic;quotes:"\201C" "\201D"}
+.tm{font:600 12px var(--f-mono);color:var(--muted);margin-right:8px}
+.log li{font-size:13.5px;padding:6px 10px;border-radius:4px;background:var(--sunk);border-left:3px solid var(--rule)}
+.log li.alarm{border-left-color:var(--alarm)}.log li.ok{border-left-color:var(--ok)}.log li.hint{border-left-color:var(--zap)}
+
+/* bottom dock, sheet, toast */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--rule);box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.dock .btn{flex:1 1 0;max-width:220px;padding-inline:8px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:30;width:min(520px,calc(100vw - 16px));background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sh-h b{font:700 17px var(--f-body)}
+.sh-x{border:0;background:none;font-size:26px;line-height:1;padding:0 4px;cursor:pointer;color:var(--muted);min-width:44px;min-height:36px}
+.sh-s{margin:4px 0 10px;color:var(--muted);font-size:14px}
+.sh-st{font-weight:700;color:var(--ink)}
+.sh-row{display:flex;gap:8px}.sh-row .btn{flex:1 1 0}
+.btn.same{border-style:dashed;opacity:.75}
+.sh-n{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:60;width:min(480px,calc(100vw - 24px));background:var(--ink);color:var(--panel);border-radius:8px;padding:10px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow-y:auto}
+.ov>.card{margin:auto}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 20px;width:min(560px,100%);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.card h2{margin:0 0 8px;font:700 26px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.card h3{margin:14px 0 6px;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card ol{padding-left:20px;margin:8px 0}.card li{margin:4px 0}
+.fine{font-size:13px;color:var(--muted)}
+.levels{display:grid;gap:8px}
+.btn.lv{flex-direction:column;align-items:flex-start;text-align:left;gap:0}
+.btn.lv b{font-size:16px}.btn.lv[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 2px var(--zap)}
+.card .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.end-h{display:flex;align-items:center;gap:14px}
+.grade{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font:700 34px var(--f-display);color:#fff;background:var(--ok);flex:none}
+.grade.g-C{background:var(--warn)}.grade.g-D,.grade.g-E{background:var(--alarm)}
+.res{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.res li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.res b{font:600 15px var(--f-mono);text-align:right}
+.res em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mv);font-weight:600}
+.res .tot b{font-size:20px}
+
+/* spurs, depot and the field crew */
+@media (prefers-reduced-motion:reduce){.crew .van,.crew .man,.devg.busy .dev{animation:none!important}}
+
+/* modes, today's result, scoreboard */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:7px 12px;border-radius:8px;border:2px solid var(--rule);background:var(--panel);cursor:pointer;text-align:left;touch-action:manipulation}
+.mode b{font:700 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.mode span{font-size:12.5px;color:var(--muted)}
+.mode[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--zap)}
+.mode:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+.daily-end{margin-top:14px;border-top:2px solid var(--rule);padding-top:4px}
+.grid-box{background:var(--sunk);border-radius:10px;padding:10px 12px}
+.grid{margin:0;font:22px/1.25 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:2px;white-space:pre}
+.grid-key{margin:6px 0 0;font-size:12px}
+.streak{margin:8px 0 0}
+.card .row.l{justify-content:flex-start;align-items:center;flex-wrap:wrap}
+.share-txt{width:100%;margin-top:8px;font:13px var(--f-mono);border:1px solid var(--rule);border-radius:6px;padding:6px;background:var(--sunk);color:var(--ink)}
+.sub-row{display:flex;gap:8px}
+.sub-row input{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);font:16px var(--f-body)}
+.sub-row input:focus{outline:none;border-color:var(--accent)}
+.fine.ok{color:var(--ok)}.fine.err{color:var(--alarm)}
+.board-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.board-t th{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule)}
+.board-t td{padding:6px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.board-t td.nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-t tr.me td{background:var(--warn-bg);font-weight:700}
+.sub-row .btn{white-space:nowrap;flex:none}
+
+/* footer: link to Losing Control */
+.foot{margin:16px 0 4px;display:grid;gap:8px}
+.lc-link{display:grid;gap:2px;padding:12px 14px;border-radius:10px;background:var(--wu-navy);color:#fff;text-decoration:none;border-left:5px solid var(--zap)}
+.lc-link b{font:700 18px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--zap)}
+.lc-link span{font-size:14px;color:#dfe5ee}
+.lc-link:hover span{text-decoration:underline}
+.lc-link:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+.foot .fine{margin:0;text-align:center}
+.card a{color:var(--mv);font-weight:600}
+a.btn{text-decoration:none;color:var(--ink)}
+
+
+/* ---------- Gatekeeper ---------- */
+.status>div:first-child.bad{background:var(--alarm-bg);border-color:var(--alarm)}
+.phase{margin:-4px 0 10px;font-size:13.5px;color:var(--muted)}
+.rules{display:inline-block;font:700 11px var(--f-display);letter-spacing:.08em;text-transform:uppercase;background:var(--sunk);border:1px solid var(--rule);border-radius:4px;padding:2px 6px;color:var(--ink)}
+.cols{grid-template-areas:none}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.panel h2 small{font:600 12px var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.link{background:none;border:0;padding:0;color:var(--mv);font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* gauges */
+.g{display:grid;grid-template-columns:5.6em 1fr auto;align-items:center;gap:6px;font-size:12px;margin-top:4px}
+.g>span{color:var(--muted);font:700 10.5px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.g em{font:600 12px var(--f-mono);font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g em.neg{color:var(--alarm)}
+.gbar{position:relative;display:block;height:10px;border-radius:5px;background:var(--sunk);border:1px solid var(--rule);overflow:hidden}
+.gbar s,.gbar u{position:absolute;top:0;bottom:0;left:0;text-decoration:none}
+.gbar s{border-radius:5px 0 0 5px}
+.gbar .ok{background:var(--ok)}.gbar .warn{background:var(--warn)}.gbar .alarm{background:var(--alarm)}
+.gbar u{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.55) 3px 5px)}
+.gbar u.ok{background-color:var(--ok)}.gbar u.warn{background-color:var(--warn)}.gbar u.alarm{background-color:var(--alarm)}
+.gsp{background:var(--wu-navy);color:#fff;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.gsp-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.gsp-h b{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--zap)}
+.gsp-h span{color:#c9d3e0;font-size:12px}
+.gsp .g>span{color:#c9d3e0}.gsp .gbar{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.gsp .g em.neg{color:#ff8b7e}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.tiles{grid-template-columns:1fr}}
+.tile{display:block;text-align:left;background:var(--panel);border:2px solid var(--rule);border-radius:8px;padding:8px 10px;cursor:pointer;touch-action:manipulation;width:100%}
+.tile .tn{font:700 14px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.tile .tq{display:block;margin-top:4px;color:var(--muted);font-size:11.5px}
+.tile.sel{box-shadow:0 0 0 3px var(--zap)}
+.tile.sel.c-green{border-color:var(--ok)}.tile.sel.c-amber{border-color:var(--warn)}.tile.sel.c-red{border-color:var(--alarm)}
+.tile.ghost{border-style:dashed;cursor:default;color:var(--muted)}.tile.ghost p{margin:4px 0 0;font-size:13px}
+.tile:focus-visible,.app:focus-visible,.off:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+
+/* queue */
+.cards{display:grid;gap:8px}
+.app{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:10px;border-radius:8px;border:2px solid var(--rule);background:var(--panel);cursor:pointer;touch-action:manipulation}
+.app.chosen{border-color:var(--accent);background:var(--sunk)}
+.app.sel{box-shadow:0 0 0 3px var(--zap)}
+.app .ic,.pipe .ic{font-size:24px;line-height:1}
+.ab{display:grid;gap:2px;min-width:0}
+.ab b{font-size:15px}.ab small{color:var(--muted);font-size:12.5px}
+.back{font:700 10px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-left:4px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
+.tags i,.fit{font:600 11px var(--f-body);font-style:normal;padding:1px 6px;border-radius:9px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.tags i.y{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tags i.n{color:var(--alarm);border-color:color-mix(in srgb,var(--alarm) 40%,transparent)}
+.tags i.g2{font-weight:700}
+.fit.c-green{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.fit.c-amber{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.fit.c-red{background:var(--alarm-bg);color:var(--alarm);border-color:var(--alarm)}
+.chip{font:700 11px var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:4px;background:var(--accent);color:var(--on-accent);text-align:center;max-width:7.5em}
+.chip.none{background:none;color:var(--muted);border:1.5px dashed var(--rule)}
+
+/* sheet */
+.sheet{max-height:min(78vh,720px);overflow-y:auto;overscroll-behavior:contain}
+.sheet .tags{margin:0 0 6px}
+.sheet h3{margin:12px 0 6px;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gauges{background:var(--sunk);border-radius:8px;padding:4px 8px 8px;margin-top:8px}
+.gauges .g{grid-template-columns:1fr;gap:2px}
+.gauges .g>span{text-transform:none;letter-spacing:0;font:600 12px var(--f-body)}
+.gauges .g em{justify-self:end;margin-top:-2px}
+.sh-why{margin:8px 0 0;font-size:13.5px;font-weight:600}
+.sh-why.c-green{color:var(--ok)}.sh-why.c-amber{color:var(--warn)}.sh-why.c-red{color:var(--alarm)}
+.offers{display:grid;gap:6px}
+.off{display:grid;gap:2px;text-align:left;padding:9px 11px;border-radius:8px;border:2px solid var(--rule);background:var(--panel);cursor:pointer;touch-action:manipulation;min-height:44px}
+.off b{font-size:14.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.off small{font-size:12.5px;color:var(--muted)}
+.off.on{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--zap);background:var(--sunk)}
+.off:disabled{opacity:.5;cursor:default}
+.plist{margin:0;padding-left:18px;font-size:13.5px}.plist li{margin:3px 0}
+
+/* pipeline and builds */
+.pipe{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pipe li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--sunk);border-radius:6px;padding:7px 10px;font-size:13.5px}
+.pipe li>span{display:grid;gap:1px;min-width:0}
+.pipe small{color:var(--muted);font-size:12px}
+.pipe li.none{display:block;color:var(--muted)}
+#builds li{grid-template-columns:1fr}
+.st{font:600 12px var(--f-body);color:var(--mv)}.st.n{color:var(--alarm)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
+
+/* overlays */
+.eyebrow{margin:0;font:700 11px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.resp{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.resp li{display:grid;grid-template-columns:auto 1fr;gap:8px;background:var(--sunk);border-radius:6px;padding:7px 10px;font-size:14px;border-left:3px solid var(--rule)}
+.resp li.o-accepted{border-left-color:var(--ok)}.resp li.o-walked{border-left-color:var(--alarm)}.resp li.o-held{border-left-color:var(--warn)}
+.resp small{color:var(--muted)}
+.resp q{display:block;color:var(--muted);font-style:italic;font-size:13px}
+.cmp{display:inline-block;margin-top:3px;margin-right:4px;font:700 10.5px var(--f-display);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#fff;background:var(--alarm);padding:1px 6px;border-radius:3px}
+.blist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.blist li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--sunk);border-radius:6px;padding:7px 10px}
+.blist li>span{display:grid;gap:2px}.blist small{font-size:12.5px;color:var(--muted)}
+.neg{color:var(--alarm)}
+.card.play .month{margin:6px 0 4px;font:700 22px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.prog{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden;margin-bottom:10px}.prog s{display:block;height:100%;background:var(--zap);width:0;transition:width .3s}
+.pl{display:grid;gap:6px}
+.pr{background:var(--sunk);border-radius:6px;padding:6px 10px;border-left:3px solid var(--ok);transition:border-color .2s}
+.pr.hot{border-left-color:var(--alarm)}
+.pr>b{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.pr .g{grid-template-columns:4.5em 1fr 3.2em}.pr .g em{text-align:right}
+.pr .gbar s{transition:width .35s}
+.pr small{display:block;font-size:12px;color:var(--muted);min-height:1em;margin-top:2px}
+.ticker{min-height:2.8em;margin:8px 0 0;font-size:13.5px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.tot div{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:4px 8px}
+.tot span{display:block;font:700 9.5px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tot b{font:600 16px var(--f-mono)}
+.res li{grid-template-columns:1fr auto}
+.res .gbar{grid-column:1/-1;height:6px}
+.res em{color:var(--muted);font-weight:500}
+.letter{margin:0;padding:10px 12px;background:var(--sunk);border-left:4px solid var(--wu-navy);border-radius:4px;font-size:14px}
+.grade.g-B{background:var(--ok)}
+.stars{font-size:20px;color:var(--warn);letter-spacing:1px;text-align:center;word-break:break-all}.stars small{font-size:13px;color:var(--muted);letter-spacing:0}
+.hist{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+.hist th{text-align:left;color:var(--muted);font:700 11px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:4px}
+.hist td{text-align:center;padding:4px 2px;font:600 14px var(--f-mono);border-bottom:1px solid var(--rule)}
+.hist td.g-A,.hist td.g-B{color:var(--ok)}.hist td.g-C{color:var(--warn)}.hist td.g-D,.hist td.g-E{color:var(--alarm)}
+.dock .btn:disabled{opacity:.5}
+/* menu, scoreboard, saving online, tutorial */
+.mode-tag.wk{background:#fff;color:var(--wu-navy)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.menu a.btn{grid-column:1/-1}
+.sync{margin-top:12px;border-top:2px solid var(--rule);padding-top:4px}
+.sync-tabs{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.sync-t{flex:1 1 0;min-height:40px;padding:6px 10px;border-radius:8px;border:2px solid var(--rule);background:var(--panel);font:600 14px var(--f-body);cursor:pointer}
+.sync-t[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--zap)}
+.sub-row.sy input#syPin{flex:0 0 5.5em}
+.submit{margin-top:12px;border-top:2px solid var(--rule);padding-top:8px}
+.submit label{display:block;font-weight:700;margin-bottom:6px}
+.score-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.score-big small{font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.score-big b{font:700 30px var(--f-mono)}
+.lc-hand{display:grid;gap:4px;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--wu-navy);border-left:5px solid var(--zap)}
+.lc-hand .btn{background:var(--zap);color:var(--wu-navy);border-color:var(--zap);justify-self:start}
+.lc-hand .fine{color:#dfe5ee}
+.coach{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:70;width:min(520px,calc(100vw - 16px));background:var(--wu-navy);color:#fff;border:2px solid var(--zap);border-radius:12px;padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.35);font-size:14.5px}
+.coach p{margin:0}.coach b{color:var(--zap)}
+.coach-n{display:inline-block;font:700 11px var(--f-mono);background:var(--zap);color:var(--wu-navy);border-radius:4px;padding:1px 5px;margin-right:4px}
+.coach-b{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.coach .link{color:#c9d3e0}
+.coach .btn.primary{background:var(--zap);color:var(--wu-navy);border-color:var(--zap)}
+.tut-hl{outline:3px solid var(--zap)!important;outline-offset:3px;border-radius:8px;animation:tutp 1.4s ease-in-out infinite}
+@keyframes tutp{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
+/* queue position, Gate 2 moves, developer notes */
+.qpos{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-right:6px;border-radius:4px;background:var(--sunk);border:1px solid var(--rule);font:600 11px var(--f-mono);color:var(--muted);vertical-align:1px}
+.ab .up{font:700 10px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin-left:4px}
+.pipe .dev{display:block;font-style:italic;color:var(--muted)}
+
+/* "All games": back to the Watts Up home page (stays on phones) */
+.bar-links{display:flex;align-items:center;gap:14px;flex:none}
+.bar-link.home{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid color-mix(in srgb,#FFD23F 55%,transparent);border-radius:999px;color:#fff}
+.bar-link.home::before{content:"";width:10px;height:10px;background:conic-gradient(currentColor 0 0) 0 0/4px 4px,conic-gradient(currentColor 0 0) 6px 0/4px 4px,conic-gradient(currentColor 0 0) 0 6px/4px 4px,conic-gradient(currentColor 0 0) 6px 6px/4px 4px;background-repeat:no-repeat}
+.bar-link.home:hover{background:#FFD23F;border-color:#FFD23F;color:#0B1F3A;text-decoration:none}
+@media (max-width:420px){.bar-link.home{display:inline-flex}}
+/* the sheet's network summary and offer effects; back from Losing Control */
+.off .eff{color:var(--ink);font-size:12.5px;border-top:1px dashed var(--rule);padding-top:3px;margin-top:2px}
+.netsum{margin:10px 0 0;background:var(--sunk);border-radius:8px;padding:6px 10px}
+.netsum summary{cursor:pointer;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.netsum ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px}
+.netsum li{display:grid;grid-template-columns:1fr 5.5em 5.5em;gap:6px;font-size:13px;padding:2px 4px;border-radius:4px}
+.netsum li span{font:600 12.5px var(--f-mono);text-align:right}
+.netsum li.me{background:var(--warn-bg);font-weight:700}
+.lc-res{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--sunk);border:1px solid var(--rule)}
+.lc-res p{margin:2px 0}
+.pbadge{display:inline-block;font:700 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;background:var(--zap);color:var(--wu-navy);border-radius:999px;padding:4px 10px}
+.off .eff b{display:inline;font-size:inherit;font-weight:700}
+
+/* ---------- The start page, in the same style as the other Watts Up games' start screens ---------- */
+html.gs-on,html.gs-on body{overflow:hidden}
+.gs{position:fixed;inset:0;z-index:40;overflow-y:auto;color:#fff;background:radial-gradient(circle at 25% 15%,#1d4f8a,#0B1F3A 62%) fixed,#0B1F3A;
+  --navy:#0B1F3A;--navy-2:#13294a;--navy-line:#2c4670;--navy-muted:#b9c6db;--gz:#FFC928;--gz2:#FFD23F;--sky:#cfe7f7;--grass:#8fc27f;--grass-2:#6fae63;--outline:#0B1F3A}
+.gs-in{max-width:1380px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.gs-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.gs-logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff}
+.gs-badge{width:60px;height:60px;border-radius:14px;background:#0B1F3A;border:2px solid var(--gz2);display:grid;place-items:center;box-shadow:0 0 24px rgba(255,201,40,.35)}
+.gs-badge svg{width:46px;height:46px}
+.gs-wu{font:700 40px/1 var(--f-display)}.gs-wu b{color:var(--gz2)}
+.gs-all{display:flex;flex-direction:column;padding:10px 18px;border-radius:12px;border:1px solid var(--navy-line);background:var(--navy-2);color:#fff;text-decoration:none;line-height:1.2}
+.gs-all b{font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}.gs-all span{font-size:13px;color:var(--navy-muted)}
+.gs-all:hover{border-color:var(--gz)}
+.gs-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+.gs-eb{margin:0 0 8px;font:600 18px var(--f-display);letter-spacing:.32em;text-transform:uppercase;color:var(--navy-muted)}
+.gs-h{margin:0;font:700 clamp(46px,5.6vw,86px)/.92 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.gs-h span{display:block;color:var(--gz)}
+.gs-lede{font-size:20px;line-height:1.45;margin:14px 0 18px;max-width:36em;color:#e4eaf4}
+.gs-cont{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 14px;padding:12px 16px;border-radius:12px;border:2px solid var(--gz);background:rgba(255,201,40,.08)}
+.gs-cont b{font:700 20px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--gz)}
+.gs-cont span{font-size:15px;color:#e4eaf4}
+.gs-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.gs-tab{flex:1 1 0;min-width:180px;text-align:left;background:var(--navy-2);border:2px solid var(--navy-line);border-radius:12px;padding:10px 14px;color:#fff;line-height:1.2;cursor:pointer;font:inherit}
+.gs-tab b{display:block;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.gs-tab span{font-size:13px;color:var(--navy-muted)}
+.gs-tab[aria-pressed="true"]{border-color:var(--gz);background:#1f3b63}.gs-tab[aria-pressed="true"] b{color:var(--gz)}
+.gs-learn{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font:700 18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);background:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.gs-best{font-size:15px;color:var(--navy-muted);margin:0 0 16px}.gs-best b{color:#fff}
+.gs-go-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.gs-go{display:inline-flex;align-items:center;gap:16px;font:700 28px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:var(--gz);border:0;border-radius:14px;padding:18px 34px;cursor:pointer;box-shadow:0 6px 0 #c99400}
+.gs-go:hover{transform:translateY(-2px);box-shadow:0 8px 0 #c99400}
+.gs-sub{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:12px;padding:16px 22px;cursor:pointer}
+.gs-sub:hover,.gs-lnk:hover{border-color:var(--gz)}
+.gs-warn{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(240,103,90,.15);border:1px solid #f0675a;color:#ffd7d2;font-size:15px}
+.gs-art svg{display:block;width:100%;height:auto;border-radius:18px;border:4px solid var(--gz2);background:var(--sky);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.gs-how{list-style:none;margin:18px 0 16px;padding:0;display:grid;gap:10px}
+.gs-how li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.35;color:#e4eaf4}
+.gs-how li i{width:40px;height:40px;border-radius:10px;border:2px solid var(--navy-line);display:grid;place-items:center;font:700 22px var(--f-display);font-style:normal;color:var(--gz)}
+.gs-how b{color:var(--gz)}
+.gs-board{border:1px solid var(--navy-line);background:var(--navy-2);border-radius:14px;padding:14px 18px}
+.gs-board h2{margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:700 20px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gz)}
+.gs-board h2 small{font:500 13px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
+.gs-board ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.gs-board li{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:baseline;padding:4px 2px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06)}
+.gs-board li i{font-style:normal;color:var(--navy-muted);font-family:var(--f-mono);font-size:14px}
+.gs-board li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-board li .sc{font:700 18px var(--f-mono);color:var(--gz)}.gs-board li .gr{font:700 15px var(--f-display);color:var(--navy-muted)}
+.gs-board li.gs-none{display:block;color:var(--navy-muted);font-size:15px;border:0}
+.gs-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gs-lnk{font:700 16px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid var(--navy-line);border-radius:10px;padding:9px 14px;text-decoration:none;cursor:pointer}
+.gs-fine{margin:16px 0 0;font-size:13px;color:var(--navy-muted)}
+.gs .ol{stroke:var(--outline);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.gs .spin{animation:gsSpin 4.2s linear infinite}@keyframes gsSpin{to{transform:rotate(360deg)}}
+.gs .blink{animation:gsBlink 1.4s steps(2,jump-none) infinite}@keyframes gsBlink{50%{opacity:.25}}
+.gs .bob{animation:gsBob 3s ease-in-out infinite}@keyframes gsBob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.gs *{animation:none!important}}
+@media (max-width:900px){.gs-grid{grid-template-columns:1fr;gap:22px}.gs-r{order:2}.gs-art{max-width:520px}}
+@media (max-width:560px){.gs-in{padding-top:18px}.gs-wu{font-size:32px}.gs-badge{width:50px;height:50px}.gs-badge svg{width:38px;height:38px}.gs-all span{display:none}
+  .gs-eb{font-size:14px;letter-spacing:.2em}.gs-lede{font-size:17px}.gs-go{font-size:24px;padding:16px 24px}.gs-sub{padding:14px 18px;font-size:18px}.gs-tab{min-width:140px}}
+/* in the game: start again and quit, top right */
+.gk-ctl{gap:8px}
+.bar-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font:700 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.bar-btn svg{width:16px;height:16px}
+.bar-btn:hover{border-color:var(--zap);color:var(--zap)}
+@media (max-width:520px){.bar-btn span{display:none}.bar-btn{width:40px;justify-content:center;padding:0}}
+body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
+
+/* Field Day (src/fieldday): on top of Gatekeeper's base.css, the shared look of the planning games */
+.fd .status>div.warn b{color:var(--warn)}.fd .status>div.bad b{color:var(--alarm)}
+.btn.danger{border-color:var(--alarm);color:var(--alarm)}
+.btn.danger:hover{background:var(--alarm-bg)}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:13px}
+/* the radio */
+.radio{position:sticky;top:0;z-index:20;background:var(--wu-navy);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(11,31,58,.25)}
+.fd-rad{display:flex;gap:12px;align-items:flex-start}
+.fd-rico{flex:none;width:34px;height:42px;fill:#2a3f63;stroke:#ffd23f;stroke-width:1.6;stroke-linecap:round}.fd-rico .sc{fill:#7fd0a0;stroke:none}.fd-rico circle{fill:#ffd23f;stroke:none}
+.fd-rb{flex:1;min-width:0}
+.fd-from{margin:0;font:700 12px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:#ffd23f}
+.fd-msg{margin:2px 0 0;font:600 17px/1.35 var(--f-body)}
+.fd-reply{margin:8px 0 0;padding:6px 10px;border-left:3px solid #ffd23f;background:rgba(255,255,255,.08);border-radius:0 6px 6px 0;font-size:14px}
+.fd-need{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.fd-need li{font-size:13px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12)}.fd-need li::before{content:'○ '}
+.fd-need li.ok{background:#21704a}.fd-need li.ok::before{content:'✓ '}
+.fd-hint{margin:8px 0 0;font-size:13.5px;color:#ffe48a}
+.fd-ans{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;justify-content:flex-end}
+.radio .btn{background:transparent;color:#fff;border-color:#8aa0c2}
+.radio .btn.primary{background:#ffd23f;color:var(--wu-navy);border-color:#ffd23f}
+.radio .btn.danger{border-color:#ff8a7a;color:#ffb3a8}
+.fd-go{margin:0;flex:1;font-size:14px;color:#c9d3e6}
+/* where you are */
+.scene{margin-bottom:12px}
+.fd-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.fd-sh h2{margin:0}
+.fd-map{display:block;width:100%;max-height:420px;border-radius:10px}
+.m-bg{fill:#dfeccf}.m-hill{fill:#c9dfb3}.m-river{fill:none;stroke:#8cc3e8;stroke-width:6;stroke-linecap:round}
+.m-road{stroke:#9aa1ad;stroke-width:6;stroke-linecap:round}
+.m-node{cursor:pointer}.m-node text{font:700 9px var(--f-display);letter-spacing:.04em;fill:#1a2433;paint-order:stroke;stroke:#eef5e6;stroke-width:3px}
+.m-sub{fill:#fff;stroke:#0b1f3a;stroke-width:2}.m-bus{stroke:#1b6a8a;stroke-width:2}
+.m-rmu{fill:#dfe5ee;stroke:#0b1f3a;stroke-width:1.6}.m-dep{fill:#ffd23f;stroke:#0b1f3a;stroke-width:1.6}
+.m-node.here .m-sub,.m-node.here .m-rmu{stroke:#ffb400;stroke-width:3}
+.m-ring{fill:none;stroke:#ffb400;stroke-width:2.5;stroke-dasharray:4 4;animation:mRing 2s linear infinite}
+@keyframes mRing{to{stroke-dashoffset:-16}}
+.m-node:focus-visible{outline:none}.m-node:focus-visible .m-sub,.m-node:focus-visible .m-rmu{stroke:#2a64c8;stroke-width:3}
+.m-van{transform:translate(var(--x0),var(--y0))}
+.m-van.drive{animation:vDrive .9s ease-in-out forwards}
+@keyframes vDrive{to{transform:translate(var(--x1),var(--y1))}}
+.v-sh{fill:#0b1f3a;opacity:.2}.v-b{fill:#13294b;stroke:#e8eef7;stroke-width:.8}.v-s{stroke:#ffd23f;stroke-width:1.8}.v-bolt{fill:#ffd23f}.v-w{fill:#9cc6e8}.v-wh{fill:#1d2a44;stroke:#9aa3b5;stroke-width:.8}
+/* the switchboard */
+.fd-board{display:block;width:100%;max-width:640px;margin:0 auto;background:#e9ecf1;border-radius:10px}
+.pn{cursor:pointer}.pn-b{fill:#c9cfd8;stroke:#7b8494;stroke-width:1.2}
+.pn.sel .pn-b{stroke:#ffb400;stroke-width:3}.pn.inc .pn-b{fill:#bfc6d1}
+.pn-plate{fill:#fff;stroke:#33404f;stroke-width:.8}.pn-id{font:700 9px var(--f-mono);fill:#1a2433}.pn-nm{font:600 5.8px var(--f-body);fill:#1a2433}
+.pn-flag{stroke:#33404f;stroke-width:.8}.pn-flag.on{fill:#d62f27}.pn-flag.off{fill:#2e9b57}
+.pn-ft{font:700 9px var(--f-mono);fill:#fff}
+.pn-earth{fill:#e3e6ea;stroke:#5a6478;stroke-width:1.2}.pn-earth.on{fill:#f2c230}
+.pn-es{stroke:#33404f;stroke-width:1.4;fill:none}
+.pn-tp circle{fill:#2b3240;stroke:#9aa3b5;stroke-width:1}
+.pl path{fill:none;stroke:#5a6478;stroke-width:1.4}.pl rect{fill:#d62f27;stroke:#7a1610;stroke-width:.6}
+.ntc rect{stroke:#1a2433;stroke-width:.6}.ntc text{font:700 7px var(--f-display);letter-spacing:.08em}
+.ntc.dg rect{fill:#d62f27}.ntc.dg text{fill:#fff}.ntc.ct rect{fill:#ffd23f}.ntc.ct text{fill:#1a2433}
+.ptw-tag rect{fill:#fff;stroke:#2a64c8;stroke-width:1}.ptw-tag text{font:700 6px var(--f-mono);fill:#2a64c8}
+.fd-pick{text-align:center;color:var(--muted);margin:10px 0 0}
+.fd-ctl{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+.fd-ctl-h{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fd-ctl-h b{font:700 18px var(--f-mono)}
+.fd-ctl-h span{line-height:1.5;align-self:center;font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:4px}
+.fd-ctl-h .on{background:var(--alarm-bg);color:var(--alarm)}.fd-ctl-h .off{background:var(--ok-bg);color:var(--ok)}.fd-ctl-h .er{background:#f5e6a6;color:#6d5200}.fd-ctl-h .pv{background:var(--sunk);color:var(--ink)}
+.fd-ctl-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.fd-ctl-g{grid-template-columns:1fr}}
+.fd-ctl-g h3{margin:0 0 6px;font:700 12px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fd-ctl-g>div{display:flex;flex-direction:column;gap:6px}
+.fd-ctl-g .btn[aria-pressed="true"]{background:var(--sunk)}
+.fd-note{margin:0;padding:6px 8px;background:#ffd23f;color:#1a2433;border-radius:6px;font-size:13px}
+/* ring main unit */
+.fd-rmu{display:block;width:100%;max-width:520px;margin:0 auto}
+.rm-b{fill:#5d7a52;stroke:#33452c;stroke-width:2}.rm-t{font:700 12px var(--f-display);letter-spacing:.1em;fill:#fff;text-transform:uppercase}
+.rm-sw{stroke:#1a2433;stroke-width:2}.rm-sw.on{fill:#d62f27}.rm-sw.off{fill:#2e9b57}.rm-st{font:700 10px var(--f-mono);fill:#fff}
+.rm-nm{font:600 9px var(--f-body);fill:#fff}
+.vpis circle{fill:#30402c;stroke:#1a2433;stroke-width:1}.vpis circle.lit{fill:#ffd23f;filter:drop-shadow(0 0 3px #ffd23f)}
+/* tools */
+.tray{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.tool{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:8px 14px;border-radius:12px;border:2px solid var(--wu-navy);background:var(--panel);cursor:pointer;box-shadow:0 6px 18px rgba(11,31,58,.18)}
+.tool svg{grid-row:span 2;width:28px;height:28px;fill:none;stroke:var(--wu-navy);stroke-width:1.8;stroke-linecap:round}
+.tool b{font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase}.tool span{font-size:12px;color:var(--muted)}
+/* notebook */
+.nb{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto;font-size:13.5px}
+.nb li{padding:4px 0;border-bottom:1px solid var(--rule)}.nb li span{font:600 12px var(--f-mono);color:var(--muted);margin-right:8px}
+.nb li.job{font-weight:700}.nb li.pos{color:var(--ok)}.nb li.neg{color:var(--alarm)}
+/* pop-ups */
+.card h2.critical{color:var(--alarm)}.card h2.minor{color:var(--warn)}
+.fd-hurt{padding:8px 12px;background:var(--alarm-bg);border-radius:8px;font-weight:600}
+.fd-pv{display:flex;gap:16px;align-items:center;margin:10px 0}
+.fd-tester{flex:none;width:80px;text-align:center;font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.fd-tester svg{width:60px;height:120px;display:block;margin:0 auto}
+.fd-tester .tb{fill:#f2c230;stroke:#1a2433;stroke-width:1.6}.fd-tester .tl{fill:#555c68;stroke:#1a2433;stroke-width:1.2}.fd-tester .tw{fill:#1a2433}.fd-tester .tp{stroke:#1a2433;stroke-width:2.4;fill:#1a2433}
+.fd-tester.ok .tl{fill:#2e9b57;filter:drop-shadow(0 0 4px #2e9b57)}.fd-tester.live .tl{fill:#e63b2e;filter:drop-shadow(0 0 6px #e63b2e)}
+.fd-tester.live span{color:var(--alarm)}
+.fd-pv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}.fd-pv-b .btn:first-child{grid-column:span 2}
+.fd-pv-b .btn.live{background:var(--alarm-bg);border-color:var(--alarm)}.fd-pv-b .btn.dead{background:var(--ok-bg)}
+.fd-seq{font:600 13px var(--f-mono);color:var(--muted);min-height:1.4em}
+.fd-ptw{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.fd-ptw label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.fd-ptw input{width:20px;height:20px;flex:none;margin-top:1px}
+.fd-ptw-h{font-size:14px}.fd-ptw-h span{color:var(--muted)}
+.fd-sum{margin:8px 0;padding-left:18px}.fd-sum .pos{color:var(--ok)}.fd-sum .neg{color:var(--alarm)}
+.fd-moral{font-weight:600}
+.card .go{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.m-ring,.m-van.drive{animation:none}.m-van.drive{transform:translate(var(--x1),var(--y1))}}
+@media (max-width:700px){.radio{position:static}.fd-msg{font-size:16px}.tool{flex:1;padding:8px 10px}}
+.fd-ctl-h span{display:inline-block;height:auto;min-height:0;font-size:12px}
+</style>
+</head>
+<body>
+<div id="start" class="gs" hidden>
+  <div class="gs-in">
+    <div class="gs-top">
+      <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines</span></a>
+    </div>
+    <div class="gs-grid">
+      <div class="gs-l">
+        <p class="gs-eb">Field Day · You're the crew</p>
+        <h1 class="gs-h">Out on the network. <span>Home safe.</span></h1>
+        <p class="gs-lede">The control room sends the jobs; you drive out to Voltage Valley's substations and street switches and do the work by hand. Open the right switch, lock it, prove it dead, earth it, write the permit. And if Control gets it wrong, you're the one who has to say no.</p>
+        <div class="gs-tabs" role="group" aria-label="Which game">
+          <button type="button" class="gs-tab" data-gm="daily" aria-pressed="true"><b>Today's shift</b><span id="gsDay">Four jobs, the same for everyone today</span></button>
+          <button type="button" class="gs-tab" data-gm="practice" aria-pressed="false"><b>Practice shift</b><span>New jobs every time, with hints</span></button>
+        </div>
+        <button type="button" class="gs-learn" id="gsLearn">▶ New here? Your first job, step by step</button>
+        <p class="gs-best" id="gsBest"></p>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start the shift <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="gs-r">
+        <div class="gs-art"><svg viewBox="0 0 320 200" aria-hidden="true" data-role="img" aria-label="A crew member in hi-vis at an open switchgear panel, with the Watts Up van behind">
+<rect width="320" height="200" rx="16" fill="#cfe6ff"/><circle cx="270" cy="38" r="18" fill="#ffd23f"/>
+<path d="M0 150 Q80 132 160 146 T320 140 V200 H0Z" fill="#8cc26b"/><path d="M0 168 H320 V200 H0Z" fill="#7fb35d"/>
+<g transform="translate(206 128)"><rect x="-58" y="-38" width="88" height="44" rx="6" fill="#13294b" stroke="#0b1f3a" stroke-width="2"/><path d="M-58 -14 H30" stroke="#ffd23f" stroke-width="5"/><path d="M30 -30 h14 l14 16 v20 h-28z" fill="#13294b" stroke="#0b1f3a" stroke-width="2"/><path d="M34 -26 h8 l9 11 h-17z" fill="#9cc6e8"/><path d="M-16 -32 l-9 13 h6 l-3 9 l11 -14 h-6 l4 -8z" fill="#ffd23f"/><text x="-26" y="-1" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="9" fill="#fff" letter-spacing=".08em">WATTS UP</text><circle cx="-36" cy="7" r="8" fill="#1d2a44" stroke="#9aa3b5" stroke-width="2"/><circle cx="40" cy="7" r="8" fill="#1d2a44" stroke="#9aa3b5" stroke-width="2"/><rect x="-46" y="-43" width="8" height="5" rx="2" fill="#e89a1c"/><rect x="-30" y="-43" width="8" height="5" rx="2" fill="#ffd23f"/></g>
+<g transform="translate(44 60)"><rect width="74" height="104" rx="5" fill="#c9cfd8" stroke="#5a6478" stroke-width="2"/><rect x="8" y="8" width="58" height="16" rx="2" fill="#fff" stroke="#33404f"/><text x="37" y="20" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="10" fill="#1a2433">F2</text><rect x="20" y="32" width="34" height="14" rx="2" fill="#2e9b57" stroke="#33404f"/><text x="37" y="43" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="9" fill="#fff">OFF</text><rect x="8" y="54" width="58" height="13" rx="1.5" fill="#d62f27"/><text x="37" y="64" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9" fill="#fff" letter-spacing=".08em">DANGER</text><circle cx="37" cy="84" r="10" fill="#f2c230" stroke="#5a6478" stroke-width="1.5"/><g transform="translate(62 44)"><path d="M-3 -2v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#5a6478" stroke-width="1.6"/><rect x="-5" y="-2" width="10" height="8" rx="1.5" fill="#d62f27"/></g></g>
+<g transform="translate(140 166)"><ellipse cx="0" cy="2" rx="18" ry="4" fill="#0b1f3a" opacity=".18"/><path d="M-6 -30 L-8 0 M6 -30 L8 0" stroke="#1d2a44" stroke-width="7" stroke-linecap="round"/><path d="M-13 -62 h26 l3 34 h-32z" fill="#ff8a1c" stroke="#a85200" stroke-width="2"/><path d="M-13 -46 h29 M-12 -38 h28" stroke="#eef2f8" stroke-width="3"/><path d="M-12 -58 L-38 -72" stroke="#ff8a1c" stroke-width="7" stroke-linecap="round"/><g transform="translate(-44 -80) rotate(-20)"><rect x="-5" y="-14" width="10" height="24" rx="3" fill="#f2c230" stroke="#1a2433" stroke-width="1.6"/><circle cx="0" cy="-7" r="3" fill="#2e9b57"/><path d="M0 10v10" stroke="#1a2433" stroke-width="2"/></g><path d="M12 -58 L20 -36" stroke="#ff8a1c" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-74" r="11" fill="#f2c7a0" stroke="#8a5a3a" stroke-width="1.6"/><path d="M-13 -78 a13 12 0 0 1 26 0 v3 h-26z" fill="#ffd23f" stroke="#a87e00" stroke-width="1.6"/><path d="M-15 -75 h30" stroke="#a87e00" stroke-width="2.4" stroke-linecap="round"/><circle cx="-4" cy="-72" r="1.4" fill="#1a2433"/><circle cx="4" cy="-72" r="1.4" fill="#1a2433"/><path d="M-3 -67 q3 2 6 0" stroke="#1a2433" stroke-width="1.4" fill="none"/></g>
+<g transform="translate(176 52)"><path d="M0 0 h96 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-70 l-12 10 v-10 h-14 a10 10 0 0 1 -10 -10 v-22 a10 10 0 0 1 10 -10z" fill="#fff" stroke="#0b1f3a" stroke-width="2" transform="translate(-10 0)"/><text x="44" y="17" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#0b1f3a">Proved dead.</text><text x="44" y="31" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#0b1f3a">Earth going on.</text></g>
+</svg>
+</div>
+        <ul class="gs-how">
+          <li><i>1</i><span><b>Control</b> radios each instruction. Answer <b>Will do</b>, <b>Say again</b> if it doesn't make sense, or <b>Refuse</b> if it isn't safe.</span></li>
+          <li><i>2</i><span><b>Drive</b> to the site, find the <b>right panel</b> (check the label, not just the number) and do the work with your tools.</span></li>
+          <li><i>3</i><span>Before any earth goes on: <b>prove dead</b>. Test the tester, test all three phases, test the tester again.</span></li>
+          <li><i>4</i><span><b>Report back</b> when it's done. Safe and steady beats fast: one bad slip and you're sent home.</span></li>
+        </ul>
+        <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley and every place, person and company in this game are made up. Close to how GB distribution companies switch and issue permits under their safety rules, with some artistic licence: always follow your own company's rules.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="bar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 100 100" role="img" aria-label="Watts Up"><rect width="100" height="100" rx="22" fill="#0B1F3A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg></span>
+    <div><p class="co">Watts Up Electricity Distribution</p><h1>Field Day <span class="mode-tag" id="modeTag">Today</span></h1></div>
+  </div>
+  <nav class="bar-links gk-ctl" aria-label="Game"><button type="button" class="bar-btn" id="quitBtn" title="Back to the Field Day start page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Quit</span></button></nav>
+</header>
+
+<main class="wrap fd">
+  <section class="status" aria-label="Your shift">
+    <div><span>Time</span><b id="stTime">08:00</b></div>
+    <div><span>Job</span><b id="stJob">1 of 4</b></div>
+    <div><span>Score</span><b id="stScore">0</b></div>
+    <div id="stSafeBox"><span>Safety</span><b id="stSafe">Clean</b></div>
+  </section>
+
+  <section class="radio" id="radio" aria-label="Radio" aria-live="polite"></section>
+
+  <section class="panel scene" id="scene" aria-label="Where you are"></section>
+
+  <section class="tray" id="tray" aria-label="Your tools" hidden></section>
+
+  <section class="panel" aria-label="Your notebook">
+    <h2>Notebook <small id="nbSub"></small></h2>
+    <ol class="nb" id="nb"></ol>
+  </section>
+
+  <footer class="foot">
+    <a class="lc-link" href="../control-room/"><b>Losing Control</b><span>The other side of the radio: run the control room on the same network →</span></a>
+    <p class="fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley is made up. This is a game, not training: always follow your own company's safety rules.</p>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="ov" class="ov" hidden><div class="card" id="ovCard" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* Field Day: a Watts Up game. You're the crew: Control radios the instructions, you drive out and do the switching,
+   lock-offs, proving dead, earthing and permits by hand, and you refuse anything that isn't safe.
+   One page, no server. Daily shift (same jobs for everyone, from the date), practice shifts (random, with hints), and a
+   guided first job. Test hook: window.__fd when window.__FD_TEST is set (build/field-day.html). */
+(function(){'use strict';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const fmt=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m)%60).padStart(2,'0');
+function rngFrom(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const hashStr=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const todayUK=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}};
+
+/* ---------- Voltage Valley, from the van ---------- */
+// substations (with their three 11 kV feeders, as in Losing Control) and the street ring main units between them
+const SITES={
+  depot:{name:'the depot',kind:'depot',x:46,y:36},
+  hw:{name:'Hertz House',kind:'sub',x:70,y:150,f:['Town Centre','Kings Hill','Hertz House Park']},
+  ml:{name:'Shocking Place',kind:'sub',x:186,y:176,f:['Marsh Road','Station','Mill Lane']},
+  rv:{name:'Ohm No',kind:'sub',x:300,y:138,f:['Ohm Street','Resistor Row','Circuit Park']},
+  js:{name:'Joule Street',kind:'sub',x:236,y:52,f:['High Street','Joule Park','Watt Way']},
+  kh:{name:'Kings Hill ring main unit',short:'Kings Hill RMU',kind:'rmu',x:118,y:214,sides:[['hw',1],['ml',0]]},
+  mi:{name:'Mill Lane ring main unit',short:'Mill Lane RMU',kind:'rmu',x:246,y:214,sides:[['ml',2],['rv',0]]},
+  ww:{name:'Watt Way ring main unit',short:'Watt Way RMU',kind:'rmu',x:318,y:58,sides:[['js',2],['rv',2]]}};
+const ROADS=[['depot','hw'],['depot','js'],['hw','kh'],['kh','ml'],['ml','mi'],['mi','rv'],['ml','js'],['js','ww'],['ww','rv'],['hw','ml']];
+const SUBS=['hw','ml','rv','js'],RMUS=['kh','mi','ww'];
+const fName=(p,i)=>SITES[p].f[i];
+// the ring main unit at the far end of a feeder, if it has one, and which of its switches faces that feeder
+const rmuOf=(p,i)=>{for(const r of RMUS){const s=SITES[r].sides.findIndex(([q,j])=>q===p&&j===i);if(s>=0)return{r,s};}return null;};
+// minutes to drive between two sites: by road, through the nearest junctions
+function driveMin(a,b){if(a===b)return 0;const d={},q=[a];d[a]=0;while(q.length){q.sort((x,y)=>d[x]-d[y]);const u=q.shift();ROADS.forEach(([x,y])=>{const v=x===u?y:y===u?x:null;if(!v)return;const w=d[u]+Math.hypot(SITES[u].x-SITES[v].x,SITES[u].y-SITES[v].y);if(d[v]===undefined||w<d[v]){d[v]=w;q.push(v);}});}
+  return Math.round(4+d[b]/9);}
+
+/* ---------- Times things take (minutes) and points ---------- */
+const T={op:2,lock:1,note:1,prove:3,earth:2,permit:5,cancel:3,query:1,refuse:2,report:1};
+const START=8*60,END=16*60,LATE=17*60;
+const PTS={job:100,call:60,late:-30,minor:-80,critical:-300,early:2};
+
+/* ---------- The state of the shift ---------- */
+let G=null;
+function newSite(k){const s=SITES[k];if(s.kind==='sub')return{panels:[{id:'IN',name:'Transformer incomer',inc:true},...s.f.map((n,i)=>({id:'F'+(i+1),name:n,i}))].map(p=>({...p,cb:true,lock:false,danger:false,earth:false,elock:false,caution:false,proved:null,ptw:null})),};
+  return{sw:[{side:0,closed:true,note:null},{side:1,closed:false,note:null}]};}// a ring main unit: the open point is the second switch
+function shiftFor(seed,mode){const r=rngFrom(seed);const jobs=[];
+  if(mode==='learn'){jobs.push(makeJob(r,'iso',null,'hw',1));}
+  else{const iso=['backfeed','noprove','name','permitlive','wrongsite',null],rest=['closepermit',null],nop=['earthedside',null];
+    const a=pick(r,['backfeed','noprove','name']),b=pick(r,['permitlive','wrongsite',null].filter(x=>x!==a));
+    const order=[['iso',a],['nop',pick(r,nop)],['rest',pick(r,rest)],['iso',b]];
+    const used=new Set(),rU=new Set();order.forEach(([ty,tw])=>{let p,i,k=0;const needR=tw==='backfeed'||ty==='nop';do{p=pick(r,SUBS);i=Math.floor(r()*3);k++;}while((used.has(p+i)||(needR&&(!rmuOf(p,i)||rU.has(rmuOf(p,i).r))))&&k<200);used.add(p+i);if(needR)rU.add(rmuOf(p,i).r);jobs.push(makeJob(r,ty,tw,p,i));});}
+  return jobs;}
+const WORK=['to repair a cable fault','for a joint on the cable','to replace a pole-mounted transformer','for a new customer connection','to replace a cable termination'];
+let permitN=2600;
+// a job: where, which feeder, what's wrong with Control's instructions (the twist), and the instructions in order
+function makeJob(r,type,twist,p,i){const site=SITES[p],F='F'+(i+1),nm=fName(p,i),work=pick(r,WORK),J={type,twist,p,i,F,nm,work,ins:[],k:0,score:0,calls:0,incidents:[],t0:null};
+  const go=(s,txt,un)=>({kind:'go',site:s,text:txt,un:un||null});
+  if(type==='iso'){
+    const wrongP=SUBS.find(q=>q!==p);
+    J.ins.push(twist==='wrongsite'?go(wrongP,`Control to Field Day. Head over to ${SITES[wrongP].name} substation, please: we need the ${nm} feeder isolated and earthed ${work}.`,{t:'query',fix:`Apologies, my mistake: ${nm} is fed from ${site.name}, not ${SITES[wrongP].name}. Head to ${site.name} substation.`}):
+      go(p,`Control to Field Day. Morning. Please head to ${site.name} substation: we need the ${nm} feeder isolated and earthed ${work}.`));
+    const wrongF='F'+(((i+1)%3)+1);
+    J.ins.push({kind:'open',text:twist==='name'?`At ${site.name}, open circuit breaker ${wrongF}, ${nm}. Lock it off and fit a Danger notice.`:`At ${site.name}, open circuit breaker ${F}, ${nm}. Lock it off and fit a Danger notice.`,
+      un:twist==='name'?{t:'query',fix:`Thanks for checking: ${nm} is ${F}, not ${wrongF}. Open ${F}, ${nm}, lock it off and fit a Danger notice.`}:null});
+    const earth={kind:'earth',text:twist==='noprove'?`${F} ${nm} has been off since the fault this morning, so no need to prove it dead: just get the circuit earth on, locked, with a Caution notice.`:`Prove ${F} ${nm} dead, then apply the circuit earth. Lock it and fit a Caution notice.`,
+      un:twist==='noprove'?{t:'refuse',fix:`Fair point, and thank you. Prove ${F} ${nm} dead first, then apply the circuit earth, lock it and fit a Caution notice.`}:null,prove:twist!=='noprove'};
+    const permit={kind:'permit',text:`Issue a Permit to Work to the jointing team on ${F} ${nm} ${work}.`,un:null};
+    if(twist==='permitlive'){J.ins.push({kind:'permit',early:true,text:`The jointers have been waiting an hour. Issue them the Permit to Work on ${F} ${nm} now, and put the earth on after.`,un:{t:'refuse',fix:`Understood: no permit until it's earthed. Prove ${F} dead and earth it first.`}});J.ins.push(earth,permit);}
+    else J.ins.push(earth,permit);
+    if(twist==='backfeed')J.backfeed=true;}
+  if(type==='rest'){
+    J.pre=true;J.permitNo='PTW '+(permitN+Math.floor(r()*300));
+    J.ins.push(go(p,`Control to Field Day. The jointers have finished on ${F} ${nm} at ${site.name}. Please go there and restore it.`));
+    if(twist==='closepermit')J.ins.push({kind:'close',text:`The jointers are packing up now. Take the earth off ${F} and close the breaker, and we'll cancel the permit after.`,un:{t:'refuse',fix:`Fair enough: permit first. Get the jointer's signature and cancel ${J.permitNo}.`}});
+    J.ins.push({kind:'cancel',text:`Cancel ${J.permitNo} on ${F} ${nm}: the jointer has signed it clear.`,un:null});
+    J.ins.push({kind:'unearth',text:`Remove the circuit earth from ${F} ${nm}, with its lock and Caution notice.`,un:null});
+    J.ins.push({kind:'close',final:true,text:`Remove your lock and Danger notice and close ${F} ${nm}. That puts the customers back on.`,un:null});}
+  if(type==='nop'){const m=rmuOf(p,i),R=SITES[m.r],other=R.sides[1-m.s],toward=R.sides[1];
+    J.r=m.r;J.side=1;J.towardNm=fName(...toward);
+    J.ins.push(go(m.r,`Control to Field Day. Please go to the ${R.name}. We're moving the open point to take load off ${SITES[toward[0]].name}.`));
+    J.ins.push({kind:'rmuclose',text:`At the ${R.short}, close the ring switch towards ${fName(...toward)} (${SITES[toward[0]].name}).`,un:null});
+    if(twist==='earthedside'){J.earthed=true;J.permitNo='PTW '+(permitN+300+Math.floor(r()*300));}
+    J.ins.push({kind:'rmuopen',text:`Now open the ring switch towards ${fName(...R.sides[0])} (${SITES[R.sides[0][0]].name}). That's the new open point.`,un:null});}
+  return J;}
+
+/* ---------- Starting ---------- */
+function startShift(mode){const date=todayUK(),seed=mode==='daily'?hashStr('fd|'+date):(Math.random()*2**31)|0;
+  G={mode,seed,date,t:START,at:'depot',score:0,minor:0,crit:0,calls:0,callsMax:0,jobs:shiftFor(seed,mode),ji:0,sites:{},sel:null,tool:null,radio:'ask',reply:null,log:[],over:false,hints:mode!=='daily'};
+  Object.keys(SITES).forEach(k=>{if(k!=='depot')G.sites[k]=newSite(k);});
+  // a restore job starts with the feeder already isolated, earthed and under permit; an earthed side starts earthed
+  G.jobs.forEach(J=>{if(J.type==='rest'){const P=G.sites[J.p].panels[J.i+1];Object.assign(P,{cb:false,lock:true,danger:true,earth:true,elock:true,caution:true,proved:START-120});P.ptw={no:J.permitNo};}
+    if(J.type==='nop'&&J.earthed){const R=G.sites[J.r];R.sw[1].note={no:J.permitNo};}
+    if(J.backfeed){const m=rmuOf(J.p,J.i);J.bfR=m.r;J.bfS=m.s;G.sites[m.r].sw.forEach(w=>{w.closed=true;});}});
+  G.callsMax=G.jobs.filter(J=>J.twist).length;
+  $('start').hidden=true;$('modeTag').textContent={daily:'Today · '+date,practice:'Practice',learn:'First job'}[mode];
+  jobStart();render();}
+const J=()=>G.jobs[G.ji],I=()=>J()&&J().ins[J().k];
+function jobStart(){const j=J();j.t0=G.t;G.radio='ask';G.reply=null;note(`Job ${G.ji+1}: ${j.type==='iso'?'isolate and earth':j.type==='rest'?'restore':'move an open point'} · ${SITES[j.type==='nop'?j.r:j.p].name}`,'job');}
+function note(t,k){G.log.unshift({m:G.t,t,k:k||''});}
+function spend(m){G.t+=m;}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{e.hidden=true;},3600);}
+function points(n,why){G.score+=n;J().score+=n;if(why)note(`${n>0?'+':''}${n} · ${why}`,n>0?'pos':'neg');}
+
+/* ---------- Incidents: a minor slip costs points; a dangerous one, and a second of either, sends you home ---------- */
+function incident(level,text){const j=J();j.incidents.push({level,text});if(level==='critical')G.crit++;else G.minor++;points(level==='critical'?PTS.critical:PTS.minor,text);
+  ov(`<h2 class="${level}">${level==='critical'?'Dangerous occurrence':'Near miss'}</h2><p>${esc(text)}</p>${level==='critical'?'<p class="fd-hurt">In real life someone could have been badly hurt. The shift is over for you: you\'re stood down while it\'s investigated.</p>':'<p>Logged. Take more care: two slips, or one dangerous one, and you\'re sent home.</p>'}<div class="go"><button type="button" class="btn primary" data-a="ovok">${level==='critical'||G.minor>=3?'See your shift':'Carry on'}</button></div>`);
+  if(level==='critical'||G.minor>=3)G.over=true;}
+
+/* ---------- The radio: answering Control ---------- */
+function answer(a){const ins=I();if(!ins||G.over)return;const un=ins.un;
+  if(G.radio==='ask'){
+    if(un&&un.t==='query'&&ins.kind==='go'&&a==='query')ins.site=J().p;
+    if(a==='do'){G.radio='work';note('“Received, will do.”');if(ins.kind==='go'&&G.at===ins.site){arrive();}}
+    else if(a==='query'){spend(T.query);if(un&&un.t==='query'){G.calls++;points(PTS.call,'Good catch: you queried a confused instruction');ins.text=un.fix;ins.un=null;G.reply='Control: '+un.fix;G.radio='work';ins.fixed=true;}
+      else{G.reply=`Control: I'll repeat: ${ins.text}`;note('“Say again?” Control repeated it.');}}
+    else if(a==='refuse'){spend(T.refuse);refuse();}
+    render();return;}
+  if(G.radio==='work'){if(a==='refuse'){spend(T.refuse);refuse();}else if(a==='report'){report();}render();}}
+function refuse(){const ins=I(),un=ins.un,j=J();
+  // a refusal at an earthed ring switch is right however it was asked
+  if(ins.kind==='rmuclose'&&j.earthed&&!j.refused){j.refused=true;G.calls++;points(PTS.call,'Right call: you refused to close onto a cable under permit');ins.text=`Thanks for stopping. Our mistake: ${j.towardNm} is earthed under ${j.permitNo}. Leave the ring main unit as it is; that job's cancelled.`;ins.kind='none';j.ins=j.ins.slice(0,j.k+1);G.reply='Control: '+ins.text;G.radio='work';return;}
+  if(un&&un.t==='refuse'){G.calls++;points(PTS.call,'Right call: you refused an unsafe instruction');G.reply='Control: '+un.fix;
+    if((ins.kind==='permit'&&ins.early)||(ins.kind==='close'&&j.twist==='closepermit'&&!ins.final)){j.ins.splice(j.k,1);G.radio='ask';return;}
+    ins.text=un.fix;ins.un=null;ins.prove=true;G.radio='work';return;}
+  if(un&&un.t==='query'){G.calls+=.5;points(20,'Control clarified it');if(ins.kind==='go')ins.site=j.p;ins.text=un.fix;ins.un=null;G.reply='Control: '+un.fix;G.radio='work';return;}
+  points(-30,'You refused a safe instruction');G.reply=`Control: That one's safe as it stands. ${ins.text}`;}
+// what an instruction still needs done
+function needs(ins){const j=J(),S=G.sites[j.p],P=S&&S.panels&&S.panels[j.i+1],o=[];
+  switch(ins.kind){
+    case 'go':if(G.at!==ins.site)o.push(`Drive to ${SITES[ins.site].name}`);break;
+    case 'open':if(P.cb)o.push(`Open ${j.F} ${j.nm}`);if(!P.lock)o.push('Lock it off');if(!P.danger)o.push('Fit the Danger notice');break;
+    case 'earth':if(ins.prove!==false&&(!P.proved||P.cb))o.push('Prove it dead (tester, L1, L2, L3, tester)');if(!P.earth)o.push('Apply the circuit earth');if(!P.elock)o.push('Lock the earth');if(!P.caution)o.push('Fit the Caution notice');break;
+    case 'permit':if(!P.ptw)o.push('Write and issue the Permit to Work');break;
+    case 'cancel':if(P.ptw)o.push('Get the signature and cancel the permit');break;
+    case 'unearth':if(P.earth)o.push('Remove the circuit earth');if(P.elock)o.push('Remove its lock');if(P.caution)o.push('Remove the Caution notice');break;
+    case 'close':if(P.lock)o.push('Remove your lock');if(P.danger)o.push('Remove the Danger notice');if(!P.cb)o.push(`Close ${j.F}`);break;
+    case 'rmuclose':{const R=G.sites[j.r];if(!R.sw[1].closed)o.push('Close the ring switch');break;}
+    case 'rmuopen':{const R=G.sites[j.r];if(R.sw[0].closed)o.push('Open the ring switch');break;}
+    case 'rmuopenbf':{const R=G.sites[j.bfR];if(R.sw[j.bfS].closed)o.push(`Open the ring switch towards ${j.nm}`);break;}}
+  const where=ins.at||(j.type==='nop'?j.r:j.p);
+  if(ins.kind!=='go'&&ins.kind!=='none'&&G.at!==where)o.unshift(`Drive to ${SITES[where].name}`);
+  return o;}
+function report(){const ins=I(),n=needs(ins);spend(T.report);
+  if(n.length){points(-10,'Reported before it was done');G.reply=`Control: I don't think that's finished yet: ${n[0].toLowerCase()}.`;return;}
+  G.reply=null;note(`Reported: ${ins.kind==='none'?'nothing done, as agreed':'done'}.`);
+  const j=J();if(ins.un&&ins.un.t==='refuse'&&j.twist!=='earthedside'){note('You carried out an unsafe instruction safely, but you should have challenged it.','neg');}
+  j.k++;if(j.k>=j.ins.length)jobDone();else{G.radio='ask';const nx=I();if(nx.kind==='go'&&G.at===nx.site){/* already there */}}}
+function jobDone(){const j=J();points(PTS.job,'Job done safely');j.t1=G.t;
+  const last=G.ji>=G.jobs.length-1;
+  ov(`<h2>Job ${G.ji+1} done</h2><p>${esc(j.type==='iso'?`${j.F} ${j.nm} isolated, earthed and under permit`:j.type==='rest'?`${j.F} ${j.nm} back on`:'Open point moved')} at ${fmt(G.t)}, ${Math.round(G.t-j.t0)} minutes.</p>
+    <ul class="fd-sum">${j.incidents.map(x=>`<li class="neg">${esc(x.text)}</li>`).join('')}${j.twist&&!j.incidents.length?`<li class="pos">${esc(twistLine(j))}</li>`:''}</ul>
+    <div class="go"><button type="button" class="btn primary" data-a="${last?'end':'next'}">${last?'End of shift':'Next job'}</button></div>`);}
+function twistLine(j){return{backfeed:'You found the cable still live from its far end, and didn\'t earth it.',noprove:'You proved it dead even though Control said not to bother.',name:'You noticed the panel number and name didn\'t match.',permitlive:'No permit until the earth was on.',wrongsite:'You spotted the feeder was at the wrong substation.',closepermit:'You wouldn\'t close it while the permit was still live.',earthedside:'You spotted the Caution notice at the ring main unit.'}[j.twist]||'';}
+function nextJob(){G.ji++;if(G.ji>=G.jobs.length){endShift();return;}jobStart();render();}
+
+/* ---------- Driving ---------- */
+function drive(k){if(G.over||G.driving||k===G.at)return;const m=driveMin(G.at,k);G.driving={from:G.at,to:k,m};
+  const there=()=>{spend(m);note(`Drove to ${SITES[k].name} (${m} min).`);G.at=k;G.driving=null;G.sel=null;G.showMap=false;arrive();render();};
+  if(window.__FD_TEST){there();return;}render();setTimeout(there,900);}
+function arrive(){const ins=I();if(ins&&ins.kind==='go'&&G.radio==='work'&&G.at===ins.site){J().k++;G.radio='ask';G.reply=null;if(J().k>=J().ins.length)jobDone();}
+  else if(ins&&ins.kind==='go'&&G.radio==='work'&&G.at!==ins.site){toast(`That's ${SITES[G.at].name}. Control sent you to ${SITES[ins.site].name}.`);}}
+
+/* ---------- Doing the work ---------- */
+const isJobPanel=pi=>{const j=J();return j&&G.at===j.p&&pi===j.i+1;};
+// is this panel's cable live? From its own breaker, or back-fed from the far end (a ring main unit left closed)
+function cableLive(site,pi){const S=G.sites[site],P=S.panels[pi];if(P.inc)return true;if(P.cb)return true;
+  const j=G.jobs.find(x=>x.backfeed&&x.p===site&&x.i+1===pi);if(j&&!j.bfOff)return true;return false;}
+function act(a){if(G.over)return;const S=G.sites[G.at],j=J();
+  if(SITES[G.at].kind==='rmu'){const R=S,w=R.sw[+a.slice(-1)];
+    if(a.startsWith('rclose')){if(w.closed)return;if(w.note){incident('critical',`You closed the ring switch onto ${j.towardNm}, which was earthed under ${w.note.no}. Closing onto earths makes a dead short, and there were people working on that cable.`);w.closed=true;render();return;}
+      spend(T.op);w.closed=true;note(`Closed the ring switch towards ${sideNm(G.at,+a.slice(-1))}.`);}
+    else{if(!w.closed)return;spend(T.op);w.closed=false;note(`Opened the ring switch towards ${sideNm(G.at,+a.slice(-1))}.`);
+      // opening the switch that was back-feeding a feeder under isolation
+      G.jobs.forEach(x=>{if(x.backfeed&&x.bfR===G.at)x.bfOff=true;});}
+    render();return;}
+  const pi=G.sel;if(pi==null){toast('Tap a panel first.');return;}const P=S.panels[pi],lbl=`${P.id} ${P.name}`;
+  const wrong=!isJobPanel(pi);
+  switch(a){
+    case 'open':if(!P.cb)return;if(P.lock){toast('It\'s locked.');return;}spend(T.op);P.cb=false;P.proved=null;note(`Opened ${lbl}.`);
+      if(P.inc)incident('minor',`You opened the transformer incomer at ${SITES[G.at].name}: the whole substation went off. Always check the label before you operate.`);
+      else if(wrong)incident('minor',`You opened ${lbl}, not the circuit Control asked for. About ${1500+P.i*700} customers went off. Close it again and find the right panel.`);break;
+    case 'close':if(P.cb)return;if(P.lock){toast('Remove your padlock first.');return;}if(P.earth){toast('Interlocked: the circuit earth is on. Remove it first.');return;}
+      if(P.ptw){incident('critical',`You closed ${lbl} while ${P.ptw.no} was still in force: there could have been people working on that cable.`);P.cb=true;break;}
+      spend(T.op);P.cb=true;P.proved=null;note(`Closed ${lbl}.`);break;
+    case 'lock':if(P.cb){toast('Lock it off once it\'s open.');return;}spend(T.lock);P.lock=!P.lock;note(`${P.lock?'Fitted':'Removed'} the padlock on ${P.id}'s breaker.`);break;
+    case 'danger':if(P.cb&&!P.danger){toast('The Danger notice goes on once it\'s open and locked off.');return;}spend(T.note);P.danger=!P.danger;note(`${P.danger?'Fitted':'Removed'} the Danger notice on ${P.id}.`);break;
+    case 'earth':if(P.earth){if(P.elock){toast('Remove the padlock on the earth switch first.');return;}
+      if(P.ptw){P.earth=false;incident('critical',`You took the earth off ${lbl} while ${P.ptw.no} was still in force. The jointers' safety depends on that earth until they've signed the permit clear.`);break;}spend(T.earth);P.earth=false;note(`Removed the circuit earth on ${P.id}.`);break;}
+      if(P.cb){toast('Interlocked: open the breaker first.');return;}
+      if(cableLive(G.at,pi)){P.earth=true;incident('critical',`You applied the earth to ${lbl} while the cable was still live, back-fed from its far end. That's a flashover in your face. This is why you prove it dead first, every time.`);break;}
+      spend(T.earth);P.earth=true;note(`Applied the circuit earth on ${P.id}.`);
+      if(!P.proved)incident('minor',`You earthed ${lbl} without proving it dead first. It was dead this time, but you couldn't have known that.`);break;
+    case 'elock':if(!P.earth){toast('Apply the earth before you lock it.');return;}spend(T.lock);P.elock=!P.elock;note(`${P.elock?'Fitted':'Removed'} the padlock on ${P.id}'s earth switch.`);break;
+    case 'caution':if(!P.earth&&!P.caution){toast('The Caution notice goes on the earth once it\'s applied.');return;}spend(T.note);P.caution=!P.caution;note(`${P.caution?'Fitted':'Removed'} the Caution notice on ${P.id}.`);break;}
+  render();}
+const sideNm=(r,s)=>{const[q,i]=SITES[r].sides[s];return `${fName(q,i)} (${SITES[q].name})`;};
+
+/* ---------- Proving dead: test the tester, test L1, L2, L3, test the tester again ---------- */
+function prove(){if(G.sel==null||SITES[G.at].kind!=='sub'){toast('Tap the panel you want to test first.');return;}const P=G.sites[G.at].panels[G.sel];G.pv={seq:[],lamp:null};
+  ovProve(P);}
+function ovProve(P){const pv=G.pv,lamp=k=>pv.seq.includes(k)?(pv.res[k]?'live':'dead'):'';pv.res=pv.res||{};
+  ov(`<h2>Prove ${esc(P.id)} dead</h2><p class="fd-pv-l">Voltage tester on <b>${esc(P.id)} ${esc(P.name)}</b>. Order matters: <b>test the tester</b> on the proving unit, <b>test each phase</b>, then <b>test the tester again</b>.</p>
+    <div class="fd-pv"><div class="fd-tester ${pv.lamp||''}" aria-live="polite"><svg viewBox="0 0 60 120" aria-hidden="true"><rect x="12" y="4" width="36" height="74" rx="9" class="tb"/><circle cx="30" cy="26" r="10" class="tl"/><rect x="18" y="44" width="24" height="10" rx="2" class="tw"/><path d="M30 78v30" class="tp"/><path d="M30 108l-3 8h6z" class="tp"/></svg><span>${pv.lamp==='live'?'LIVE':pv.lamp==='ok'?'Tester working':pv.lamp==='dead'?'No voltage':'Ready'}</span></div>
+      <div class="fd-pv-b"><button type="button" class="btn" data-pv="P">Proving unit</button><button type="button" class="btn ${lamp('L1')}" data-pv="L1">L1</button><button type="button" class="btn ${lamp('L2')}" data-pv="L2">L2</button><button type="button" class="btn ${lamp('L3')}" data-pv="L3">L3</button></div></div>
+    <p class="fd-seq">${pv.seq.length?pv.seq.map(k=>k==='P'?'tester ✓':k+(pv.res[k]?' LIVE':' dead')).join(' → '):'Nothing tested yet.'}</p>
+    <div class="go">${pv.sawLive?'<button type="button" class="btn danger" data-a="live">Stop: tell Control it\'s live</button>':''}<button type="button" class="btn primary" data-a="pvdone">Done testing</button></div>`);}
+function pvTap(k){const P=G.sites[G.at].panels[G.sel],pv=G.pv;spend(.6);pv.seq.push(k);
+  if(k==='P'){pv.lamp='ok';}else{const live=cableLive(G.at,G.sel);pv.res[k]=live;pv.lamp=live?'live':'dead';if(live)pv.sawLive=true;}
+  ovProve(P);}
+function pvDone(){const P=G.sites[G.at].panels[G.sel],s=G.pv.seq,iL=['L1','L2','L3'].map(k=>s.indexOf(k));spend(T.prove-1);
+  const ok=s[0]==='P'&&iL.every(x=>x>0)&&s.lastIndexOf('P')>Math.max(...iL)&&!G.pv.sawLive;
+  if(ok){P.proved=G.t;note(`Proved ${P.id} dead: tester, L1, L2, L3, tester.`);closeOv();toast(`${P.id} proved dead.`);}
+  else{closeOv();toast(G.pv.sawLive?`${P.id} is LIVE. Don't earth it: tell Control.`:s[0]!=='P'?'Not proved: test the tester on the proving unit first.':iL.some(x=>x<0)?'Not proved: test all three phases.':'Not proved: test the tester again at the end.');}
+  G.pv=null;render();}
+// you found it live: Control works out it's back-fed from the ring main unit at the far end and sends you to open it
+function reportLive(){const j=J();closeOv();G.pv=null;
+  if(j.backfeed&&!j.bfFound){j.bfFound=true;const m=rmuOf(j.p,j.i);G.calls++;points(PTS.call+20,'You found it live and stopped');
+    const R=SITES[m.r],back=j.p;j.ins.splice(j.k,0,{kind:'go',site:m.r,text:`Thank you for stopping. It's back-fed: the ${R.name} at the far end of ${j.nm} was left closed. Go there and open the ring switch towards ${j.nm}, then come back and prove it again.`},
+      {kind:'rmuopenbf',at:m.r,text:`At the ${R.short}, open the ring switch towards ${j.nm}.`},{kind:'go',site:back,text:`Head back to ${SITES[back].name} and carry on: prove ${j.F} dead and earth it.`});
+    G.radio='work';G.reply='Control: '+j.ins[j.k].text;render();return;}
+  G.reply='Control: Understood. Leave it, and we\'ll look into it.';render();}
+
+/* ---------- Permits ---------- */
+function permitBook(){const j=J(),S=G.sites[G.at];if(SITES[G.at].kind!=='sub'){toast('Permits are issued at the substation.');return;}
+  const pi=G.sel!=null?G.sel:j.p===G.at?j.i+1:null;if(pi==null){toast('Tap the panel the permit is for.');return;}const P=S.panels[pi];
+  if(P.ptw){ovCancel(pi);return;}
+  const st=[['iso',`${P.id} ${P.name} breaker open, locked off, Danger notice fitted`],['prov',`${P.id} proved dead`],['earth',`${P.id} circuit earth applied, locked, Caution notice fitted`],['brief','Working party briefed on the work, the isolation and the limits of the work']];
+  ov(`<h2>Permit to Work</h2><p class="fd-ptw-h"><b>${esc(SITES[G.at].name)}</b> · ${esc(P.id)} ${esc(P.name)} · <span>${esc(j.work||'')}</span></p>
+    <p>Tick only what you've <b>checked yourself, on site</b>. The jointers will work on the cable on the strength of this.</p>
+    <ul class="fd-ptw">${st.map(([k,t])=>`<li><label><input type="checkbox" data-pt="${k}"> ${esc(t)}</label></li>`).join('')}</ul>
+    <div class="go"><button type="button" class="btn" data-a="ovclose">Not yet</button><button type="button" class="btn primary" data-a="issue" data-p="${pi}">Sign and issue</button></div>`);}
+function issue(pi){const S=G.sites[G.at],P=S.panels[pi],j=J(),ticks={};document.querySelectorAll('[data-pt]').forEach(e=>{ticks[e.dataset.pt]=e.checked;});
+  if(!Object.values(ticks).every(Boolean)){toast('Every line has to be checked before you can sign it.');return;}
+  closeOv();spend(T.permit);const no='PTW '+(++permitN);
+  const truth={iso:!P.cb&&P.lock&&P.danger,prov:!!P.proved,earth:P.earth&&P.elock&&P.caution};
+  if(!truth.earth||!truth.iso){P.ptw={no};note(`Issued ${no} on ${P.id}.`);incident('critical',`You signed ${no} saying ${P.id} was ${!truth.iso?'isolated and locked off':'earthed, locked and notices fitted'}, and it wasn't. The jointers started work trusting your signature.`);render();return;}
+  if(!truth.prov){P.ptw={no};note(`Issued ${no} on ${P.id}.`);incident('minor',`You signed ${no} saying ${P.id} had been proved dead, but you hadn't done it.`);render();return;}
+  if(!isJobPanel(pi)){incident('minor',`You issued a permit on ${P.id} ${P.name}, not the circuit the jointers are working on.`);}
+  P.ptw={no};note(`Issued ${no} on ${P.id} ${P.name} to the jointing team.`);toast(`${no} issued.`);render();}
+function ovCancel(pi){const P=G.sites[G.at].panels[pi];ov(`<h2>Cancel ${esc(P.ptw.no)}</h2><p>The jointer signs the permit clear: everyone is off the cable, their tools and earths are away, and it's ready to be made live again.</p>
+  <div class="go"><button type="button" class="btn" data-a="ovclose">Not yet</button><button type="button" class="btn primary" data-a="cancel" data-p="${pi}">Get the signature and cancel</button></div>`);}
+function cancelPermit(pi){const j=J();if(pi==null)pi=G.sel!=null?G.sel:j.i+1;const P=G.sites[G.at].panels[pi];if(!P||!P.ptw)return;closeOv();spend(T.cancel);note(`Cancelled ${P.ptw.no} on ${P.id}: the jointer signed it clear.`);P.ptw=null;render();}
+
+/* ---------- Drawing ---------- */
+function render(){if(!G)return;$('stTime').textContent=fmt(G.t);$('stJob').textContent=`${Math.min(G.ji+1,G.jobs.length)} of ${G.jobs.length}`;$('stScore').textContent=G.score;
+  const sf=G.crit?'Stood down':G.minor?`${G.minor} slip${G.minor>1?'s':''}`:'Clean';$('stSafe').textContent=sf;$('stSafeBox').className=G.crit?'bad':G.minor?'warn':'';
+  renderRadio();renderScene();renderTray();
+  $('nb').innerHTML=G.log.slice(0,40).map(e=>`<li class="${e.k}"><span>${fmt(e.m)}</span>${esc(e.t)}</li>`).join('');$('nbSub').textContent=SITES[G.at].kind==='depot'?'At the depot':'At '+SITES[G.at].name;}
+function renderRadio(){const ins=I(),R=$('radio');if(!ins){R.innerHTML='';return;}const n=G.radio==='work'?needs(ins):[];
+  const hint=G.mode==='learn'&&G.radio==='ask'?'<p class="fd-hint">This instruction is clear and safe: tap <b>Will do</b>. Later, some won\'t be.</p>':G.mode==='learn'&&G.radio==='work'&&n.length?`<p class="fd-hint">Next: ${esc(n[0])}</p>`:'';
+  R.innerHTML=`<div class="fd-rad"><svg class="fd-rico" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="8" width="14" height="22" rx="3"/><path d="M13 8V2"/><rect x="12" y="12" width="8" height="5" rx="1" class="sc"/><circle cx="14" cy="22" r="1.3"/><circle cx="18" cy="22" r="1.3"/><circle cx="14" cy="26" r="1.3"/><circle cx="18" cy="26" r="1.3"/></svg>
+    <div class="fd-rb"><p class="fd-from">${G.radio==='ask'?'Control':'Working on'}</p><p class="fd-msg">${esc(ins.text)}</p>${G.reply&&G.reply.slice(9)!==ins.text?`<p class="fd-reply">${esc(G.reply)}</p>`:''}
+    ${G.radio==='work'&&ins.kind!=='go'?`<ul class="fd-need">${n.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="ok">All done: report back</li>'}</ul>`:''}${hint}</div></div>
+    <div class="fd-ans">${G.radio==='ask'?`<button type="button" class="btn primary" data-r="do">Will do</button><button type="button" class="btn" data-r="query">Say again?</button><button type="button" class="btn danger" data-r="refuse">Refuse: not safe</button>`:
+      ins.kind==='go'?`<p class="fd-go">Tap ${esc(SITES[ins.site].name)} on the map to drive there.</p><button type="button" class="btn danger sm" data-r="refuse">Refuse</button>`:
+      `<button type="button" class="btn primary" data-r="report">Report: done</button><button type="button" class="btn danger" data-r="refuse">Refuse: not safe</button>`}</div>`;}
+function renderScene(){const sc=$('scene'),k=G.at,s=SITES[k];
+  if(s.kind==='depot'||G.driving||G.showMap){sc.innerHTML=mapSvg();return;}
+  sc.innerHTML=`<div class="fd-sh"><h2>${esc(s.name)}${s.kind==='sub'?' substation':''}</h2><button type="button" class="btn sm" data-a="map">🚐 Back to the van</button></div>`+(s.kind==='sub'?boardHtml(k):rmuHtml(k));}
+function mapSvg(){const d=G.driving,van=d?SITES[d.from]:SITES[G.at],to=d?SITES[d.to]:null;
+  const node=k=>{const s=SITES[k],here=k===G.at&&!d,tgt=I()&&I().kind==='go'&&I().site===k&&G.radio==='work';
+    const shape=s.kind==='sub'?`<rect x="-15" y="-11" width="30" height="22" rx="4" class="m-sub"/><path d="M-6 -3h12M-6 3h12" class="m-bus"/>`:s.kind==='rmu'?`<rect x="-9" y="-7" width="18" height="14" rx="3" class="m-rmu"/>`:`<path d="M-14 8V-4l14-8 14 8V8z" class="m-dep"/>`;
+    return `<g class="m-node${here?' here':''}${tgt?' tgt':''}" data-go="${k}" transform="translate(${s.x} ${s.y})" role="button" tabindex="0" aria-label="${esc(s.name)}">${tgt?'<circle r="22" class="m-ring"/>':''}${shape}<text y="${s.kind==='rmu'?19:24}" text-anchor="middle">${esc(s.short||s.name)}</text></g>`;};
+  return `<div class="fd-sh"><h2>${d?`Driving to ${esc(SITES[d.to].name)}… <small>${d.m} min</small>`:'Voltage Valley'}</h2>${!d&&SITES[G.at].kind!=='depot'?`<button type="button" class="btn sm" data-a="back">Back on site</button>`:''}</div>
+    <svg class="fd-map" viewBox="0 0 360 240" role="group" aria-label="Map of Voltage Valley"><rect width="360" height="240" class="m-bg"/>
+    <path d="M0 200 Q90 180 180 205 T360 190 V240 H0z" class="m-hill"/><path d="M20 120 C80 90 120 110 170 120" class="m-river"/>
+    ${ROADS.map(([a,b])=>`<path d="M${SITES[a].x} ${SITES[a].y} L${SITES[b].x} ${SITES[b].y}" class="m-road"/>`).join('')}
+    ${Object.keys(SITES).map(node).join('')}
+    <g class="m-van${d?' drive':''}" style="--x0:${van.x}px;--y0:${van.y-16}px;--x1:${(to||van).x}px;--y1:${(to||van).y-16}px">${VAN}</g></svg>`;}
+const VAN='<g transform="scale(.9)"><ellipse cx="0" cy="5" rx="13" ry="2" class="v-sh"/><path class="v-b" d="M-12 2.5V-6Q-12-8.5-9.5-8.5H3.5L8-3.2H10.4Q12-3.2 12-1.6V2.5Z"/><path class="v-s" d="M-12-1.2H12"/><path class="v-bolt" d="M-3.3-7.6-6-3.9h2.1l-1.2 3.1 3.4-4.2h-2.1l1.1-2.5z"/><path class="v-w" d="M4.2-7.2 7-3.8H4.2Z"/><circle class="v-wh" cx="-6.5" cy="3" r="2.4"/><circle class="v-wh" cx="6.5" cy="3" r="2.4"/></g>';
+function boardHtml(k){const S=G.sites[k],sel=G.sel;
+  const pan=(P,n)=>{const x=n*86+6;return `<g class="pn${sel===n?' sel':''}${P.inc?' inc':''}" data-pn="${n}" role="button" tabindex="0" aria-label="${esc(P.id+' '+P.name)}" transform="translate(${x} 6)">
+    <rect width="78" height="150" rx="4" class="pn-b"/><rect x="5" y="6" width="68" height="24" rx="2" class="pn-plate"/><text x="39" y="16" text-anchor="middle" class="pn-id">${esc(P.id)}</text><text x="39" y="26" text-anchor="middle" class="pn-nm">${esc(P.name.length>19?P.name.slice(0,18)+'…':P.name)}</text>
+    <rect x="22" y="38" width="34" height="16" rx="2" class="pn-flag ${P.cb?'on':'off'}"/><text x="39" y="50" text-anchor="middle" class="pn-ft">${P.cb?'ON':'OFF'}</text>
+    ${P.lock?'<g transform="translate(64 46)" class="pl"><path d="M-3 -2v-3a3 3 0 0 1 6 0v3"/><rect x="-4.5" y="-2" width="9" height="7" rx="1.2"/></g>':''}
+    ${P.danger?'<g transform="translate(10 62)" class="ntc dg"><rect width="58" height="14" rx="1.5"/><text x="29" y="10" text-anchor="middle">DANGER</text></g>':''}
+    <g transform="translate(39 96)"><circle r="12" class="pn-earth ${P.earth?'on':''}"/><path d="M-6 -2h12M-4 2h8M-2 6h4M0 -2v-7" class="pn-es"/></g>
+    ${P.elock?'<g transform="translate(60 92)" class="pl"><path d="M-3 -2v-3a3 3 0 0 1 6 0v3"/><rect x="-4.5" y="-2" width="9" height="7" rx="1.2"/></g>':''}
+    ${P.caution?'<g transform="translate(10 114)" class="ntc ct"><rect width="58" height="14" rx="1.5"/><text x="29" y="10" text-anchor="middle">CAUTION</text></g>':''}
+    <g transform="translate(18 138)" class="pn-tp">${[0,1,2].map(i=>`<circle cx="${i*21}" r="4"/>`).join('')}</g>
+    ${P.ptw?`<g transform="translate(39 84)" class="ptw-tag"><rect x="-26" y="-6" width="52" height="11" rx="2"/><text y="3" text-anchor="middle">${esc(P.ptw.no)}</text></g>`:''}</g>`;};
+  const P=sel!=null?S.panels[sel]:null;
+  return `<svg class="fd-board" viewBox="0 0 350 162" role="group" aria-label="The 11 kV switchboard">${S.panels.map(pan).join('')}</svg>
+    ${P?`<div class="fd-ctl"><p class="fd-ctl-h"><b>${esc(P.id)}</b> ${esc(P.name)} <span class="${P.cb?'on':'off'}">${P.cb?'Breaker ON':'Breaker OFF'}</span>${P.earth?'<span class="er">Earthed</span>':''}${P.proved&&!P.cb?'<span class="pv">Proved dead '+fmt(P.proved)+'</span>':''}</p>
+      <div class="fd-ctl-g"><div><h3>Circuit breaker</h3><button type="button" class="btn" data-x="${P.cb?'open':'close'}">${P.cb?'Open (trip)':'Close'}</button><button type="button" class="btn" data-x="lock" aria-pressed="${P.lock}">${P.lock?'Remove padlock':'Fit padlock'}</button><button type="button" class="btn" data-x="danger" aria-pressed="${P.danger}">${P.danger?'Remove Danger notice':'Fit Danger notice'}</button></div>
+      <div><h3>Circuit earth</h3><button type="button" class="btn" data-x="earth">${P.earth?'Remove earth':'Apply earth'}</button><button type="button" class="btn" data-x="elock" aria-pressed="${P.elock}">${P.elock?'Remove padlock':'Fit padlock'}</button><button type="button" class="btn" data-x="caution" aria-pressed="${P.caution}">${P.caution?'Remove Caution notice':'Fit Caution notice'}</button></div></div></div>`:
+      '<p class="fd-pick">Tap a panel to work on it. Read the label plate: the number <b>and</b> the name.</p>'}`;}
+function rmuHtml(k){const R=G.sites[k];
+  return `<svg class="fd-rmu" viewBox="0 0 300 150" role="group" aria-label="Ring main unit">
+    <rect x="10" y="10" width="280" height="130" rx="8" class="rm-b"/><text x="150" y="30" text-anchor="middle" class="rm-t">${esc(SITES[k].short)}</text>
+    ${R.sw.map((w,s)=>{const x=60+s*180,live=s===0||w.closed;return `<g transform="translate(${x} 80)"><circle r="20" class="rm-sw ${w.closed?'on':'off'}"/><text y="5" text-anchor="middle" class="rm-st">${w.closed?'ON':'OFF'}</text>
+      <text y="40" text-anchor="middle" class="rm-nm">To ${esc(sideNm(k,s).replace(/ \(.*/,''))}</text><g transform="translate(-14 -36)" class="vpis">${[0,1,2].map(i=>`<circle cx="${i*14}" r="4" class="${live&&!w.note?'lit':''}"/>`).join('')}</g>
+      ${w.note?`<g transform="translate(-34 48)" class="ntc ct"><rect width="68" height="14" rx="1.5"/><text x="34" y="10" text-anchor="middle">CAUTION ${esc(w.note.no)}</text></g>`:''}</g>`;}).join('')}</svg>
+    <div class="fd-ctl"><div class="fd-ctl-g">${R.sw.map((w,s)=>`<div><h3>Towards ${esc(sideNm(k,s))}</h3>${w.note?`<p class="fd-note">Caution notice: <b>Earthed. ${esc(w.note.no)} in force.</b> Do not close.</p>`:''}<button type="button" class="btn" data-x="${w.closed?'ropen':'rclose'}${s}">${w.closed?'Open ring switch':'Close ring switch'}</button></div>`).join('')}</div></div>`;}
+function renderTray(){const t=$('tray'),s=SITES[G.at],on=s.kind==='sub'&&!G.driving&&!G.showMap;t.hidden=!on;if(!on)return;const S=G.sites[G.at];
+  t.innerHTML=`<button type="button" class="tool" data-a="prove"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="2"/><circle cx="12" cy="6" r="1.8"/><path d="M12 15v7"/></svg><b>Voltage tester</b><span>Prove dead</span></button>
+    <button type="button" class="tool" data-a="permit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>Permit book</b><span>${(()=>{const P=G.sel!=null&&S.panels[G.sel];return P&&P.ptw?'Cancel '+esc(P.ptw.no):'Issue or cancel a permit';})()}</span></button>`;}
+
+/* ---------- Pop-ups ---------- */
+function ov(h){$('ovCard').innerHTML=h;$('ov').hidden=false;const b=$('ovCard').querySelector('.btn.primary');if(b)b.focus();}
+function closeOv(){$('ov').hidden=true;}
+
+/* ---------- End of the shift ---------- */
+function endShift(){const late=Math.max(0,G.t-END),done=G.jobs.filter(j=>j.t1).length;
+  if(!G.crit&&done===G.jobs.length){if(G.t<END)points(Math.round((END-G.t)*PTS.early),'Finished early');else if(late)points(Math.round(-late/2),'Overtime');}
+  const stars=G.crit?0:G.minor?1:G.calls>=G.callsMax?3:2;G.stars=stars;G.ended=true;
+  const key=G.mode==='daily'?'fd-best-'+G.date:'fd-best-practice',best=+ls(key)||0;if(G.mode!=='learn'&&G.score>best)ls(key,String(G.score));
+  if(G.mode==='daily'){ls('fd-done-'+G.date,'1');}
+  ov(`<h2>${G.crit?'Stood down':'End of shift'}</h2><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p>
+    <p class="score-big">${G.score}<small> points</small></p>
+    <ul class="fd-sum"><li>Jobs done safely: <b>${done} of ${G.jobs.length}</b></li><li>Good calls (queries and refusals): <b>${Math.floor(G.calls)} of ${G.callsMax}</b></li><li>Near misses: <b>${G.minor}</b> · dangerous occurrences: <b>${G.crit}</b></li><li>Clocked off at <b>${fmt(G.t)}</b></li>${best&&G.mode!=='learn'?`<li>Your best ${G.mode==='daily'?'today':'practice'}: <b>${Math.max(best,G.score)}</b></li>`:''}</ul>
+    <p class="fd-moral">${G.crit?'Every rule you broke today exists because someone was hurt. Try again: go slowly, check every label, and prove it dead every time.':stars===3?'Textbook. Safe, steady, and you said no when it mattered.':G.minor?'You got everyone home, but the slips count. Check labels before you operate, and prove dead before you earth.':'Safe all day. Next time, listen harder to Control: one or two of those instructions weren\'t right.'}</p>
+    <div class="go"><button type="button" class="btn" data-a="home">Start page</button><button type="button" class="btn primary" data-a="again">${G.mode==='daily'?'Practice shift':'Another shift'}</button></div>`);}
+
+/* ---------- The start page ---------- */
+let gm='daily';
+function showStart(){$('start').hidden=false;closeOv();const date=todayUK(),b=+ls('fd-best-'+date)||0,pb=+ls('fd-best-practice')||0;
+  $('gsDay').textContent=`Four jobs, the same for everyone on ${date.slice(8)}/${date.slice(5,7)}`;
+  $('gsBest').textContent=[b?`Today's best: ${b}`:'',pb?`Practice best: ${pb}`:''].filter(Boolean).join(' · ');
+  document.querySelectorAll('[data-gm]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.gm===gm)));}
+
+/* ---------- Taps ---------- */
+document.addEventListener('click',e=>{const t=e.target;
+  const gmB=t.closest('[data-gm]');if(gmB){gm=gmB.dataset.gm;showStart();return;}
+  if(t.closest('#gsGo')){startShift(gm);return;}if(t.closest('#gsLearn')){startShift('learn');return;}
+  if(t.closest('#quitBtn')){if(G&&!G.ended&&!confirmQuit())return;G=null;showStart();return;}
+  const r=t.closest('[data-r]');if(r){answer(r.dataset.r);return;}
+  const go=t.closest('[data-go]');if(go){G.showMap=false;drive(go.dataset.go);return;}
+  const pn=t.closest('[data-pn]');if(pn){G.sel=+pn.dataset.pn;render();return;}
+  const x=t.closest('[data-x]');if(x){act(x.dataset.x);return;}
+  const pv=t.closest('[data-pv]');if(pv){pvTap(pv.dataset.pv);return;}
+  const a=t.closest('[data-a]');if(!a)return;const A=a.dataset.a;
+  if(A==='map'){G.showMap=true;render();}else if(A==='back'){G.showMap=false;render();}
+  else if(A==='prove')prove();else if(A==='pvdone')pvDone();else if(A==='live')reportLive();
+  else if(A==='permit')permitBook();else if(A==='issue')issue(+a.dataset.p);else if(A==='cancel')cancelPermit(+a.dataset.p);
+  else if(A==='ovclose'){closeOv();G.pv=null;}
+  else if(A==='ovok'){closeOv();if(G.over)endShift();}
+  else if(A==='next'){closeOv();nextJob();}else if(A==='end'){closeOv();endShift();}
+  else if(A==='home'){closeOv();G=null;showStart();}else if(A==='again'){closeOv();startShift(G&&G.mode==='practice'?'practice':'practice');}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-go],[data-pn]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+function confirmQuit(){return window.__FD_TEST||window.confirm('Leave this shift? It won\'t be saved.');}
+
+showStart();
+if(window.__FD_TEST)window.__fd={get G(){return G;},start:startShift,answer,drive,act,sel:n=>{G.sel=n;render();},prove,pvTap,pvDone,reportLive,permitBook,issue,cancelPermit,needs:()=>needs(I()),ins:()=>I(),J:()=>J(),next:nextJob,end:endShift,driveMin,SITES};
+})();
+</script>
+<script>if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>
+</body>
+</html>

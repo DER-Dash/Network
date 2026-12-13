@@ -203,6 +203,8 @@ exec(compile(open(os.path.join(HERE,'gatekeeper','build.py'),encoding='utf-8').r
 
 # ---- Watt Plan: the outage planning game, its own page at /wattplan/ (sources in src/wattplan) ----
 exec(compile(open(os.path.join(HERE,'wattplan','build.py'),encoding='utf-8').read(),os.path.join(HERE,'wattplan','build.py'),'exec'),{'__file__':os.path.join(HERE,'wattplan','build.py'),'__name__':'wp_build'})
+# ---- Field Day: you're the crew, its own page at /field-day/ (sources in src/fieldday) ----
+exec(compile(open(os.path.join(HERE,'fieldday','build.py'),encoding='utf-8').read(),os.path.join(HERE,'fieldday','build.py'),'exec'),{'__file__':os.path.join(HERE,'fieldday','build.py'),'__name__':'wp_build'})
 
 # ---- Storm Day, exhibition edition: its own page at /storm/ (sources in src/storm) ----
 exec(compile(open(os.path.join(HERE,'storm','build.py'),encoding='utf-8').read(),os.path.join(HERE,'storm','build.py'),'exec'),{'__file__':os.path.join(HERE,'storm','build.py'),'__name__':'storm_build'})
