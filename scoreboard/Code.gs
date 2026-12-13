@@ -1,5 +1,7 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 34: Field Day ('fd'), the crew game. Today's shift only ('fd-daily-YYYY-MM-DD', the seed checked here) on a
+ *   'Field Day scores' tab; the board shows each player's best. GET ?game=fd&mode=fd-daily-YYYY-MM-DD. See fdPost_.
  * Version 33: Watt Plan ('wp'), the outage planning game. Scores on a 'Watt Plan scores' tab: mode 'wp-free' (a five-year
  *   career, the sum of five yearly report cards x 20) or 'wp-daily-YYYY-MM-DD' (today's plan: one report card x 100, the
  *   seed checked here). Career saves go in two new Careers columns (J, K) under the same name and PIN. See wpPost_.
@@ -79,7 +81,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 33;
+const VERSION = 34;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -794,6 +796,11 @@ function doGet(e) {
     if (DAYS.indexOf(day) < 0 || !(mode === 'gn-free' || /^gn-daily-\d{4}-\d{2}-\d{2}$/.test(mode))) return json_({ ok: false, error: 'mode' });
     return json_({ ok: true, version: VERSION, scores: gnBoard_(gnRows_(day, mode)).slice(0, 50) });
   }
+  if (p.game === 'fd') {
+    const mode = String(p.mode || '');
+    if (!fdModeOk_(mode)) return json_({ ok: false, error: 'mode' });
+    return json_({ ok: true, version: VERSION, scores: fdBoard_(fdRows_(mode)).slice(0, 50) });
+  }
   if (p.game === 'wp') {
     const mode = String(p.mode || 'wp-free');
     if (!/^wp-(free|daily-\d{4}-\d{2}-\d{2})$/.test(mode)) return json_({ ok: false, error: 'mode' });
@@ -993,6 +1000,57 @@ function sendTestFeedbackEmail() {
   MailApp.sendEmail(feedbackTo_(), 'Losing Control feedback: test', 'Feedback emails from the games will arrive like this.');
 }
 
+/* ---------- Field Day ('fd', version 34): the crew game ----------
+ * Today's shift only: four jobs, the same for everyone on the day (the seed is checked). The score is points won in the
+ * game: 100 a job done safely, 60 to 80 a good call, 2 a minute for finishing before 16:00, less 80 a near miss and 300 a
+ * dangerous occurrence. It can't be replayed here, so the checks are on what's possible: the score can't beat the jobs
+ * and calls it claims, and the stars must match the near misses and dangerous occurrences.
+ */
+const FD_SHEET_NAME = 'Field Day scores';
+const FD_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Stars', 'Jobs done', 'Good calls', 'Near misses',
+  'Dangerous occurrences', 'Clocked off', 'Seed'];
+const fdDaySeed_ = day => gkHash_('fd|' + day);
+function fdModeOk_(mode) {
+  const m = /^fd-daily-(\d{4})-(\d{2})-(\d{2})$/.exec(mode);
+  if (!m) return false;
+  return Math.abs(Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) < 2.5 * 86400000;
+}
+function fdSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(FD_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(FD_SHEET_NAME);
+    sh.appendRow(FD_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, FD_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+function fdRows_(mode) {
+  const sh = fdSheet_();
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, FD_HEADERS.length).getValues()
+    .filter(r => String(r[2]) === mode)
+    .map(r => ({ name: String(r[1]), score: Number(r[3]), stars: Number(r[4]), jobs: Number(r[5]),
+      at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]) }));
+}
+const fdBoard_ = rows => gkBoard_(rows);
+function fdPost_(d, name) {
+  const mode = String(d.mode || '');
+  if (!name || !fdModeOk_(mode) || Math.round(Number(d.seed)) !== fdDaySeed_(mode.slice(9))) return json_({ ok: false, error: 'Invalid score' });
+  const int = (v, lo, hi) => { const x = Number(v); return Number.isInteger(x) && x >= lo && x <= hi ? x : null; };
+  const score = int(d.score, -3000, 3000), stars = int(d.stars, 0, 3), jobs = int(d.jobs, 0, 4), calls = int(d.calls, 0, 4),
+    minor = int(d.minor, 0, 3), crit = int(d.crit, 0, 1), t = int(d.t, 480, 1440);
+  if ([score, stars, jobs, calls, minor, crit, t].some(x => x === null)) return json_({ ok: false, error: 'Invalid score' });
+  const most = jobs * 100 + calls * 80 + 40 + (jobs === 4 && !crit ? Math.max(0, 960 - t) * 2 : 0);
+  const starsOk = crit ? stars === 0 : minor ? stars === 1 : stars >= 2;
+  if (score > most || !starsOk) return json_({ ok: false, error: 'Invalid score' });
+  const hm = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  fdSheet_().appendRow([new Date(), name, mode, score, stars, jobs, calls, minor, crit, "'" + hm, Math.round(Number(d.seed))]);
+  const board = fdBoard_(fdRows_(mode)), i = board.findIndex(r => r.name.toLowerCase() === name.toLowerCase());
+  return json_({ ok: true, version: VERSION, name: name, score: score, best: board[i].score, rank: i + 1, total: board.length });
+}
+
 function doPost(e) {
   // co-op traffic is frequent and only touches keys with one writer each: no lock, so it never queues behind the sheet
   let d0 = null;
@@ -1020,6 +1078,7 @@ function doPost(e) {
     if (d.game === 'fl') return flPost_(d, name);
     if (d.game === 'gk') return gkPost_(d, name);
     if (d.game === 'wp') return wpPost_(d, name);
+    if (d.game === 'fd') return fdPost_(d, name);
     if (d.game === 'gn') return gnPost_(d, name);
     const game = d.game === 'cr' ? 'cr' : 'fc';
     const day = (game === 'cr' ? CR_DAYS : DAYS).indexOf(d.day) >= 0 ? d.day : null;

@@ -500,6 +500,10 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
 @media (prefers-reduced-motion:reduce){.m-ring,.m-van.drive{animation:none}.m-van.drive{transform:translate(var(--x1),var(--y1))}}
 @media (max-width:700px){.radio{position:static}.fd-msg{font-size:16px}.tool{flex:1;padding:8px 10px}}
 .fd-ctl-h span{display:inline-block;height:auto;min-height:0;font-size:12px}
+
+/* today's scoreboard */
+.fd-allb{background:none;border:0;padding:0;font:600 13px var(--f-body);color:inherit;text-decoration:underline;cursor:pointer}
+.ov .submit,#ovCard .submit{margin:12px 0}
 </style>
 </head>
 <body>
@@ -507,7 +511,7 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
   <div class="gs-in">
     <div class="gs-top">
       <a class="gs-logo" href="../" target="_top" aria-label="Watts Up games"><span class="gs-badge"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="6"/><path d="M57 18 L31 56 H47 L41 82 L69 44 H53 L60 18 Z" fill="#FFD23F"/></svg></span><span class="gs-wu">Watts <b>Up</b></span></a>
-      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines</span></a>
+      <a class="gs-all" href="../" target="_top"><b>All Watts Up games</b><span>Losing Control, Firm Capacity, Fault Lines, Watt Plan</span></a>
     </div>
     <div class="gs-grid">
       <div class="gs-l">
@@ -538,6 +542,7 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
           <li><i>3</i><span>Before any earth goes on: <b>prove dead</b>. Test the tester, test all three phases, test the tester again.</span></li>
           <li><i>4</i><span><b>Report back</b> when it's done. Safe and steady beats fast: one bad slip and you're sent home.</span></li>
         </ul>
+        <div class="gs-board"><h2><span>Today's shift</span><small><button type="button" class="link fd-allb" data-a="board">Full scoreboard</button></small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
         <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley and every place, person and company in this game are made up. Close to how GB distribution companies switch and issue permits under their safety rules, with some artistic licence: always follow your own company's rules.</p>
       </div>
     </div>
@@ -893,15 +898,59 @@ function endShift(){const late=Math.max(0,G.t-END),done=G.jobs.filter(j=>j.t1).l
   ov(`<h2>${G.crit?'Stood down':'End of shift'}</h2><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p>
     <p class="score-big">${G.score}<small> points</small></p>
     <ul class="fd-sum"><li>Jobs done safely: <b>${done} of ${G.jobs.length}</b></li><li>Good calls (queries and refusals): <b>${Math.floor(G.calls)} of ${G.callsMax}</b></li><li>Near misses: <b>${G.minor}</b> · dangerous occurrences: <b>${G.crit}</b></li><li>Clocked off at <b>${fmt(G.t)}</b></li>${best&&G.mode!=='learn'?`<li>Your best ${G.mode==='daily'?'today':'practice'}: <b>${Math.max(best,G.score)}</b></li>`:''}</ul>
-    <p class="fd-moral">${G.crit?'Every rule you broke today exists because someone was hurt. Try again: go slowly, check every label, and prove it dead every time.':stars===3?'Textbook. Safe, steady, and you said no when it mattered.':G.minor?'You got everyone home, but the slips count. Check labels before you operate, and prove dead before you earth.':'Safe all day. Next time, listen harder to Control: one or two of those instructions weren\'t right.'}</p>
+    ${G.mode==='daily'?submitBox():''}<p class="fd-moral">${G.crit?'Every rule you broke today exists because someone was hurt. Try again: go slowly, check every label, and prove it dead every time.':stars===3?'Textbook. Safe, steady, and you said no when it mattered.':G.minor?'You got everyone home, but the slips count. Check labels before you operate, and prove dead before you earth.':'Safe all day. Next time, listen harder to Control: one or two of those instructions weren\'t right.'}</p>
     <div class="go"><button type="button" class="btn" data-a="home">Start page</button><button type="button" class="btn primary" data-a="again">${G.mode==='daily'?'Practice shift':'Another shift'}</button></div>`);}
+
+
+/* ---------- Today's scoreboard (the Watts Up scoreboard, version 34) ---------- */
+const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
+const HOME_HOST='www.wattsupelectricity.co.uk',onHome=()=>location.hostname.endsWith('wattsupelectricity.co.uk');
+const net=(u,o)=>(window.__fdFetch||window.fetch)(u,o).then(r=>r.json());
+function getName(){try{return localStorage.getItem('fc-name')||'';}catch(e){return '';}}
+function saveName(n){try{localStorage.setItem('fc-name',n);}catch(e){}}
+const r13=s=>s.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
+const BAD_SUB=r13('shpx,fuvg,phag,jnax,gjng,obyybpx,onfgneq,ovgpu,avtt,snttbg,ergneq,juber,fyhg,chffl,anmv,uvgyre,zbgures,nffubyr,nefrubyr,qvyqb,wvmm,fcnfgvp,oryyraq,abapr,cnrqb,crqb').split(',');
+const BAD_TOK=r13('qvpx,pbpx,cevpx,nefr,nff,gvgf,gvg,cvff,penc,xabo,abo,encr,snt,cnxv,pbba,puvax,xvxr,genaal,fcnm,phz,cbea,frk,nany,cbb,gheq').split(',');
+function rude(n){const s=n.toLowerCase().replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const flat=s.replace(/[^a-z]/g,'').replace(/scunthorpe|snigger|shiitake|shitake|penistone/g,'');if(BAD_SUB.some(w=>flat.includes(w)))return true;
+  return s.split(/[^a-z]+/).some(t=>BAD_TOK.includes(t));}
+const dayMode=d=>'fd-daily-'+d,fmtDay=d=>`${+d.slice(8)}/${+d.slice(5,7)}`;
+const SB_ERR={name:'Please choose a different name.',site:`Scores can only be saved on the game's own website, ${HOME_HOST}.`};
+function submitBox(){const d=G.submitted;
+  return `<div class="submit"><label for="pName">Put your score on today's scoreboard</label><div class="sub-row"><input id="pName" maxlength="20" autocomplete="nickname" placeholder="e.g. Sparky Sue" value="${esc(getName())}" ${d?'disabled':''}>
+    <button type="button" class="btn primary" data-a="submit" ${d?'disabled':''}>${d?'Submitted':'Submit'}</button></div>
+    <p class="fine ${d?'ok':''}" id="subMsg">${d?`Submitted. You're #${d.rank} of ${d.total}.`:''}</p><p class="fine"><button type="button" class="link" data-a="board">See today's scoreboard</button></p></div>`;}
+async function submitScore(){const S=G,inp=$('pName'),btn=document.querySelector('[data-a="submit"]'),msg=(t,c)=>{const m=$('subMsg');if(m){m.textContent=t;m.className='fine '+(c||'');}};
+  if(!S||!inp||S.submitted)return;
+  const nm=inp.value.trim().replace(/\s+/g,' ').slice(0,20);if(nm.length<2||rude(nm)){msg('Please choose a different name: 2 to 20 letters or numbers, nothing rude.','err');inp.focus();return;}
+  saveName(nm);btn.disabled=true;msg('Sending…');
+  const body={game:'fd',site:location.hostname,name:nm,mode:dayMode(S.date),seed:S.seed,score:S.score,stars:S.stars,jobs:S.jobs.filter(j=>j.t1).length,
+    calls:Math.min(4,Math.ceil(S.calls)),minor:Math.min(3,S.minor),crit:Math.min(1,S.crit),t:Math.round(S.t)};
+  try{const j=await net(SCORE_URL,{method:'POST',body:JSON.stringify(body)});
+    if(!j.ok){btn.disabled=false;msg(SB_ERR[j.error]||(!(j.version>=34)?'The Field Day scoreboard isn\'t switched on yet, so this score wasn\'t saved.':'The scoreboard didn\'t accept that score.'),'err');return;}
+    S.submitted={rank:j.rank,total:j.total};inp.disabled=true;btn.textContent='Submitted';msg(`Submitted. You're #${j.rank} of ${j.total}${j.best>j.score?` (your best today is ${j.best})`:''}.`,'ok');}
+  catch(e){btn.disabled=false;msg(`Couldn't reach the scoreboard, so your score wasn't saved.${onHome()?' Try again.':` It works on the game's own website, ${HOME_HOST}.`}`,'err');}}
+const boardRows=(sc,n)=>sc.slice(0,n);
+async function startBoard(){const el=$('gsBoard');if(!el)return;const d=todayUK();el.innerHTML='<li class="gs-none">Loading…</li>';
+  try{const j=await net(SCORE_URL+'?game=fd&mode='+dayMode(d));if(!$('gsBoard'))return;
+    if(!j.ok||!(j.version>=34)){el.innerHTML='<li class="gs-none">The scoreboard is coming soon.</li>';return;}
+    el.innerHTML=j.scores.length?boardRows(j.scores,5).map((x,i)=>`<li><i>${i+1}</i><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span><span class="gr">${'★'.repeat(x.stars||0)}</span></li>`).join(''):'<li class="gs-none">No scores yet today. Be the first.</li>';}
+  catch(e){el.innerHTML=`<li class="gs-none">${onHome()?"Couldn't reach the scoreboard just now.":`The scoreboard works on the game's own website, ${HOME_HOST}.`}</li>`;}}
+let boardBack=null;
+async function showBoard(){const d=G&&G.mode==='daily'?G.date:todayUK(),me=getName();boardBack=G&&G.ended?$('ovCard').innerHTML:null;
+  ov(`<h2>Today's scoreboard</h2><p class="fine">Today's shift, ${fmtDay(d)}: the same four jobs for everyone. Each player's best.</p><div id="boardBody"><p class="fine">Loading…</p></div>
+    <div class="go"><button type="button" class="btn primary" data-a="boardclose">${boardBack?'Back':'Close'}</button></div>`);
+  try{const j=await net(SCORE_URL+'?game=fd&mode='+dayMode(d));if(!$('boardBody'))return;
+    if(!j.ok||!(j.version>=34)){$('boardBody').innerHTML='<p class="fine">The Field Day scoreboard is coming soon.</p>';return;}
+    $('boardBody').innerHTML=j.scores.length?`<table class="board-t"><tr><th>#</th><th>Name</th><th>Score</th><th>Stars</th></tr>${j.scores.map((x,i)=>`<tr class="${me&&x.name.toLowerCase()===me.toLowerCase()?'me':''}"><td>${i+1}</td><td class="nm">${esc(x.name)}</td><td>${x.score}</td><td>${'★'.repeat(x.stars||0)}</td></tr>`).join('')}</table>`:'<p class="fine">No scores yet today. Be the first.</p>';}
+  catch(e){if($('boardBody'))$('boardBody').innerHTML=`<p class="fine">Couldn't reach the scoreboard. ${onHome()?'Check your connection and try again.':`It works on the game's own website, ${HOME_HOST}.`}</p>`;}}
 
 /* ---------- The start page ---------- */
 let gm='daily';
 function showStart(){$('start').hidden=false;closeOv();const date=todayUK(),b=+ls('fd-best-'+date)||0,pb=+ls('fd-best-practice')||0;
   $('gsDay').textContent=`Four jobs, the same for everyone on ${date.slice(8)}/${date.slice(5,7)}`;
   $('gsBest').textContent=[b?`Today's best: ${b}`:'',pb?`Practice best: ${pb}`:''].filter(Boolean).join(' · ');
-  document.querySelectorAll('[data-gm]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.gm===gm)));}
+  document.querySelectorAll('[data-gm]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.gm===gm)));startBoard();}
 
 /* ---------- Taps ---------- */
 document.addEventListener('click',e=>{const t=e.target;
@@ -920,6 +969,8 @@ document.addEventListener('click',e=>{const t=e.target;
   else if(A==='ovclose'){closeOv();G.pv=null;}
   else if(A==='ovok'){closeOv();if(G.over)endShift();}
   else if(A==='next'){closeOv();nextJob();}else if(A==='end'){closeOv();endShift();}
+  else if(A==='submit')submitScore();else if(A==='board')showBoard();
+  else if(A==='boardclose'){if(boardBack){$('ovCard').innerHTML=boardBack;boardBack=null;const S=G&&G.submitted,i=$('pName');if(S&&i){i.disabled=true;}}else closeOv();}
   else if(A==='home'){closeOv();G=null;showStart();}else if(A==='again'){closeOv();startShift(G&&G.mode==='practice'?'practice':'practice');}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-go],[data-pn]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 function confirmQuit(){return window.__FD_TEST||window.confirm('Leave this shift? It won\'t be saved.');}

@@ -98,4 +98,21 @@ function careful(P,opts={}){const {F,doc}=P;let guard=0;
   ok(F.G.ended&&F.G.minor===3&&/Stood down|End of shift/.test(P.doc.getElementById('ovCard').textContent),'three near misses and the shift is over');}
  // the start page remembers today's best
  {const P=page();P.F.start('daily');careful(P);const s=P.F.G.score;click(P.doc,'#ovCard [data-a="home"]');ok(new RegExp("Today's best: "+s).test(P.doc.getElementById('gsBest').textContent),'today\'s best on the start page: '+s);}
+ // today's scoreboard: the start page lists the top five, the end of today's shift posts a score the server would accept
+ await (async()=>{const P=page(),w=P.w,posts=[];const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
+  w.__fdFetch=(u,o)=>{if(o&&o.method==='POST'){posts.push(JSON.parse(o.body));return Promise.resolve({json:()=>({ok:true,version:34,score:1,best:1,rank:2,total:7})});}
+    ok(u.includes('game=fd&mode=fd-daily-'+day),'the board asks for today\'s shift');return Promise.resolve({json:()=>({ok:true,version:34,scores:[{name:'Sparky Sue',score:900,stars:3},{name:'Volt <b>',score:700,stars:2}]})});};
+  P.F.start('daily');careful(P);ok(P.doc.getElementById('pName'),'the end of today\'s shift offers the scoreboard');
+  P.doc.getElementById('pName').value='Test Crew';click(P.doc,'#ovCard [data-a="submit"]');await new Promise(r=>setTimeout(r,20));
+  const b=posts[0]||{};ok(b.game==='fd'&&b.mode==='fd-daily-'+day&&b.name==='Test Crew','the score is posted for today');
+  const seed=(s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;})('fd|'+day);
+  const most=b.jobs*100+b.calls*80+40+(b.jobs===4&&!b.crit?Math.max(0,960-b.t)*2:0),starsOk=b.crit?b.stars===0:b.minor?b.stars===1:b.stars>=2;
+  ok(b.seed===seed&&b.score<=most&&starsOk&&b.jobs===4&&Number.isInteger(b.calls),'the server\'s checks would accept it: '+b.score+' of at most '+most);
+  ok(/#2 of 7/.test(P.doc.getElementById('subMsg').textContent),'it shows your place');
+  click(P.doc,'#ovCard [data-a="board"]');await new Promise(r=>setTimeout(r,20));ok(/Sparky Sue/.test(P.doc.getElementById('boardBody').textContent)&&!P.doc.querySelector('#boardBody b'),'the full board lists names safely');
+  click(P.doc,'#ovCard [data-a="boardclose"]');ok(P.doc.querySelector('#ovCard [data-a="submit"]').disabled,'back to the shift summary, already submitted');
+  click(P.doc,'#ovCard [data-a="home"]');await new Promise(r=>setTimeout(r,20));ok(P.doc.querySelectorAll('#gsBoard li').length===2&&/Sparky Sue/.test(P.doc.getElementById('gsBoard').textContent),'the start page shows today\'s top scores');
+  // practice shifts don't go on the board
+  P.F.start('practice');careful(P);ok(!P.doc.getElementById('pName'),'practice shifts have no scoreboard');
+  ok(!P.errs.length,'no script errors: '+P.errs.join(' | '));})();
  console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exit(fails?1:0);})();
