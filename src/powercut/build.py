@@ -30,7 +30,7 @@ LIVE_META=f'''<meta name="robots" content="noindex">
 <meta name="description" content="Power Cut: a storm hits Valley Primary's 11 kV network. Find the fault, isolate it, backfeed from the next feeder and send a crew. A Watts Up game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
-<meta property="og:title" content="Losing Control · Power Cut">
+<meta property="og:title" content="Voltage Valley · Power Cut">
 <meta property="og:description" content="Get the lights back on: find the fault, isolate it, backfeed and repair.">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-image.png">

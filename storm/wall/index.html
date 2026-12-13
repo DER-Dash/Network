@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Losing Control · Live wall</title>
+<title>Voltage Valley · Live wall</title>
 <meta name="theme-color" content="#0B1F3A">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://www.wattsupelectricity.co.uk/storm/wall/">
@@ -132,6 +132,8 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .hw li{margin:0 0 14px}.hw li b{color:var(--zap)}
 .hw-qr{grid-column:2;grid-row:1/4;align-self:end;width:210px;height:210px;background:#fff;border-radius:12px;padding:10px}
 .hw-qr svg{width:100%;height:100%;display:block}
+.att-how.one{grid-template-columns:minmax(0,1100px);justify-content:center}
+.lb[hidden],.hw[hidden]{display:none}
 .att-day{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
 .att-lb{display:flex;flex-direction:column;gap:16px}
 /* today's totals */
@@ -203,6 +205,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 .menu button{text-align:left;font:700 20px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:12px 14px;border:0;background:var(--navy-2);color:#fff}
 .menu button small{display:block;font:500 14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--navy-muted)}
 .menu button:hover{background:#2a3d5e}
+.menu button[aria-current="true"]{box-shadow:inset 4px 0 0 var(--zap)}
 .qg{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--zap);background:none;border:1px solid var(--navy-line);border-radius:6px;padding:3px 8px;margin-top:4px}
 /* tiles for Power Cut and the generation shifts */
 .chart.netc{height:auto;aspect-ratio:1000/752;min-height:0}
@@ -302,10 +305,14 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 <div class="wall">
   <header class="bar">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
-      <div><p class="co">Watts Up Electricity Distribution</p><h1>Losing Control · <span>Live</span><span class="live"><i></i>On air</span></h1></div></div>
+      <div><p class="co">Watts Up Electricity Distribution</p><h1>Voltage Valley · <span id="hGame">Live</span><span class="live"><i></i>On air</span></h1></div></div>
     <div class="join"><div class="qr" id="qr"></div><p><b id="joinB">Play on your phone</b><span id="joinP">Scan, and your game appears up here.</span><br><button class="qg" id="qrBtn" type="button" title="Which game the code opens">Code opens: Storm Day</button></p>
       <div class="room"><small>Wall code</small><b id="roomCode">----</b></div></div>
     <div class="ctl">
+      <div class="pick"><button class="btn" id="gameBtn" type="button" aria-haspopup="true" title="Which game this wall is for">Both games ▾</button>
+        <div class="menu" id="gameMenu" hidden><button type="button" data-f="se">Storm Day<small>Flexibility: only Storm Day's scores, demo and code</small></button>
+          <button type="button" data-f="pc">Power Cut<small>Switching: only Power Cut's scores, demo and code</small></button>
+          <button type="button" data-f="all">Both games<small>Storm Day and Power Cut side by side</small></button></div></div>
       <div class="pick"><button class="btn pri" id="openBtn" type="button" aria-haspopup="true">Start a race ▾</button>
         <div class="menu" id="raceMenu" hidden><button type="button" data-g="se">Storm Day race<small>Same storm, same start: who keeps it greenest?</small></button>
           <button type="button" data-g="pc">Power Cut race<small>Same faults, same start: who keeps most homes on?</small></button>
@@ -3017,7 +3024,7 @@ return{FEEDERS,PRIO,COLS,make,step,act,view,draw,hint,bot,score,grade,supPct,fmt
 
 </script>
 <script>
-/*! Losing Control live wall. © 2026 Steve Backhouse. All rights reserved. */
+/*! Voltage Valley live wall. © 2026 Steve Backhouse. All rights reserved. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -3035,11 +3042,19 @@ let ROOM=(Q.get('room')||'').toUpperCase();
 if(!/^[A-Z]{4}$/.test(ROOM)){try{ROOM=localStorage.getItem('lc-storm-wall')||'';}catch(e){}}
 if(!/^[A-Z]{4}$/.test(ROOM)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';ROOM=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');}
 try{localStorage.setItem('lc-storm-wall',ROOM);}catch(e){}
-try{history.replaceState(null,'',location.pathname+'?room='+ROOM);}catch(e){}
+// which game this wall is for: Storm Day ('se'), Power Cut ('pc') or both ('all'); from ?game= or kept from last time.
+// A single game means only its tiles, today's top 10, demo, how-to and code; the race menu offers only its races.
+const GNAME={se:'Storm Day',pc:'Power Cut'};
+let FOCUS=(Q.get('game')||'').toLowerCase();
+if(!/^(se|pc|all)$/.test(FOCUS)){try{FOCUS=localStorage.getItem('lc-wall-game')||'';}catch(e){}}
+if(!/^(se|pc|all)$/.test(FOCUS))FOCUS='all';
+const wantG=g=>FOCUS==='all'||g===FOCUS;
+function setAddr(){try{history.replaceState(null,'',location.pathname+'?room='+ROOM+(FOCUS==='all'?'':'&game='+FOCUS));}catch(e){}}
+setAddr();
 $('roomCode').textContent=ROOM;
 // the code on the wall opens Storm Day or Power Cut (the button under it swaps; a race or team game picks its own)
-let qrPick=(Q.get('game')==='pc'?'pc':'')||(()=>{try{return localStorage.getItem('lc-wall-qr')||'se';}catch(e){return'se';}})(),qrNow='';
-function setQR(){const g=(race.state==='open'||raceOn())&&race.g&&race.g!=='se'?'pc':(race.state==='open'||raceOn())?'se':qrPick;if(g===qrNow)return;qrNow=g;
+let qrPick=(()=>{try{return localStorage.getItem('lc-wall-qr')||'se';}catch(e){return'se';}})(),qrNow='';
+function setQR(){const g=(race.state==='open'||raceOn())&&race.g&&race.g!=='se'?'pc':(race.state==='open'||raceOn())?'se':FOCUS!=='all'?FOCUS:qrPick;$('qrBtn').hidden=FOCUS!=='all';if(g===qrNow)return;qrNow=g;
   const url=GAME_URL[g]+'?room='+ROOM;try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('qr').title=url;}catch(e){}
   $('qrBtn').textContent='Code opens: '+(g==='pc'?'Power Cut':'Storm Day');$('joinP').textContent=race.g==='coop'&&race.state==='open'?'Scan to join the team game.':'Scan, and your game appears up here.';}
 $('qrBtn').addEventListener('click',()=>{qrPick=qrPick==='pc'?'se':'pc';try{localStorage.setItem('lc-wall-qr',qrPick);}catch(e){}qrNow='';setQR();});
@@ -3055,7 +3070,7 @@ async function raceDo(action,g){try{const j=await fetchJ(SB(Q),{method:'POST',bo
 
 // which players to show: this race's (while a race is on), otherwise everyone recent
 function shown(){const now=Date.now()+srvOff,racing=raceOn();
-  let ps=players.filter(p=>{const age=now-p.seen;if(p.g==='coop')return false;
+  let ps=players.filter(p=>{const age=now-p.seen;if(p.g==='coop')return false;if(!racing&&FOCUS!=='all'&&(p.g||'se')!==FOCUS)return false;
     if(racing)return p.race===race.seq&&(p.state!=='ready'||age<20000);
     if(p.state==='ready')return race.state==='open'&&p.race===race.seq&&age<20000;
     return age<KEEP;});
@@ -3215,8 +3230,10 @@ function tick(){if(raceOn()&&race.at){const left=race.at-srvOff-Date.now();
     else $('cdOv').hidden=true;}else $('cdOv').hidden=true;
   requestAnimationFrame(tick);}
 
-$('openBtn').addEventListener('click',e=>{e.stopPropagation();$('raceMenu').hidden=!$('raceMenu').hidden;});
-document.addEventListener('click',e=>{if(!e.target.closest('.pick'))$('raceMenu').hidden=true;});
+$('openBtn').addEventListener('click',e=>{e.stopPropagation();$('gameMenu').hidden=true;$('raceMenu').hidden=!$('raceMenu').hidden;});
+document.addEventListener('click',e=>{const pk=e.target.closest('.pick');['raceMenu','gameMenu'].forEach(id=>{if(!pk||!pk.contains($(id)))$(id).hidden=true;});});
+$('gameBtn').addEventListener('click',e=>{e.stopPropagation();$('raceMenu').hidden=true;$('gameMenu').hidden=!$('gameMenu').hidden;});
+$('gameMenu').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;$('gameMenu').hidden=true;setFocus(b.dataset.f);});
 $('raceMenu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('raceMenu').hidden=true;$('resOv').hidden=true;$('coResOv').hidden=true;if(HOST)coopStop();raceDo('open',b.dataset.g);});
 $('goBtn').addEventListener('click',()=>raceDo('go'));
 $('endBtn').addEventListener('click',()=>{if(HOST){if(!confirm('End the team game now?'))return;HOST.S.t=HOST.S.end;}
@@ -3231,7 +3248,7 @@ $('fsBtn').addEventListener('click',fsToggle);
 document.addEventListener('fullscreenchange',fsState);document.addEventListener('webkitfullscreenchange',fsState);
 document.addEventListener('dblclick',e=>{if(!e.target.closest('button'))fsToggle();});
 let mvT=null;document.addEventListener('mousemove',()=>{document.body.classList.add('moved');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('moved'),3000);});
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r')raceDo('open','se');else if(k==='p')raceDo('open','pc');else if(k==='t')raceDo('open','coop');else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f'){fsToggle();return;}if(k==='r'&&wantG('se'))raceDo('open','se');else if(k==='p'&&wantG('pc'))raceDo('open','pc');else if(k==='t'&&wantG('pc'))raceDo('open','coop');else if(k==='g'&&race.state==='open')raceDo('go');else if(k==='e')$('endBtn').hidden||$('endBtn').click();});
 /* ---------- Today's leaderboards, when there's room ----------
  * With up to four games on the wall (or none), a column on the right shows today's top 10 for Storm Day and Power Cut,
  * from the scoreboard. New scores (posted in the last two minutes) glow. Narrow screens show it only with two or fewer. */
@@ -3268,7 +3285,7 @@ function commentary(ps){const racing=raceOn();
       else if(p.zone==='ok'&&(was.zone==='warn'||was.zone==='alarm'))say(p.g==='pc'?`${nm} has everyone back on.`:`${nm} is back in the green.`,p.id);
       else if(p.g==='pc'&&p.zone==='warn'&&was.zone==='ok')say(`${nm} has customers off. Find that fault!`,p.id);}});
   if(racing){const lead=ps.filter(p=>p.state!=='ready').sort((a,b)=>b.score-a.score)[0];if(lead&&lead.id!==commentary.lead&&lead.score>0){if(commentary.lead)say(`${lead.name} takes the lead!`,'race');commentary.lead=lead.id;}}else commentary.lead=null;}
-function topScores(){['se','pc'].forEach(g=>{const top=(LB[g]||[])[0];if(!top)return;if(prevTop[g]&&prevTop[g]!==top.id)say(`New top score on ${g==='se'?'Storm Day':'Power Cut'}: ${top.name} with ${nf(top.score)}!`);prevTop[g]=top.id;});}
+function topScores(){['se','pc'].filter(wantG).forEach(g=>{const top=(LB[g]||[])[0];if(!top)return;if(prevTop[g]&&prevTop[g]!==top.id)say(`New top score on ${g==='se'?'Storm Day':'Power Cut'}: ${top.name} with ${nf(top.score)}!`);prevTop[g]=top.id;});}
 setInterval(()=>{const n0=TK.length;TK=TK.filter(x=>Date.now()-x.t<x.ttl);if(!TK.length){$('ticker').hidden=true;return;}
   if(TK.length<n0&&!TK[tkI])tkShow(TK.length-1);
   if(Date.now()-tkShown>6000&&TK.length>1)tkShow((tkI+1)%TK.length);},1000);
@@ -3280,15 +3297,15 @@ let dayOk=null;
 async function fetchDay(){dayAt=Date.now();try{const j=await fetchJ(SB(Q)+'?game=day&day='+todayKey());dayOk=!!(j&&j.ok&&j.stats);if(dayOk)DAY=j.stats;drawDay();
   if(!dayOk&&attOn&&ATT[attI][0]==='attDay')attPanel(0);}catch(e){}}
 function dayHtml(){const d=DAY;if(!d)return'<h2>Today at the stand</h2><p class="sub">Loading… (needs scoreboard version 31)</p>';
-  const games=d.se.games+d.pc.games,fl=d.se.secure+d.se.dynamic;
+  const games=(wantG('se')?d.se.games:0)+(wantG('pc')?d.pc.games:0),fl=d.se.secure+d.se.dynamic;
   const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   return`<h2>Today at the stand</h2><p class="sub">${dt}</p><div class="nums">
     <div class="n tot"><b>${nf(games)}</b><span>Games played</span></div>
-    <div class="n"><b>${nf(fl)}</b><span>MWh of flexibility called</span></div>
+    ${wantG('se')?`<div class="n"><b>${nf(fl)}</b><span>MWh of flexibility called</span></div>
     <div class="n"><b>£${nf(d.se.cost)}</b><span>Paid to flexibility providers</span></div>
-    <div class="n"><b>${d.se.games?d.se.firm+'%':'–'}</b><span>Storm Day: average time in the firm zone</span></div>
-    <div class="n"><b>${d.pc.games?d.pc.pct+'%':'–'}</b><span>Power Cut: average homes kept on</span></div></div>
-    <p class="best">${d.best.se?`Storm Day best: <b>${esc(d.best.se.name)}</b> with ${nf(d.best.se.score)}`:'No Storm Day scores yet'}<br>${d.best.pc?`Power Cut best: <b>${esc(d.best.pc.name)}</b> with ${nf(d.best.pc.score)}`:'No Power Cut scores yet'}</p>`;}
+    <div class="n"${FOCUS==='se'?' style="grid-column:1/-1"':''}><b>${d.se.games?d.se.firm+'%':'–'}</b><span>Storm Day: average time in the firm zone</span></div>`:''}
+    ${wantG('pc')?`<div class="n"${FOCUS==='pc'?' style="grid-column:1/-1"':''}><b>${d.pc.games?d.pc.pct+'%':'–'}</b><span>Power Cut: average homes kept on</span></div>`:''}</div>
+    <p class="best">${[wantG('se')?(d.best.se?`Storm Day best: <b>${esc(d.best.se.name)}</b> with ${nf(d.best.se.score)}`:'No Storm Day scores yet'):'',wantG('pc')?(d.best.pc?`Power Cut best: <b>${esc(d.best.pc.name)}</b> with ${nf(d.best.pc.score)}`:'No Power Cut scores yet'):''].filter(Boolean).join('<br>')}</p>`;}
 function drawDay(){$('dayBox').innerHTML=dayHtml();$('attDayBox').innerHTML=dayHtml();}
 $('dayBtn').addEventListener('click',()=>{$('dayOv').hidden=false;drawDay();fetchDay();});
 $('dayOv').addEventListener('click',()=>{$('dayOv').hidden=true;});
@@ -3300,12 +3317,12 @@ $('dayOv').addEventListener('click',()=>{$('dayOv').hidden=true;});
 const ATT=[['attDemo',50],['attHow',18],['attDay',22]];let attOn=false,attI=0,attAt=0,idleSince=Date.now(),demoG='pc';
 const demoUrl=g=>location.protocol==='file:'?(g==='pc'?'power-cut-exhibition.html':'storm-day-exhibition.html')+'?autodemo':(g==='pc'?'../../powercut/':'../')+'?autodemo';
 function qrInto(id,g){try{const q=qrcode(0,'M');q.addData(GAME_URL[g]+'?room='+ROOM);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){}}
-function attPanel(i){if(ATT[i][0]==='attDay'&&(!DAY||!(DAY.se.games+DAY.pc.games)))i=0;// no games yet, or a scoreboard older than v31: skip to the demo
+function attPanel(i){if(ATT[i][0]==='attDay'&&(!DAY||!((wantG('se')?DAY.se.games:0)+(wantG('pc')?DAY.pc.games:0))))i=0;// no games yet, or a scoreboard older than v31: skip to the demo
   attI=i;attAt=Date.now();ATT.forEach(([id])=>{$(id).hidden=true;});const id=ATT[i][0];$(id).hidden=false;
   const fr=$('attFrame');fr.innerHTML='';
-  if(id==='attDemo'){demoG=demoG==='pc'?'se':'pc';$('attDemoH').textContent=demoG==='pc'?'Power Cut':'Storm Day';const f=document.createElement('iframe');f.src=demoUrl(demoG);f.title='Demo';f.setAttribute('tabindex','-1');fr.appendChild(f);fitDemo();}
+  if(id==='attDemo'){demoG=FOCUS!=='all'?FOCUS:demoG==='pc'?'se':'pc';$('attDemoH').textContent=demoG==='pc'?'Power Cut':'Storm Day';const f=document.createElement('iframe');f.src=demoUrl(demoG);f.title='Demo';f.setAttribute('tabindex','-1');fr.appendChild(f);fitDemo();}
   if(id==='attHow'){qrInto('hwQrSe','se');qrInto('hwQrPc','pc');}
-  if(id==='attDay'){drawDay();fetchDay();$('attLb').innerHTML=`<section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol>${$('lbSe').innerHTML}</ol></section><section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol>${$('lbPc').innerHTML}</ol></section>`;}}
+  if(id==='attDay'){drawDay();fetchDay();$('attLb').innerHTML=(wantG('se')?`<section class="lb se"><h2><span>Storm Day</span><small>Today's top 10</small></h2><ol>${$('lbSe').innerHTML}</ol></section>`:'')+(wantG('pc')?`<section class="lb pc"><h2><span>Power Cut</span><small>Today's top 10</small></h2><ol>${$('lbPc').innerHTML}</ol></section>`:'');}}
 function fitDemo(){const fr=$('attFrame'),f=fr.querySelector('iframe');if(!f)return;const w=fr.clientWidth,h=fr.clientHeight,k=Math.min(w/1920,h/1080);
   f.style.transform=`translate(${(w-1920*k)/2}px,${(h-1080*k)/2}px) scale(${k})`;}
 addEventListener('resize',fitDemo);
@@ -3318,8 +3335,18 @@ setInterval(()=>{const idle=!HOST&&race.state!=='open'&&!raceOn()&&shown().lengt
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='a'){if(attOn)attStop();else attStart();}if(k==='d')$('dayBtn').click();if(k==='escape')$('dayOv').hidden=true;});
 setInterval(()=>{if(attOn||!$('dayOv').hidden)if(Date.now()-dayAt>60000)fetchDay();},5000);
 
+function applyFocus(){const one=FOCUS!=='all';
+  $('gameBtn').textContent=(one?GNAME[FOCUS]:'Both games')+' ▾';$('hGame').textContent=one?GNAME[FOCUS]:'Live';
+  document.title='Voltage Valley · '+(one?GNAME[FOCUS]+' · ':'')+'Live wall';
+  $('raceMenu').querySelectorAll('[data-g]').forEach(b=>{b.hidden=!wantG(b.dataset.g==='coop'?'pc':b.dataset.g);});
+  document.querySelectorAll('#boards .lb,#attHow .hw').forEach(el=>{el.hidden=!wantG(el.classList.contains('pc')?'pc':'se');});
+  $('attHow').classList.toggle('one',one);
+  $('gameMenu').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-current',b.dataset.f===FOCUS?'true':'false'));}
+function setFocus(f){if(!/^(se|pc|all)$/.test(f))return;FOCUS=f;try{localStorage.setItem('lc-wall-game',f);}catch(e){}setAddr();applyFocus();
+  qrNow='';Object.keys(prevP).forEach(k=>delete prevP[k]);TK=[];$('ticker').hidden=true;drawBoards();drawDay();render();if(attOn)attPanel(0);}
+applyFocus();
 render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);requestAnimationFrame(coLoop);
-window.__wall={get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
+window.__wall={setFocus,get focus(){return FOCUS;},get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
 window.__wall.att=i=>{attStart();attPanel(i);};
 })();
 </script>

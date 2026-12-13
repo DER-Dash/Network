@@ -26,7 +26,7 @@ LIVE_META=f'''<meta name="robots" content="noindex">
 <meta name="description" content="Storm Day: keep Voltage Valley inside its firm capacity through a storm, using batteries, a gas engine, demand response and curtailment. A Watts Up game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
-<meta property="og:title" content="Losing Control · Storm Day">
+<meta property="og:title" content="Voltage Valley · Storm Day">
 <meta property="og:description" content="Keep it in the green: run Voltage Valley through a storm with flexibility.">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="https://www.wattsupelectricity.co.uk/og-image.png">

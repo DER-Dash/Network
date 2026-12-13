@@ -107,5 +107,5 @@ hospital and care home after their grace time), plus 500 for finishing back to n
 
 Same flow as Storm Day: attract screen, demo, today's board (scoreboard game `pc`, version 30), and wall linking with
 `?room=`. The live wall (`storm/wall.html`) also runs **team games**: six feeders, three crews, each player a patch,
-the wall as the host (see `scoreboard/README.md`, version 30). `node tests/powercut.test.js` checks the engine and the
+the wall as the host (see `scoreboard/README.md`, version 30). The wall's game button (or `?game=se`, `?game=pc`, `?game=all`; kept on that screen) picks which game it's for: with one game it shows only that game's tiles, today's top 10, totals, demo, how-to, code and races. `node tests/powercut.test.js` checks the engine and the
 page; `node tests/powercut-scoreboard.test.js` the scoreboard.
