@@ -154,13 +154,27 @@ function badReview(F){const out=[];F.G.jobs.forEach((j,n)=>{F.align(j.book,j.act
  {const P=page();P.F.start('learn');const F=P.F,j=F.J();F.answer('do');F.drive(j.p);F.answer('do');F.sel(j.i+1);F.act('open');F.act('danger');F.act('lock');F.answer('report');
   const r=F.align(j.book,j.acts);ok(r.some(x=>x.k==='miss')&&r.some(x=>x.k==='extra'),'the review spots the Danger notice going on before the lock');}
 
+ // ---- the start page's cards ----
+ {const P=page(),d=P.doc,n=()=>d.querySelectorAll('#gsCards .fd-card').length;
+  ok(n()===4&&/Today's four jobs/.test(d.getElementById('gsCardsH').textContent),'today\'s shift: a card for each of its four jobs');
+  const A=page();A.F.start('daily');ok([...d.querySelectorAll('#gsCards b')].map(b=>b.textContent).join()===A.F.G.jobs.map(j=>({iso:'Isolate and earth',rest:'Restore',nop:'Move an open point',fault:'Cable fault',ohl:'Overhead line',lv:'LV fuses',gen:'Mobile generator',hand:'Permit handover'})[j.type]).join(),'the cards match the shift');
+  ok(!/Say again|wrong/i.test(d.getElementById('gsCards').textContent),'and give nothing away');
+  click(d,'[data-gm="weekly"]');ok(n()===7,'this week: seven cards');
+  click(d,'[data-gm="career"]');ok(n()===10&&d.querySelectorAll('#gsCards .fd-card.locked').length===9,'the career: ten shifts, nine locked');
+  ok(/Start shift 1: First week/.test(d.getElementById('gsGoT').textContent),'the start button names the shift');
+  click(d,'[data-gm="practice"]');ok(n()===9,'practice: a mixed shift and the eight kinds of job');
+  click(d,'[data-gk="ohl"]');ok(/Practise: Overhead line/.test(d.getElementById('gsGoT').textContent),'choosing one');click(d,'#gsGo');
+  ok(P.F.G.jobs.length===1&&P.F.G.jobs[0].type==='ohl','starts one overhead line job');const G=careful(P);ok(G.ended&&!G.minor&&!G.crit,'done by the book');
+  click(d,'#ovCard [data-a="again"]');ok(P.F.G.jobs.length===1&&P.F.G.jobs[0].type==='ohl','"Another shift" gives another of the same');
+  ok(!P.errs.length,'no errors '+P.errs.slice(0,1));}
  // ---- the career: pass a shift to move up ----
  {const P=page();let n0=P.F.careerGet().n,all=true,why='';
   for(let n=0;n<10;n++){P.F.start('career');ok(P.F.G.cn===n,'career shift '+(n+1)+': '+P.F.CAREER[n].name)||0;const G=careful(P);
     if(!(G.pass&&P.F.careerGet().n===n+1)||badReview(P.F).length){all=false;why=`shift ${n+1}: ${verdict(G)} ${badReview(P.F).join(';')}`;break;}}
   ok(n0===0&&all,'all ten career shifts passed by the careful crew '+why);
   ok(/senior authorised person/.test(ovText(P)),'and the career ends a senior authorised person');
-  P.F.showStart();ok(/senior authorised person/i.test(P.doc.getElementById('gsCar').textContent),'the start page says so');}
+  P.F.showStart();ok(/senior authorised person/i.test(P.doc.getElementById('gsCar').textContent),'the start page says so');
+  P.F.setGm('career');ok(!P.doc.querySelectorAll('#gsCards .fd-card.locked').length,'every career card unlocked');click(P.doc,'[data-gc="2"]');click(P.doc,'#gsGo');ok(P.F.G.cn===2,'and any shift can be played again');}
  {const P=page();P.F.start('career');const F=P.F,j=F.J();F.answer('do');F.drive(j.p);F.answer('do');F.sel(0);F.act('open');click(P.doc,'#ovCard [data-a="ovok"]');careful(P);
   ok(!F.G.pass&&F.careerGet().n===0&&/Try again/.test(ovText(P)),'a slip: not passed, try the shift again');}
 

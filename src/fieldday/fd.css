@@ -162,3 +162,20 @@
 .m-node.m-tmp text{font-size:7.5px;fill:#8a3a12}
 .m-in{font:800 8.5px var(--f-display);fill:#0b1f3a;stroke:none!important}.m-pat.seen+.m-in{fill:#fff}
 .fd-key{margin:8px 0 0;font-size:13.5px;text-align:center}.fd-key span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:2px solid #dc5a24;font:800 11px var(--f-display);vertical-align:-3px}.fd-key .k-lb{border-radius:3px;border-color:#0b1f3a;background:#9aa1ad}
+
+/* the start page's cards, as in Losing Control */
+.fd-cards-h{margin:22px 0 8px;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
+.fd-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}
+.fd-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:0 0 10px;overflow:hidden;background:rgba(255,255,255,.05);border:2px solid var(--navy-line);border-radius:12px;color:#fff;font:inherit;cursor:pointer;border-top:4px solid var(--kc)}
+.fd-card>*:not(svg){padding:0 12px}
+.fd-card[aria-pressed="true"]{border-color:#ffd23f;border-top-color:var(--kc);background:rgba(255,201,40,.12)}
+.fd-card.locked{opacity:.45;cursor:not-allowed}
+.fd-cards.pv .fd-card{cursor:default}
+.fd-card-art{display:block;width:100%;height:56px;margin-bottom:6px}
+.fd-card-k{font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--kc);filter:brightness(1.35)}
+.fd-card b{font:700 18px/1.15 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.fd-card .stars{color:#ffd23f;font-size:14px;letter-spacing:1px}
+.fd-card-d{font-size:13px;line-height:1.35;color:var(--navy-muted)}
+.fd-card-x{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#9cc3f0}
+.gs.expo .fd-cards,.gs.expo .fd-cards-h{display:none}
+@media (max-width:560px){.fd-cards{grid-template-columns:1fr 1fr}.fd-card b{font-size:15px}.fd-card-d{font-size:12px}}

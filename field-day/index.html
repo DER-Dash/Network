@@ -563,6 +563,23 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
 .m-node.m-tmp text{font-size:7.5px;fill:#8a3a12}
 .m-in{font:800 8.5px var(--f-display);fill:#0b1f3a;stroke:none!important}.m-pat.seen+.m-in{fill:#fff}
 .fd-key{margin:8px 0 0;font-size:13.5px;text-align:center}.fd-key span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:2px solid #dc5a24;font:800 11px var(--f-display);vertical-align:-3px}.fd-key .k-lb{border-radius:3px;border-color:#0b1f3a;background:#9aa1ad}
+
+/* the start page's cards, as in Losing Control */
+.fd-cards-h{margin:22px 0 8px;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--navy-muted)}
+.fd-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}
+.fd-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:0 0 10px;overflow:hidden;background:rgba(255,255,255,.05);border:2px solid var(--navy-line);border-radius:12px;color:#fff;font:inherit;cursor:pointer;border-top:4px solid var(--kc)}
+.fd-card>*:not(svg){padding:0 12px}
+.fd-card[aria-pressed="true"]{border-color:#ffd23f;border-top-color:var(--kc);background:rgba(255,201,40,.12)}
+.fd-card.locked{opacity:.45;cursor:not-allowed}
+.fd-cards.pv .fd-card{cursor:default}
+.fd-card-art{display:block;width:100%;height:56px;margin-bottom:6px}
+.fd-card-k{font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--kc);filter:brightness(1.35)}
+.fd-card b{font:700 18px/1.15 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.fd-card .stars{color:#ffd23f;font-size:14px;letter-spacing:1px}
+.fd-card-d{font-size:13px;line-height:1.35;color:var(--navy-muted)}
+.fd-card-x{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:#9cc3f0}
+.gs.expo .fd-cards,.gs.expo .fd-cards-h{display:none}
+@media (max-width:560px){.fd-cards{grid-template-columns:1fr 1fr}.fd-card b{font-size:15px}.fd-card-d{font-size:12px}}
 </style>
 </head>
 <body>
@@ -586,6 +603,8 @@ body:has(#ov:not([hidden])) #coach,html.gs-on #coach{display:none!important}
         <button type="button" class="gs-learn" id="gsLearn">▶ New here? Your first job, step by step</button>
         <p class="gs-best" id="gsBest"></p>
         <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo"><span id="gsGoT">Start the shift</span> <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <p class="fd-cards-h" id="gsCardsH"></p>
+        <div class="fd-cards" id="gsCards" role="group" aria-label="Choose"></div>
       </div>
       <div class="gs-r">
         <div class="gs-art"><svg viewBox="0 0 320 200" aria-hidden="true" data-role="img" aria-label="A crew member in hi-vis at an open switchgear panel, with the Watts Up van behind">
@@ -921,7 +940,9 @@ function fixIns(ins,un){const j=J();ins.un=null;G.reply='Control: '+un.fix;
   if(un.fx==='drop'){j.ins.splice(j.k,1);G.radio='ask';return;}
   if(un.fx==='end'){ins.text=un.fix;ins.kind='none';j.ins=j.ins.slice(0,j.k+1);G.radio='work';return;}
   if(ins.kind==='go')ins.site=j.p;
-  ins.text=un.fix;ins.prove=true;ins.fixed=true;if(un.wait){spend(un.wait);note(`Waited ${un.wait} minutes.`);}if(ins.rushed)j.rushed=false;G.radio='work';}
+  ins.text=un.fix;ins.prove=true;ins.fixed=true;if(un.wait){spend(un.wait);note(`Waited ${un.wait} minutes.`);}if(ins.rushed)j.rushed=false;G.radio='work';
+  // corrected to where you already are
+  if(ins.kind==='go'&&G.at===ins.site){did('go:'+G.at,`Already at ${SITES[G.at].name}`);arrive();}}
 function answer(a){const ins=I();if(!ins||G.over)return;const un=ins.un,j=J();
   if(G.radio==='ask'){
     if(a==='do'){G.radio='work';note('“Received, will do.”');if(ins.kind==='go'&&G.at===ins.site){did('go:'+G.at,`Already at ${SITES[G.at].name}`);arrive();}}
@@ -1411,6 +1432,51 @@ async function showBoard(){const wk=boardIsWeek(),key=boardKey(),v=boardV(),me=g
     $('boardBody').innerHTML=j.scores.length?`<table class="board-t"><tr><th>#</th><th>Name</th><th>Score</th><th>Stars</th></tr>${j.scores.map((x,i)=>`<tr class="${me&&x.name.toLowerCase()===me.toLowerCase()?'me':''}"><td>${i+1}</td><td class="nm">${esc(x.name)}</td><td>${x.score}</td><td>${'★'.repeat(x.stars||0)}</td></tr>`).join('')}</table>`:'<p class="fine">No scores yet today. Be the first.</p>';}
   catch(e){if($('boardBody'))$('boardBody').innerHTML=`<p class="fine">Couldn't reach the scoreboard. ${onHome()?'Check your connection and try again.':`It works on the game's own website, ${HOME_HOST}.`}</p>`;}}
 
+
+/* ---------- The start page's cards: the jobs in today's shift or this week's, the career shifts, the kinds of job ---------- */
+const KIND={iso:{c:'#2f7fd6',d:'Open the breaker, lock it, prove it dead, earth it and write the permit.'},rest:{c:'#2c8a57',d:'The jointers are done: cancel the permit, take the earth off, put the customers back on.'},
+  nop:{c:'#7a52c7',d:'Move the open point at a street ring main unit.'},fault:{c:'#dc5a24',d:'A feeder has tripped. Read the flags, patrol the route, cut out the damage, restore the rest.'},
+  ohl:{c:'#8a5a32',d:'Make an overhead line dead at the pole switch and earth it both sides of the work.'},lv:{c:'#3f7a4c',d:'Pull the fuses on a street at an LV pillar, lock them out and prove it dead.'},
+  gen:{c:'#d48c00',d:'Keep a care home on with a mobile generator while its feeder is off.'},hand:{c:'#0f8a86',d:'Transfer a permit to the afternoon crew. Check their copy first.'}};
+// a little picture for each kind of job, in the shift's weather
+function jobArt(type,wx){const sky={dry:['#3f8ad8','#cfe6ff'],rain:['#56607a','#a8b2c4'],fog:['#9aa6b6','#dfe4ea'],storm:['#2b3350','#6b7590']}[wx||'dry'],id='ja'+type+(wx||'dry');
+  let fx='';if(wx==='dry'||!wx)fx=`<circle cx="172" cy="13" r="7" fill="#ffd23f"/>`;
+  if(wx==='rain'||wx==='storm')fx=`<g fill="${wx==='storm'?'#3a4260':'#eef2f8'}" opacity=".9"><ellipse cx="40" cy="12" rx="18" ry="6"/><ellipse cx="54" cy="9" rx="12" ry="6"/><ellipse cx="150" cy="14" rx="16" ry="5"/></g><path d="M30 20l-3 7M42 20l-3 7M54 20l-3 7M142 21l-3 7M154 21l-3 7" stroke="#cfe0ff" stroke-width="1.2" opacity=".8"/>`;
+  if(wx==='storm')fx+=`<path d="M108 6l-6 11h5l-4 9 10-13h-5l4-7z" fill="#ffd23f"/>`;
+  if(wx==='fog')fx=`<path d="M0 20h200M0 28h200" stroke="#fff" stroke-width="5" opacity=".45"/>`;
+  const N='#0b1f3a',grass=`<path d="M0 46q100-6 200 0v10H0z" fill="#7fae63"/>`;
+  const fg={
+    iso:`<g transform="translate(86 12)"><rect width="28" height="40" rx="2" fill="#c9cfd8" stroke="${N}"/><rect x="4" y="4" width="20" height="7" fill="#fff"/><rect x="7" y="14" width="14" height="6" fill="#2e9b57"/><rect x="3" y="23" width="22" height="5" fill="#d62f27"/><circle cx="14" cy="34" r="4" fill="#f2c230" stroke="${N}"/></g>`,
+    rest:`<g transform="translate(86 12)"><rect width="28" height="40" rx="2" fill="#c9cfd8" stroke="${N}"/><rect x="4" y="4" width="20" height="7" fill="#fff"/><rect x="7" y="14" width="14" height="6" fill="#d62f27"/></g><g transform="translate(130 22)" fill="#ffd23f">${[0,12,24].map(x=>`<path d="M${x} 20v-8l5-6 5 6v8z"/>`).join('')}</g>`,
+    nop:`<g transform="translate(74 20)"><rect width="52" height="30" rx="4" fill="#5d7a52" stroke="${N}"/><circle cx="14" cy="15" r="7" fill="#d62f27" stroke="${N}"/><circle cx="38" cy="15" r="7" fill="#2e9b57" stroke="${N}"/><path d="M-30 15H7M45 15h40" stroke="${N}" stroke-width="2"/></g>`,
+    fault:`<rect x="50" y="42" width="70" height="8" fill="#6b4a2b"/><g transform="translate(118 26)"><rect width="34" height="16" rx="3" fill="#ffc928" stroke="${N}"/><path d="M0 6 L-22 16 L-28 24" stroke="#e0a800" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="8" cy="18" r="5" fill="${N}"/><circle cx="27" cy="18" r="5" fill="${N}"/></g><path d="M76 34l-4 7h4l-3 7 8-10h-4l3-4z" fill="#ffd23f" stroke="${N}" stroke-width=".6"/>`,
+    ohl:`<g stroke="#6e4526" stroke-width="3"><path d="M40 52V14M160 52V14"/><path d="M30 16h20M150 16h20" stroke-width="2.4"/></g><g stroke="${N}" stroke-width="1.2" fill="none">${[16,20,24].map(y=>`<path d="M40 ${y}Q100 ${y+12} 160 ${y}"/>`).join('')}</g><path d="M46 20 58 50M154 20 142 50" stroke="#4a9a3a" stroke-width="1.6" stroke-dasharray="4 2"/>`,
+    lv:`<g transform="translate(78 12)"><rect width="44" height="40" rx="3" fill="#3f7a4c" stroke="${N}"/>${[0,1,2].map(n=>`<rect x="${6+n*13}" y="6" width="8" height="${n===1?0:26}" fill="#f4f4f0"/>${n===1?`<rect x="${6+n*13}" y="6" width="8" height="26" fill="none" stroke="#fff" stroke-dasharray="2 2"/>`:''}`).join('')}<rect x="4" y="34" width="36" height="5" fill="#d62f27"/></g>`,
+    gen:`<path d="M30 50V26L54 12l24 14v24z" fill="#f6e1c8" stroke="#7a5230"/><g transform="translate(116 30)"><rect width="46" height="20" rx="3" fill="#ffd23f" stroke="${N}"/><circle cx="9" cy="22" r="4" fill="${N}"/><circle cx="37" cy="22" r="4" fill="${N}"/><circle cx="38" cy="8" r="3" fill="#2e9b57"/></g><path d="M78 44Q96 56 116 42" stroke="${N}" stroke-width="2.4" fill="none"/>`,
+    hand:`<g transform="translate(82 8)"><rect width="36" height="44" rx="3" fill="#fff" stroke="${N}"/><rect x="11" y="-3" width="14" height="6" rx="2" fill="#8a96ab"/><path d="M7 14h22M7 21h22M7 28h16" stroke="#8a96ab" stroke-width="2"/><path d="M8 38l5 4 9-10" stroke="#2e9b57" stroke-width="3" fill="none"/></g>`}[type]||'';
+  return `<svg class="fd-card-art" viewBox="0 0 200 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="200" height="56" fill="url(#${id})"/>${fx}${grass}${fg}</svg>`;}
+// today's or this week's jobs, worked out without starting the shift (no twists shown)
+function preview(mode){const date=todayUK(),wk=mondayUK(),seed=mode==='daily'?hashStr('fd|'+date):hashStr('fd|week|'+wk),r=rngFrom(seed),pl=planFor(r,mode),n0=permitN;
+  const jobs=place(r,pl.list);permitN=n0;return{jobs,wx:pl.wx};}
+const placeOf=j=>SITES[{nop:j.r,ohl:'wf',lv:'pj',gen:'ch',fault:j.p}[j.type]||j.p].name;
+let gc=null,gk='mix';
+function renderCards(){const el=$('gsCards'),h=$('gsCardsH'),gt=$('gsGoT');if(!el)return;
+  gt.textContent=gm==='career'?`Start shift ${(gc==null?careerAt():gc)+1}: ${CAREER[gc==null?careerAt():gc].name}`:gm==='practice'&&gk!=='mix'?`Practise: ${TYPE_NAME[gk]}`:gm==='weekly'?'Start the week':'Start the shift';
+  const card=(o)=>`<button type="button" class="fd-card${o.locked?' locked':''}" ${o.data}${o.locked?' disabled':''} style="--kc:${o.c}" aria-pressed="${!!o.on}">${o.art}<span class="fd-card-k">${o.k}</span><b>${o.t}</b>${o.d?`<span class="fd-card-d">${o.d}</span>`:''}${o.x?`<span class="fd-card-x">${o.x}</span>`:''}</button>`;
+  if(gm==='daily'||gm==='weekly'){const pv=preview(gm);h.textContent=gm==='daily'?`Today's four jobs · ${WX[pv.wx].name.toLowerCase()}`:`This week's seven jobs · ${WX[pv.wx].name.toLowerCase()}`;
+    el.innerHTML=pv.jobs.map((j,n)=>card({c:KIND[j.type].c,art:jobArt(j.type,pv.wx),k:`Job ${n+1}`,t:esc(TYPE_NAME[j.type]),d:esc(placeOf(j)),data:'data-pv-job="'+n+'"',on:false})).join('');el.classList.add('pv');return;}
+  el.classList.remove('pv');
+  if(gm==='career'){const c=careerGet(),at=careerAt();if(gc==null||gc>Math.min(c.n,CAREER.length-1))gc=at;h.textContent='Choose a shift: pass one to unlock the next';
+    el.innerHTML=CAREER.map((s,k)=>{const lock=k>Math.min(c.n,CAREER.length-1);return card({c:KIND[s.jobs[0][0]].c,art:jobArt(s.jobs[0][0],s.wx||'dry'),k:`Shift ${k+1} · ${esc(s.rank)}`,t:esc(s.name)+(lock?' 🔒':c.best[k]?` <span class="stars">${'★'.repeat(c.best[k])}</span>`:''),d:esc(s.jobs.map(([t])=>TYPE_NAME[t]).join(' · ')),x:s.wx&&s.wx!=='dry'?esc(WX[s.wx].name):'',data:'data-gc="'+k+'"',on:k===gc,locked:lock});}).join('');return;}
+  h.textContent='Choose what to practise';
+  el.innerHTML=card({c:'#ffd23f',art:jobArt('iso','rain'),k:'Practice',t:'Mixed shift',d:'Four jobs of different kinds, random weather',data:'data-gk="mix"',on:gk==='mix'})+
+    TYPES.map(t=>card({c:KIND[t].c,art:jobArt(t,'dry'),k:'One job',t:esc(TYPE_NAME[t]),d:esc(KIND[t].d),data:'data-gk="'+t+'"',on:gk===t})).join('');}
+// after choosing a card, bring the start button back into view (it's above the cards)
+function goIntoView(){const b=$('gsGo');if(!b||!b.getBoundingClientRect)return;const r=b.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)b.scrollIntoView({behavior:'smooth',block:'center'});}
+function startChosen(){if(EXPO){startShift('expo');return;}
+  if(gm==='career'){startShift('career',gc==null?careerAt():gc);return;}
+  if(gm==='practice'&&gk!=='mix'){const tw=Math.random()<.65?pick(Math.random,TWISTS[gk]):null;startShift('practice',null,{list:[[gk,tw]],wx:'dry'});G.kind=gk;return;}
+  startShift(gm);}
 /* ---------- The start page ---------- */
 let gm='daily';
 function showStart(){$('start').hidden=false;closeOv();const st=$('start');st.classList.toggle('expo',EXPO);
@@ -1419,13 +1485,14 @@ function showStart(){$('start').hidden=false;closeOv();const st=$('start');st.cl
   $('gsDay').textContent=`Four jobs, the same for everyone on ${fmtDay(date)}`;
   $('gsCar').textContent=c.n>=CAREER.length?'Done: senior authorised person':`Shift ${cn+1} of ${CAREER.length} · ${CAREER[cn].rank}`;
   $('gsBest').textContent=[b?`Today's best: ${b}`:'',bw?`This week's best: ${bw}`:'',pb?`Practice best: ${pb}`:''].filter(Boolean).join(' · ');
-  document.querySelectorAll('[data-gm]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.gm===gm)));startBoard();}
+  document.querySelectorAll('[data-gm]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.gm===gm)));renderCards();startBoard();}
 
 /* ---------- Taps ---------- */
-function again(){const m=G&&G.mode,ok=G&&G.pass;if(m==='career'&&(!ok||CAREER[G.cn+1])){startShift('career',ok?G.cn+1:G.cn);return;}startShift('practice');}
+function again(){const m=G&&G.mode,ok=G&&G.pass;if(m==='career'&&(!ok||CAREER[G.cn+1])){gc=ok?G.cn+1:G.cn;startShift('career',gc);return;}if(G&&G.kind){gm='practice';gk=G.kind;startChosen();return;}startShift('practice');}
 document.addEventListener('click',e=>{const t=e.target;
   const gmB=t.closest('[data-gm]');if(gmB){gm=gmB.dataset.gm;showStart();return;}
-  if(t.closest('#gsGo')){startShift(EXPO?'expo':gm);return;}if(t.closest('#gsLearn')){startShift('learn');return;}
+  if(t.closest('#gsGo')){startChosen();return;}
+  const gcB=t.closest('[data-gc]');if(gcB){gc=+gcB.dataset.gc;renderCards();goIntoView();return;}const gkB=t.closest('[data-gk]');if(gkB){gk=gkB.dataset.gk;renderCards();goIntoView();return;}if(t.closest('#gsLearn')){startShift('learn');return;}
   if(t.closest('#quitBtn')){if(G&&!G.ended&&!EXPO&&!confirmQuit())return;G=null;showStart();return;}
   const r=t.closest('[data-r]');if(r){answer(r.dataset.r);return;}
   const go=t.closest('[data-go]');if(go){G.showMap=false;drive(go.dataset.go);return;}
@@ -1451,7 +1518,7 @@ if(!window.__FD_TEST)setInterval(expoTick,500);
 
 showStart();
 if(window.__FD_TEST)window.__fd={get G(){return G;},start:startShift,answer,drive,act,sel:n=>{G.sel=n;render();},prove,pvTap,pvDone,reportLive,permitBook,issue,cancelPermit,handSign,handStop,rushWait,rushForge,
-  needs:()=>needs(I()),ins:()=>I(),J:()=>J(),next:nextJob,end:endShift,driveMin,SITES,CAREER,careerGet,align,review:()=>G.jobs.map(j=>align(j.book,j.acts)),expoTick,showStart,faultLive,startSeed:(mode,seed)=>startShift(mode,null,null,seed),startWith:(list,wx,seed)=>startShift('practice',null,{list,wx:wx||'dry'}),wayLive};
+  needs:()=>needs(I()),ins:()=>I(),J:()=>J(),next:nextJob,end:endShift,driveMin,SITES,CAREER,careerGet,align,review:()=>G.jobs.map(j=>align(j.book,j.acts)),expoTick,showStart,faultLive,startChosen,setGm:m=>{gm=m;showStart();},startSeed:(mode,seed)=>startShift(mode,null,null,seed),startWith:(list,wx,seed)=>startShift('practice',null,{list,wx:wx||'dry'}),wayLive};
 })();
 
 
