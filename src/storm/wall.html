@@ -40,9 +40,10 @@ button{font:inherit;cursor:pointer}
 .join .qr svg{display:block;width:100%;height:100%}
 .join p{margin:0;font-size:15px;line-height:1.3;color:var(--navy-muted);max-width:17em}
 .join p b{display:block;color:#fff;font-size:17px}
-.room{text-align:center;line-height:1;padding:6px 14px;border:2px solid var(--navy-line);border-radius:10px}
+.room{background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;line-height:1;padding:6px 14px;border:2px solid var(--navy-line);border-radius:10px}
 .room small{display:block;font:700 12px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--navy-muted)}
 .room b{font:700 40px var(--f-mono);letter-spacing:.12em;color:var(--zap)}
+.room:hover,.room:focus-visible{border-color:var(--zap)}
 .ctl{display:flex;gap:10px;align-items:center}
 .btn{font:700 20px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:12px 20px;border:2px solid var(--navy-line);background:var(--navy-2);color:#fff;white-space:nowrap}
 .btn.pri{background:var(--zap);border-color:var(--zap);color:var(--navy)}
@@ -252,7 +253,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#475a75" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg>
       <div><p class="co">Watts Up Electricity Distribution</p><h1>Voltage Valley · <span id="hGame">Live</span><span class="live"><i></i>On air</span></h1></div></div>
     <div class="join"><div class="qr" id="qr"></div><p><b id="joinB">Play on your phone</b><span id="joinP">Scan, and your game appears up here.</span><br><button class="qg" id="qrBtn" type="button" title="Which game the code opens">Code opens: Storm Day</button></p>
-      <div class="room"><small>Wall code</small><b id="roomCode">----</b></div></div>
+      <button class="room" id="roomBtn" type="button" title="Change the wall code"><small>Wall code ✎</small><b id="roomCode">----</b></button></div>
     <div class="ctl">
       <div class="pick"><button class="btn" id="gameBtn" type="button" aria-haspopup="true" title="Which game this wall is for">Both games ▾</button>
         <div class="menu" id="gameMenu" hidden><button type="button" data-f="se">Storm Day<small>Flexibility: only Storm Day's scores, demo and code</small></button>
@@ -321,8 +322,9 @@ const firmOf=n=>Math.max(0,n-1)*R;
 const Q=new URLSearchParams(location.search);
 // the wall's room: from the address, or a new one (kept, so a reload keeps the same code)
 let ROOM=(Q.get('room')||'').toUpperCase();
+const CODE_A='ABCDEFGHJKLMNPQRSTUVWXYZ',newCode=()=>Array.from({length:4},()=>CODE_A[Math.floor(Math.random()*CODE_A.length)]).join('');
 if(!/^[A-Z]{4}$/.test(ROOM)){try{ROOM=localStorage.getItem('lc-storm-wall')||'';}catch(e){}}
-if(!/^[A-Z]{4}$/.test(ROOM)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';ROOM=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');}
+if(!/^[A-Z]{4}$/.test(ROOM))ROOM=newCode();
 try{localStorage.setItem('lc-storm-wall',ROOM);}catch(e){}
 // which game this wall is for: Storm Day ('se'), Power Cut ('pc') or both ('all'); from ?game= or kept from last time.
 // A single game means only its tiles, today's top 10, demo, how-to and code; the race menu offers only its races.
@@ -515,6 +517,16 @@ function tick(){if(raceOn()&&race.at){const left=race.at-srvOff-Date.now();
 $('openBtn').addEventListener('click',e=>{e.stopPropagation();$('gameMenu').hidden=true;$('raceMenu').hidden=!$('raceMenu').hidden;});
 document.addEventListener('click',e=>{const pk=e.target.closest('.pick');['raceMenu','gameMenu'].forEach(id=>{if(!pk||!pk.contains($(id)))$(id).hidden=true;});});
 $('gameBtn').addEventListener('click',e=>{e.stopPropagation();$('raceMenu').hidden=true;$('gameMenu').hidden=!$('gameMenu').hidden;});
+// Change the wall code: tap the code. Four letters, or leave it blank for a new random one. Linked devices need the new code.
+$('roomBtn').addEventListener('click',()=>{
+  if((HOST||race.state==='open'||raceOn())&&!confirm('A race or team game is on. Changing the code ends it for this wall. Carry on?'))return;
+  let c=prompt('New wall code: four letters (leave blank for a random one).\nStand tablets and phones linked to '+ROOM+' will need the new code.',ROOM);
+  if(c===null)return;c=c.trim().toUpperCase()||newCode();
+  if(!/^[A-Z]{4}$/.test(c)){alert('The code must be four letters, A to Z.');return;}
+  if(c===ROOM)return;
+  if(HOST)coopStop();ROOM=c;try{localStorage.setItem('lc-storm-wall',ROOM);}catch(e){}setAddr();$('roomCode').textContent=ROOM;
+  race={state:'idle',seq:0};players=[];$('grid').innerHTML='';$('grid').dataset.h='';$('resOv').hidden=true;$('coResOv').hidden=true;$('cdOv').hidden=true;
+  Object.keys(prevP).forEach(k=>delete prevP[k]);TK=[];$('ticker').hidden=true;qrNow='';render();poll();});
 $('gameMenu').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;$('gameMenu').hidden=true;setFocus(b.dataset.f);});
 $('raceMenu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('raceMenu').hidden=true;$('resOv').hidden=true;$('coResOv').hidden=true;if(HOST)coopStop();raceDo('open',b.dataset.g);});
 $('goBtn').addEventListener('click',()=>raceDo('go'));
@@ -628,7 +640,7 @@ function setFocus(f){if(!/^(se|pc|all)$/.test(f))return;FOCUS=f;try{localStorage
   qrNow='';Object.keys(prevP).forEach(k=>delete prevP[k]);TK=[];$('ticker').hidden=true;drawBoards();drawDay();render();if(attOn)attPanel(0);}
 applyFocus();
 render();poll();setInterval(poll,2000);setInterval(render,1000);requestAnimationFrame(tick);requestAnimationFrame(coLoop);
-window.__wall={setFocus,get focus(){return FOCUS;},get race(){return race;},get players(){return players;},room:ROOM,get HOST(){return HOST;},coopStart,raceDo};
+window.__wall={setFocus,get focus(){return FOCUS;},get race(){return race;},get players(){return players;},get room(){return ROOM;},get HOST(){return HOST;},coopStart,raceDo};
 window.__wall.att=i=>{attStart();attPanel(i);};
 })();
 </script>
