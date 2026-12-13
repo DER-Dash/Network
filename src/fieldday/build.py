@@ -22,7 +22,7 @@ LIVE_META=f'''<link rel="canonical" href="{URL}">
 '''
 SW='''<script>if('serviceWorker' in navigator&&/^https:/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});});</script>\n'''
 def page(test,live=False):
-    body=rd('fd.html');assert body.count('%%FDART%%')==1;body=body.replace('%%FDART%%',rd('art.svg').replace('role="img"','aria-hidden="true" data-role="img"',1))
+    body=rd('fd.html');assert body.count('%%FDART%%')==1;body=body.replace('%%QR%%',rd('qr.svg').replace('<svg ','<svg role="img" aria-label="QR code for Field Day at wattsupelectricity.co.uk/field-day" ',1));body=body.replace('%%FDART%%',rd('art.svg').replace('role="img"','aria-hidden="true" data-role="img"',1))
     if not live:body=body.replace('href="../','href="https://www.wattsupelectricity.co.uk/')
     js=rd('fd.js');assert '</script' not in js
     return f'''<!doctype html>

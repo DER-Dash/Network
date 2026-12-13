@@ -1,0 +1,23 @@
+// Field Day's scoreboard in scoreboard/Code.gs (today's shift and this week's challenge), against the Apps Script stand-in.
+const {makeAppsScript}=require('./appscript-mock');
+let fails=0;const ok=(c,m)=>{if(!c)fails++;console.log((c?'ok ':'FAIL ')+m);};
+const A=makeAppsScript(),site='www.wattsupelectricity.co.uk';
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const uk=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(d);
+const day=uk(new Date()),mon=(()=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);})();
+const daily='fd-daily-'+day,week='fd-week-'+mon;
+const post=(o)=>A.post(Object.assign({game:'fd',site,name:'Test Crew',mode:daily,seed:hash('fd|'+day),score:900,stars:3,jobs:4,calls:3,minor:0,crit:0,t:700},o));
+let r=post({});ok(r.ok&&r.version>=35&&r.rank===1,'today\'s shift: a good score is accepted');
+ok(A.get({game:'fd',mode:daily}).scores[0].name==='Test Crew','and on today\'s board');
+ok(!post({seed:123}).ok,'the wrong seed is refused');
+ok(!post({score:2000}).ok,'a score higher than the jobs and calls could earn is refused');
+ok(!post({stars:3,minor:1}).ok,'three stars with a near miss is refused');
+ok(!post({jobs:5}).ok,'five jobs on a four-job shift is refused');
+r=post({mode:week,seed:hash('fd|week|'+mon),jobs:7,calls:5,score:1400,t:900});ok(r.ok&&r.rank===1,'this week\'s challenge: seven jobs accepted, ending at 18:00');
+ok(A.get({game:'fd',mode:week}).scores.length===1&&A.get({game:'fd',mode:daily}).scores.length===1,'the week and the day have separate boards');
+ok(!post({mode:week,seed:hash('fd|'+day),jobs:7,calls:5,score:1800,t:900}).ok,'the week needs the week\'s seed');
+const notMon=(()=>{const d=new Date(mon+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);})();
+ok(!post({mode:'fd-week-'+notMon,seed:hash('fd|week|'+notMon),jobs:7,calls:5,score:1000,t:900}).ok,'a week has to start on a Monday');
+ok(!post({mode:'fd-week-2020-01-06',seed:hash('fd|week|2020-01-06'),jobs:7,calls:5,score:1000,t:900}).ok,'an old week is refused');
+r=post({name:'Test Crew',score:950});ok(r.ok&&r.best===950&&A.get({game:'fd',mode:daily}).scores.length===1,'each player\'s best, once');
+console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exit(fails?1:0);

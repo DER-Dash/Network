@@ -34,7 +34,7 @@ h1{margin:2px 0 0;font:700 clamp(36px,5vw,56px)/1 var(--f-display);letter-spacin
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 @media (max-width:920px){.grid{grid-template-columns:1fr}}
 .card{background:var(--navy-2);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column}
-.card.pc{--c:var(--pc)}.card.st{--c:var(--storm)}.card.wl{--c:var(--zap)}.card.dc{--c:#6fb0ff}
+.card.pc{--c:var(--pc)}.card.st{--c:var(--storm)}.card.wl{--c:var(--zap)}.card.dc{--c:#6fb0ff}.card.fd{--c:#4cc9c0}
 .kind{margin:0;font:700 13px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .card h2{margin:4px 0 8px;font:700 36px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
 .card p{margin:0 0 14px;color:var(--muted)}
@@ -72,6 +72,10 @@ code{font:600 14px var(--f-mono);color:var(--zap)}
       <p>A tile for every linked game, races for Storm Day or Power Cut, and Power Cut team games for up to six players.</p>
       <ul><li>Shows its own four-letter wall code and QR code</li><li>Press the full-screen button once it's open</li></ul>
       <div class="go"><a class="btn" href="../storm/wall/">Open the wall</a></div></article>
+    <article class="card fd"><p class="kind">Safety · about 3 minutes</p><h2>Field Day</h2>
+      <p>You're the crew: one job, three minutes. Isolate a feeder, prove it dead, earth it, and catch Control's mistake.</p>
+      <ul><li>Resets itself for the next player</li><li>A QR code to the full game at the end</li></ul>
+      <div class="go"><a class="btn" href="../field-day/?expo">Play Field Day</a></div></article>
     <article class="card dc"><p class="kind">Two players · about 8 minutes · on test</p><h2>Dual Circuit</h2>
       <p>Losing Control for two: one runs the control room, the other sets the faults from a second screen and sees what the control engineer can't.</p>
       <ul><li>Room code and QR code to pair the two screens</li><li>Versus, or Trainer with pause, notes and a debrief</li></ul>

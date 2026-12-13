@@ -1,5 +1,7 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 35: Field Day's weekly challenge ('fd-week-YYYY-MM-DD', the Monday; seven jobs, the shift ending at 18:00, the seed
+ *   checked here) on the same 'Field Day scores' tab. GET ?game=fd&mode=fd-week-YYYY-MM-DD.
  * Version 34: Field Day ('fd'), the crew game. Today's shift only ('fd-daily-YYYY-MM-DD', the seed checked here) on a
  *   'Field Day scores' tab; the board shows each player's best. GET ?game=fd&mode=fd-daily-YYYY-MM-DD. See fdPost_.
  * Version 33: Watt Plan ('wp'), the outage planning game. Scores on a 'Watt Plan scores' tab: mode 'wp-free' (a five-year
@@ -81,7 +83,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 34;
+const VERSION = 35;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -1000,20 +1002,26 @@ function sendTestFeedbackEmail() {
   MailApp.sendEmail(feedbackTo_(), 'Losing Control feedback: test', 'Feedback emails from the games will arrive like this.');
 }
 
-/* ---------- Field Day ('fd', version 34): the crew game ----------
- * Today's shift only: four jobs, the same for everyone on the day (the seed is checked). The score is points won in the
- * game: 100 a job done safely, 60 to 80 a good call, 2 a minute for finishing before 16:00, less 80 a near miss and 300 a
+/* ---------- Field Day ('fd', versions 34 and 35): the crew game ----------
+ * Today's shift (four jobs, the same for everyone on the day) and this week's challenge (seven jobs, from Monday); the
+ * seed is checked. The score is points won in the game: 100 a job done safely, 60 to 80 a good call, 2 a minute for
+ * finishing early (before 16:00, or 18:00 for the week), less 80 a near miss and 300 a
  * dangerous occurrence. It can't be replayed here, so the checks are on what's possible: the score can't beat the jobs
  * and calls it claims, and the stars must match the near misses and dangerous occurrences.
  */
 const FD_SHEET_NAME = 'Field Day scores';
 const FD_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Stars', 'Jobs done', 'Good calls', 'Near misses',
   'Dangerous occurrences', 'Clocked off', 'Seed'];
-const fdDaySeed_ = day => gkHash_('fd|' + day);
+// today's shift ('fd-daily-YYYY-MM-DD': four jobs, home by 16:00) or this week's challenge ('fd-week-YYYY-MM-DD', the
+// Monday: seven jobs, home by 18:00)
+const fdWeek_ = mode => mode.indexOf('fd-week-') === 0;
+const fdSeed_ = mode => fdWeek_(mode) ? gkHash_('fd|week|' + mode.slice(8)) : gkHash_('fd|' + mode.slice(9));
 function fdModeOk_(mode) {
-  const m = /^fd-daily-(\d{4})-(\d{2})-(\d{2})$/.exec(mode);
+  const m = /^fd-(daily|week)-(\d{4})-(\d{2})-(\d{2})$/.exec(mode);
   if (!m) return false;
-  return Math.abs(Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3])) < 2.5 * 86400000;
+  const t = Date.UTC(+m[2], +m[3] - 1, +m[4]), now = Date.now();
+  if (m[1] === 'daily') return Math.abs(now - t) < 2.5 * 86400000;
+  return new Date(t).getUTCDay() === 1 && now - t > -1.5 * 86400000 && now - t < 8.5 * 86400000;
 }
 function fdSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1037,12 +1045,13 @@ function fdRows_(mode) {
 const fdBoard_ = rows => gkBoard_(rows);
 function fdPost_(d, name) {
   const mode = String(d.mode || '');
-  if (!name || !fdModeOk_(mode) || Math.round(Number(d.seed)) !== fdDaySeed_(mode.slice(9))) return json_({ ok: false, error: 'Invalid score' });
+  if (!name || !fdModeOk_(mode) || Math.round(Number(d.seed)) !== fdSeed_(mode)) return json_({ ok: false, error: 'Invalid score' });
+  const wk = fdWeek_(mode), nJobs = wk ? 7 : 4, end = wk ? 1080 : 960;
   const int = (v, lo, hi) => { const x = Number(v); return Number.isInteger(x) && x >= lo && x <= hi ? x : null; };
-  const score = int(d.score, -3000, 3000), stars = int(d.stars, 0, 3), jobs = int(d.jobs, 0, 4), calls = int(d.calls, 0, 4),
+  const score = int(d.score, -3000, 4000), stars = int(d.stars, 0, 3), jobs = int(d.jobs, 0, nJobs), calls = int(d.calls, 0, nJobs),
     minor = int(d.minor, 0, 3), crit = int(d.crit, 0, 1), t = int(d.t, 480, 1440);
   if ([score, stars, jobs, calls, minor, crit, t].some(x => x === null)) return json_({ ok: false, error: 'Invalid score' });
-  const most = jobs * 100 + calls * 80 + 40 + (jobs === 4 && !crit ? Math.max(0, 960 - t) * 2 : 0);
+  const most = jobs * 100 + calls * 80 + 40 + (jobs === nJobs && !crit ? Math.max(0, end - t) * 2 : 0);
   const starsOk = crit ? stars === 0 : minor ? stars === 1 : stars >= 2;
   if (score > most || !starsOk) return json_({ ok: false, error: 'Invalid score' });
   const hm = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');

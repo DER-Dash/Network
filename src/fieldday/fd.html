@@ -8,24 +8,27 @@
       <div class="gs-l">
         <p class="gs-eb">Field Day · You're the crew</p>
         <h1 class="gs-h">Out on the network. <span>Home safe.</span></h1>
-        <p class="gs-lede">The control room sends the jobs; you drive out to Voltage Valley's substations and street switches and do the work by hand. Open the right switch, lock it, prove it dead, earth it, write the permit. And if Control gets it wrong, you're the one who has to say no.</p>
+        <p class="gs-lede" id="gsLede">The control room sends the jobs; you drive out to Voltage Valley's substations and street switches and do the work by hand. Open the right switch, lock it, prove it dead, earth it, write the permit. And if Control gets it wrong, you're the one who has to say no.</p>
         <div class="gs-tabs" role="group" aria-label="Which game">
           <button type="button" class="gs-tab" data-gm="daily" aria-pressed="true"><b>Today's shift</b><span id="gsDay">Four jobs, the same for everyone today</span></button>
-          <button type="button" class="gs-tab" data-gm="practice" aria-pressed="false"><b>Practice shift</b><span>New jobs every time, with hints</span></button>
+          <button type="button" class="gs-tab" data-gm="weekly" aria-pressed="false"><b>This week</b><span>Seven jobs, the same for everyone all week</span></button>
+          <button type="button" class="gs-tab" data-gm="career" aria-pressed="false"><b>Career</b><span id="gsCar">Ten shifts, trainee to senior authorised person</span></button>
+          <button type="button" class="gs-tab" data-gm="practice" aria-pressed="false"><b>Practice shift</b><span>New jobs every time</span></button>
         </div>
         <button type="button" class="gs-learn" id="gsLearn">▶ New here? Your first job, step by step</button>
         <p class="gs-best" id="gsBest"></p>
-        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo">Start the shift <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="gs-go-row"><button type="button" class="gs-go" id="gsGo"><span id="gsGoT">Start the shift</span> <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
       </div>
       <div class="gs-r">
         <div class="gs-art">%%FDART%%</div>
         <ul class="gs-how">
           <li><i>1</i><span><b>Control</b> radios each instruction. Answer <b>Will do</b>, <b>Say again</b> if it doesn't make sense, or <b>Refuse</b> if it isn't safe.</span></li>
-          <li><i>2</i><span><b>Drive</b> to the site, find the <b>right panel</b> (check the label, not just the number) and do the work with your tools.</span></li>
+          <li><i>2</i><span><b>Drive</b> out: substations, street switches, poles, LV pillars. Find the <b>right switch</b> (check the label, not just the number) and do the work by hand.</span></li>
           <li><i>3</i><span>Before any earth goes on: <b>prove dead</b>. Test the tester, test all three phases, test the tester again.</span></li>
-          <li><i>4</i><span><b>Report back</b> when it's done. Safe and steady beats fast: one bad slip and you're sent home.</span></li>
+          <li><i>4</i><span><b>Report back</b> when it's done. Safe and steady beats fast: one dangerous slip, or three small ones, and you're sent home.</span></li>
         </ul>
-        <div class="gs-board"><h2><span>Today's shift</span><small><button type="button" class="link fd-allb" data-a="board">Full scoreboard</button></small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
+        <div class="gs-board"><h2><span id="gsBoardT">Today's shift</span><small><button type="button" class="link fd-allb" data-a="board">Full scoreboard</button></small></h2><ol id="gsBoard"><li class="gs-none">Loading…</li></ol></div>
+        <div class="gs-links"><button type="button" class="gs-lnk" data-a="career">Career ladder</button></div>
         <p class="gs-fine">© 2026 Steve Backhouse. All rights reserved. Voltage Valley and every place, person and company in this game are made up. Close to how GB distribution companies switch and issue permits under their safety rules, with some artistic licence: always follow your own company's rules.</p>
       </div>
     </div>
@@ -43,9 +46,10 @@
 <main class="wrap fd">
   <section class="status" aria-label="Your shift">
     <div><span>Time</span><b id="stTime">08:00</b></div>
-    <div><span>Job</span><b id="stJob">1 of 4</b></div>
+    <div><span id="stJobL">Job</span><b id="stJob">1 of 4</b></div>
     <div><span>Score</span><b id="stScore">0</b></div>
     <div id="stSafeBox"><span>Safety</span><b id="stSafe">Clean</b></div>
+    <div id="stWxBox"><span>Weather</span><b id="stWx">Dry</b></div>
   </section>
 
   <section class="radio" id="radio" aria-label="Radio" aria-live="polite"></section>
@@ -65,5 +69,6 @@
   </footer>
 </main>
 
+<template id="qrT">%%QR%%</template>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="ov" class="ov" hidden><div class="card" id="ovCard" role="dialog" aria-modal="true"></div></div>

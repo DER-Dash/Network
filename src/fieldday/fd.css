@@ -103,3 +103,62 @@
 /* today's scoreboard */
 .fd-allb{background:none;border:0;padding:0;font:600 13px var(--f-body);color:inherit;text-decoration:underline;cursor:pointer}
 .ov .submit,#ovCard .submit{margin:12px 0}
+
+/* status: five boxes, the fifth the weather */
+.fd .status{grid-template-columns:repeat(5,1fr)}
+.fd .status>div.wx b{color:#2a64c8}
+@media (max-width:560px){.fd .status{gap:5px}.fd .status>div{padding:5px 6px}.fd .status b{font-size:14px}.fd .status>div>span{font-size:9px;letter-spacing:.06em}}
+/* weather over the scene */
+.scene{position:relative}
+.scene.wx-rain::after,.scene.wx-storm::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(90,130,190,.10) 14px 15px)}
+.scene.wx-fog::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(235,240,245,.35),rgba(235,240,245,.55))}
+.scene.wx-light{box-shadow:0 0 0 3px #ffd23f inset}
+/* map: the extra places */
+.m-pole{fill:none;stroke:#7a5230;stroke-width:2.4;stroke-linecap:round}
+.m-pil{fill:#3f7a4c;stroke:#0b1f3a;stroke-width:1.4}.m-home{fill:#f6d6b8;stroke:#0b1f3a;stroke-width:1.4}.m-lb{fill:#9aa1ad;stroke:#0b1f3a;stroke-width:1.4}
+.m-pat{fill:#fff;stroke:#dc5a24;stroke-width:2}.m-pat.seen{fill:#dc5a24}
+.m-route{stroke:#dc5a24;stroke-width:3;stroke-dasharray:5 4}
+.m-node.here .m-pil,.m-node.here .m-home,.m-node.here .m-lb,.m-node.here .m-pat{stroke:#ffb400;stroke-width:3}
+/* scene pictures */
+.fd-art{display:block;width:100%;max-width:560px;margin:0 auto;border-radius:10px}
+.a-sky{fill:#d9ebf7}.a-grass{fill:#a9cf8c}.a-pave{fill:#d5d2cc}.a-road{fill:#8d929b}.a-kerb{stroke:#6a6f78;stroke-width:3}
+.a-pole{fill:#8a5a32;stroke:#4b2f19;stroke-width:1}.a-arm{fill:#6e4526}.a-wire{fill:none;stroke:#1a2433;stroke-width:1.6}.a-ins{fill:#e7ecef;stroke:#1a2433;stroke-width:1}
+.a-blade{stroke:#b9c3cf;stroke-width:4;stroke-linecap:round}.a-rod{stroke:#5a6478;stroke-width:3}.a-handle{fill:#33404f;stroke:#1a2433}.a-lever{stroke:#ffd23f;stroke-width:3;stroke-linecap:round}
+.a-lbl{font:700 10px var(--f-display);letter-spacing:.06em;fill:#1a2433;text-transform:uppercase}.a-sm{font:700 7.5px var(--f-display);letter-spacing:.06em;fill:#1a2433}.a-w{fill:#fff}
+.a-earth{stroke:#4a9a3a;stroke-width:2.2;stroke-dasharray:6 3}.a-stake{fill:#4a9a3a}
+.a-work{fill:#fff3c4;stroke:#d48c00;stroke-dasharray:4 3}.a-bolt{fill:#ffd23f;stroke:#b37b00;stroke-width:1.2}
+.a-house{fill:#f6e1c8;stroke:#7a5230;stroke-width:2}.a-win{fill:#bfe0f5;stroke:#7a5230}.a-door{fill:#9a6a45}.a-sign{fill:#fff;stroke:#1a2433}
+.a-panel{fill:#5a6478;stroke:#1a2433;stroke-width:1.5}.a-cable{fill:none;stroke:#1a2433;stroke-width:4;stroke-linecap:round}
+.a-gen{fill:#ffd23f;stroke:#1a2433;stroke-width:1.5}.a-wheel{fill:#1a2433}.a-on{fill:#2e9b57}.a-off{fill:#555c68}.a-pipe{fill:#5a6478}
+.a-smoke circle{fill:#c9ced6;opacity:.8;animation:aPuff 1.6s ease-out infinite}.a-smoke circle+circle{animation-delay:.5s}
+@keyframes aPuff{from{transform:translateY(4px);opacity:.9}to{transform:translateY(-8px);opacity:0}}
+.a-pit{fill:#5a6067;stroke:#1a2433;stroke-width:2}.a-lid{fill:#7d848d;stroke:#1a2433}.a-term{fill:#c9a227;stroke:#1a2433}.a-link{fill:#d08b3a;stroke:#7a4a12}
+.a-post{fill:#8a5a32}.a-lamp{fill:#ffe48a;stroke:#1a2433}.a-trench{fill:#6b4a2b}.a-digger{fill:#ffc928;stroke:#1a2433;stroke-width:1.5}.a-arm2{fill:none;stroke:#e0a800;stroke-width:6;stroke-linecap:round}
+.a-scorch{fill:#2b2b2b;opacity:.7}.a-burn{stroke:#1a1a1a;stroke-width:5}.a-barrier rect{fill:#dc5a24}
+.fd-clue{margin:10px 0 0;padding:10px 12px;background:var(--sunk);border-radius:8px;font-size:15px}
+/* LV pillar */
+.pil-b{fill:#3f7a4c;stroke:#22452a;stroke-width:2}.pw{cursor:pointer}.pw-b{fill:#e6ebe4;stroke:#22452a}.pw.sel .pw-b{stroke:#ffb400;stroke-width:3}
+.fz{fill:#f4f4f0;stroke:#1a2433}.fz-end{fill:#c9a227}.fz-out{fill:none;stroke:#7b8494;stroke-dasharray:3 2}
+/* the RMU's notices, the second permit tag */
+.ptw-tag.t2 rect{stroke:#7a52c7}.ptw-tag.t2 text{fill:#7a52c7}
+.pn-flag.trip{fill:#e0a800}
+/* the handover copy */
+.fd-copy{width:100%;border-collapse:collapse;margin:8px 0;font-size:14.5px}.fd-copy th{text-align:left;width:30%;padding:6px;color:var(--muted);font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;vertical-align:top}
+.fd-copy td{padding:6px;border-bottom:1px solid var(--rule);font-weight:600}
+/* career and review */
+.fd-rank{font-size:15px;color:var(--muted)}.fd-rank b{color:var(--ink)}
+.fd-pass{padding:8px 12px;background:var(--ok-bg);border-radius:8px;font-weight:600}.fd-fail{padding:8px 12px;background:var(--warn-bg);border-radius:8px;font-weight:600}
+.fd-ladder{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.fd-ladder li{padding:8px 10px;border:1px solid var(--rule);border-radius:8px;display:flex;flex-direction:column}
+.fd-ladder li span{font-size:13px;color:var(--muted)}.fd-ladder li.done{background:var(--ok-bg)}.fd-ladder li.now{border:2px solid var(--wu-navy)}
+.fd-rv{margin:10px 0;padding-top:8px;border-top:1px solid var(--rule)}.fd-rv h3{margin:0 0 6px;font:700 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.fd-rv ol{list-style:none;padding:0;margin:0;display:grid;gap:3px;font-size:14px}.fd-rv small{color:var(--muted)}
+.rv-ok{color:var(--ok)}.rv-miss{color:var(--alarm)}.rv-extra{color:#b46d00}.rv-good{margin:6px 0 0;font-weight:700;color:var(--ok)}
+#ovCard{max-height:calc(100vh - 32px);overflow-y:auto}
+/* exhibition */
+.gs.expo .gs-tabs,.gs.expo #gsLearn,.gs.expo .gs-best,.gs.expo .gs-board,.gs.expo .gs-links{display:none}
+.fd-qr{display:flex;gap:14px;align-items:center;margin:12px 0;padding:12px;background:var(--sunk);border-radius:10px}.fd-qr svg{width:120px;height:120px;flex:none}.fd-qr p{margin:0}
+@media (prefers-reduced-motion:reduce){.a-smoke circle{animation:none}}
+.a-xs{font-size:6.6px}
+.m-node.m-tmp text{font-size:7.5px;fill:#8a3a12}
+.m-in{font:800 8.5px var(--f-display);fill:#0b1f3a;stroke:none!important}.m-pat.seen+.m-in{fill:#fff}
+.fd-key{margin:8px 0 0;font-size:13.5px;text-align:center}.fd-key span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:2px solid #dc5a24;font:800 11px var(--f-display);vertical-align:-3px}.fd-key .k-lb{border-radius:3px;border-color:#0b1f3a;background:#9aa1ad}
