@@ -73,6 +73,11 @@ function careful(P,opts={}){const {F,doc}=P;let guard=0;
  {const P=shiftWith('name'),F=P.F,j=F.J();goTo(P,'open');const wrong=+(F.ins().text.match(/breaker F(\d)/)[1]);ok(wrong!==j.i+1,'Control gives the wrong panel number for the name');
   F.answer('do');F.sel(wrong);F.act('open');ok(F.G.minor===1,'opening the panel by number alone: wrong circuit, customers off');}
  {const P=shiftWith('name'),F=P.F,j=F.J();goTo(P,'open');F.answer('query');ok(new RegExp('F'+(j.i+1)+', '+j.nm).test(F.ins().text),'saying "say again" gets the right panel');}
+ {const P=shiftWith('name'),F=P.F,j=F.J();goTo(P,'open');F.answer('do');
+  const chips=P.doc.querySelector('.fd-need').textContent;ok(chips.includes(j.wrongF+' '+j.nm)&&!chips.includes(j.F+' '+j.nm),'the checklist repeats what Control said, not the answer');
+  ok(P.doc.querySelector('[data-r="query"]'),'Say again? is still there after Will do');
+  const wi=+j.wrongF.slice(1);F.sel(wi);F.act('open');ok(/don't match/.test(P.doc.getElementById('ovCard').textContent),'the near miss explains the mix-up');
+  click(P.doc,'#ovCard [data-a="ovok"]');F.sel(wi);F.act('close');F.answer('query');ok(!F.ins().un&&new RegExp(j.F+', '+j.nm).test(F.ins().text),'Say again? after Will do still gets the right panel');}
  // a permit before the earth is on
  {const P=shiftWith('permitlive'),F=P.F,j=F.J();goTo(P,'permit');F.answer('do');F.sel(j.i+1);F.permitBook();P.doc.querySelectorAll('[data-pt]').forEach(e=>{e.checked=true;});F.issue(j.i+1);
   ok(F.G.crit===1,'signing a permit that says it\'s earthed when it isn\'t: dangerous');}

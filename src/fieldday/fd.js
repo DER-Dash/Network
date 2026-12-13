@@ -56,7 +56,7 @@ function makeJob(r,type,twist,p,i){const site=SITES[p],F='F'+(i+1),nm=fName(p,i)
     const wrongP=SUBS.find(q=>q!==p);
     J.ins.push(twist==='wrongsite'?go(wrongP,`Control to Field Day. Head over to ${SITES[wrongP].name} substation, please: we need the ${nm} feeder isolated and earthed ${work}.`,{t:'query',fix:`Apologies, my mistake: ${nm} is fed from ${site.name}, not ${SITES[wrongP].name}. Head to ${site.name} substation.`}):
       go(p,`Control to Field Day. Morning. Please head to ${site.name} substation: we need the ${nm} feeder isolated and earthed ${work}.`));
-    const wrongF='F'+(((i+1)%3)+1);
+    const wrongF='F'+(((i+1)%3)+1);if(twist==='name')J.wrongF=wrongF;
     J.ins.push({kind:'open',text:twist==='name'?`At ${site.name}, open circuit breaker ${wrongF}, ${nm}. Lock it off and fit a Danger notice.`:`At ${site.name}, open circuit breaker ${F}, ${nm}. Lock it off and fit a Danger notice.`,
       un:twist==='name'?{t:'query',fix:`Thanks for checking: ${nm} is ${F}, not ${wrongF}. Open ${F}, ${nm}, lock it off and fit a Danger notice.`}:null});
     const earth={kind:'earth',text:twist==='noprove'?`${F} ${nm} has been off since the fault this morning, so no need to prove it dead: just get the circuit earth on, locked, with a Caution notice.`:`Prove ${F} ${nm} dead, then apply the circuit earth. Lock it and fit a Caution notice.`,
@@ -100,7 +100,7 @@ function points(n,why){G.score+=n;J().score+=n;if(why)note(`${n>0?'+':''}${n} ·
 
 /* ---------- Incidents: a minor slip costs points; a dangerous one, and a second of either, sends you home ---------- */
 function incident(level,text){const j=J();j.incidents.push({level,text});if(level==='critical')G.crit++;else G.minor++;points(level==='critical'?PTS.critical:PTS.minor,text);
-  ov(`<h2 class="${level}">${level==='critical'?'Dangerous occurrence':'Near miss'}</h2><p>${esc(text)}</p>${level==='critical'?'<p class="fd-hurt">In real life someone could have been badly hurt. The shift is over for you: you\'re stood down while it\'s investigated.</p>':'<p>Logged. Take more care: two slips, or one dangerous one, and you\'re sent home.</p>'}<div class="go"><button type="button" class="btn primary" data-a="ovok">${level==='critical'||G.minor>=3?'See your shift':'Carry on'}</button></div>`);
+  ov(`<h2 class="${level}">${level==='critical'?'Dangerous occurrence':'Near miss'}</h2><p>${esc(text)}</p>${level==='critical'?'<p class="fd-hurt">In real life someone could have been badly hurt. The shift is over for you: you\'re stood down while it\'s investigated.</p>':'<p>Logged. Take more care: three slips, or one dangerous one, and you\'re sent home.</p>'}<div class="go"><button type="button" class="btn primary" data-a="ovok">${level==='critical'||G.minor>=3?'See your shift':'Carry on'}</button></div>`);
   if(level==='critical'||G.minor>=3)G.over=true;}
 
 /* ---------- The radio: answering Control ---------- */
@@ -112,7 +112,10 @@ function answer(a){const ins=I();if(!ins||G.over)return;const un=ins.un;
       else{G.reply=`Control: I'll repeat: ${ins.text}`;note('“Say again?” Control repeated it.');}}
     else if(a==='refuse'){spend(T.refuse);refuse();}
     render();return;}
-  if(G.radio==='work'){if(a==='refuse'){spend(T.refuse);refuse();}else if(a==='report'){report();}render();}}
+  if(G.radio==='work'){if(a==='refuse'){spend(T.refuse);refuse();}else if(a==='report'){report();}
+    else if(a==='query'){spend(T.query);if(un&&un.t==='query'){G.calls+=.5;points(20,'Control clarified it');if(ins.kind==='go')ins.site=J().p;ins.text=un.fix;ins.un=null;G.reply='Control: '+un.fix;ins.fixed=true;}
+      else{G.reply=`Control: I'll repeat: ${ins.text}`;note('“Say again?” Control repeated it.');}}
+    render();}}
 function refuse(){const ins=I(),un=ins.un,j=J();
   // a refusal at an earthed ring switch is right however it was asked
   if(ins.kind==='rmuclose'&&j.earthed&&!j.refused){j.refused=true;G.calls++;points(PTS.call,'Right call: you refused to close onto a cable under permit');ins.text=`Thanks for stopping. Our mistake: ${j.towardNm} is earthed under ${j.permitNo}. Leave the ring main unit as it is; that job's cancelled.`;ins.kind='none';j.ins=j.ins.slice(0,j.k+1);G.reply='Control: '+ins.text;G.radio='work';return;}
@@ -125,7 +128,7 @@ function refuse(){const ins=I(),un=ins.un,j=J();
 function needs(ins){const j=J(),S=G.sites[j.p],P=S&&S.panels&&S.panels[j.i+1],o=[];
   switch(ins.kind){
     case 'go':if(G.at!==ins.site)o.push(`Drive to ${SITES[ins.site].name}`);break;
-    case 'open':if(P.cb)o.push(`Open ${j.F} ${j.nm}`);if(!P.lock)o.push('Lock it off');if(!P.danger)o.push('Fit the Danger notice');break;
+    case 'open':if(P.cb)o.push(ins.un&&j.twist==='name'?`Open ${j.wrongF} ${j.nm}`:`Open ${j.F} ${j.nm}`);if(!P.lock)o.push('Lock it off');if(!P.danger)o.push('Fit the Danger notice');break;
     case 'earth':if(ins.prove!==false&&(!P.proved||P.cb))o.push('Prove it dead (tester, L1, L2, L3, tester)');if(!P.earth)o.push('Apply the circuit earth');if(!P.elock)o.push('Lock the earth');if(!P.caution)o.push('Fit the Caution notice');break;
     case 'permit':if(!P.ptw)o.push('Write and issue the Permit to Work');break;
     case 'cancel':if(P.ptw)o.push('Get the signature and cancel the permit');break;
@@ -175,6 +178,7 @@ function act(a){if(G.over)return;const S=G.sites[G.at],j=J();
   switch(a){
     case 'open':if(!P.cb)return;if(P.lock){toast('It\'s locked.');return;}spend(T.op);P.cb=false;P.proved=null;note(`Opened ${lbl}.`);
       if(P.inc)incident('minor',`You opened the transformer incomer at ${SITES[G.at].name}: the whole substation went off. Always check the label before you operate.`);
+      else if(wrong&&J().twist==='name'&&I()&&I().un&&P.id===J().wrongF)incident('minor',`Control said ${J().wrongF} but called it ${J().nm}. On this board ${P.id} is ${P.name}, and ${J().nm} is ${J().F}. When the number and the name don't match, don't operate anything: press Say again? and let Control confirm. About ${1500+P.i*700} customers went off. Close it again, then press Say again?.`);
       else if(wrong)incident('minor',`You opened ${lbl}, not the circuit Control asked for. About ${1500+P.i*700} customers went off. Close it again and find the right panel.`);break;
     case 'close':if(P.cb)return;if(P.lock){toast('Remove your padlock first.');return;}if(P.earth){toast('Interlocked: the circuit earth is on. Remove it first.');return;}
       if(P.ptw){incident('critical',`You closed ${lbl} while ${P.ptw.no} was still in force: there could have been people working on that cable.`);P.cb=true;break;}
@@ -250,7 +254,7 @@ function renderRadio(){const ins=I(),R=$('radio');if(!ins){R.innerHTML='';return
     ${G.radio==='work'&&ins.kind!=='go'?`<ul class="fd-need">${n.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="ok">All done: report back</li>'}</ul>`:''}${hint}</div></div>
     <div class="fd-ans">${G.radio==='ask'?`<button type="button" class="btn primary" data-r="do">Will do</button><button type="button" class="btn" data-r="query">Say again?</button><button type="button" class="btn danger" data-r="refuse">Refuse: not safe</button>`:
       ins.kind==='go'?`<p class="fd-go">Tap ${esc(SITES[ins.site].name)} on the map to drive there.</p><button type="button" class="btn danger sm" data-r="refuse">Refuse</button>`:
-      `<button type="button" class="btn primary" data-r="report">Report: done</button><button type="button" class="btn danger" data-r="refuse">Refuse: not safe</button>`}</div>`;}
+      `<button type="button" class="btn primary" data-r="report">Report: done</button><button type="button" class="btn" data-r="query">Say again?</button><button type="button" class="btn danger" data-r="refuse">Refuse: not safe</button>`}</div>`;}
 function renderScene(){const sc=$('scene'),k=G.at,s=SITES[k];
   if(s.kind==='depot'||G.driving||G.showMap){sc.innerHTML=mapSvg();return;}
   sc.innerHTML=`<div class="fd-sh"><h2>${esc(s.name)}${s.kind==='sub'?' substation':''}</h2><button type="button" class="btn sm" data-a="map">🚐 Back to the van</button></div>`+(s.kind==='sub'?boardHtml(k):rmuHtml(k));}
