@@ -4,7 +4,7 @@
 const PC=(function(){
 'use strict';
 /* ---------- The network ----------
- * Canyon Primary's 11 kV busbar feeds a row of feeders. Each feeder: a circuit breaker (CB) at the primary, three
+ * Valley Primary's 11 kV busbar feeds a row of feeders. Each feeder: a circuit breaker (CB) at the primary, three
  * sections with a remote-controlled switch between each, and normally open points (NOPs) to the next feeder, one in
  * the middle section and one at the far end. Only breakers can clear a fault; switches can't. Fault passage
  * indicators on the switches light when fault current goes through them. Overhead feeders auto-reclose once. */
@@ -235,7 +235,7 @@ function view(S){const ff=S.secs.map(x=>{const F=S.faults[x.id],c=S.crews.find(k
     score:score(S),ci:S.ci,fixed:S.stats.fixed,off:S.secs.reduce((a,x)=>a+(S.live[x.id]?0:x.c),0),cml:Math.round(S.cml),ci:S.ci,pct:Math.round(supPct(S)*10)/10,end:S.ended?1:0};}
 
 /* ---------- Drawing the network, in the style of Losing Control's control room ----------
- * Canyon Primary's 11 kV busbar across the top, fed from Blackout Canyon's 33 kV by two transformers; each feeder drops
+ * Valley Primary's 11 kV busbar across the top, fed from Voltage Valley's 33 kV by two transformers; each feeder drops
  * down from its breaker through its three sections, and the NOPs are the rungs between neighbouring feeders. Live line
  * is 11 kV teal with white flow dashes running away from the source; a section fed from another feeder is drawn in the
  * backfeed colour; dead line is grey and dashed. Breakers and switches are squares (filled closed, hollow open, red when
@@ -255,7 +255,7 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
   if(!C&&o.sel>=0&&o.sel<n*3){const f=Math.floor(o.sel/3),i=o.sel%3,[a,b]=G.segs[i];s+=`<rect class="selbox" x="${X(f)-22}" y="${a+14}" width="${G.cw*.8+12}" height="${b-a-28}" rx="10"/>`;}
   // 33 kV supply and the primary's transformers
   if(!C){const xa=G.W*.36,xb=G.W*.64;
-    s+=`<text class="t-bus" x="${G.W*.5}" y="22" text-anchor="middle">33 kV FROM BLACKOUT CANYON</text><line class="bus33" x1="${G.W*.28}" x2="${G.W*.72}" y1="34" y2="34"/>`;
+    s+=`<text class="t-bus" x="${G.W*.5}" y="22" text-anchor="middle">33 kV FROM VOLTAGE VALLEY</text><line class="bus33" x1="${G.W*.28}" x2="${G.W*.72}" y1="34" y2="34"/>`;
     [xa,xb].forEach((x,i)=>{s+=`<line class="cond on" x1="${x}" x2="${x}" y1="34" y2="58"/><rect class="brk" x="${x-6}" y="42" width="12" height="12"/><circle class="wdg" cx="${x}" cy="70" r="13"/><circle class="wdg" cx="${x}" cy="88" r="13"/><line class="cond on" x1="${x}" x2="${x}" y1="101" y2="${Y.bus}"/><text class="tx-name" x="${x+22}" y="76">T${i+1}</text><text class="tx-sub" x="${x+22}" y="92">33/11 kV</text>`;});}
   s+=`<line class="bus11" x1="${X(0)-(C?8:16)}" x2="${X(n-1)+(C?8:16)}" y1="${Y.bus}" y2="${Y.bus}"/>`;
   if(!C)s+=`<text class="t-bus" x="${X(0)-16}" y="${Y.bus-14}">CANYON PRIMARY 11 kV</text>`;
@@ -306,7 +306,7 @@ function draw(v,o){o=o||{};const n=v.n,C=!!o.compact,G=geo(n,C),X=G.x,Y=G.y,own=
     if(flag)s+=`<g class="fpi" transform="translate(${C?-30:-22} 0)"><path d="M0 ${C?-13:-9}L${C?11:8} ${C?9:6}H${C?-11:-8}Z"/></g>`;
     s+='</g>';});
   let vb=`0 0 ${G.W} ${Y.H}`;if(o.cols){const a=Math.max(0,o.cols[0]),b=Math.min(n-1,o.cols[1]),x0=G.M+G.cw*a,x1=G.M+G.cw*(b+1);vb=`${x0} ${Y.bus-40} ${x1-x0} ${Y.H-Y.bus+40}`;}
-  return`<svg viewBox="${vb}" class="netsvg${C?' compact':''}" role="img" aria-label="Canyon Primary's 11 kV network">${s}</svg>`;}
+  return`<svg viewBox="${vb}" class="netsvg${C?' compact':''}" role="img" aria-label="Valley Primary's 11 kV network">${s}</svg>`;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function swList(n){const L=[];for(let f=0;f<n;f++){L.push({k:'cb'+f,type:'cb',a:-1,b:f*3,f,norm:1});L.push({k:'s'+f+'1',type:'sw',a:f*3,b:f*3+1,f,norm:1});L.push({k:'s'+f+'2',type:'sw',a:f*3+1,b:f*3+2,f,norm:1});}
   for(let f=0;f<n-1;f++){L.push({k:'m'+f,type:'nop',a:f*3+1,b:(f+1)*3+1,f,g:f+1,norm:0});L.push({k:'e'+f,type:'nop',a:f*3+2,b:(f+1)*3+2,f,g:f+1,norm:0});}return L;}

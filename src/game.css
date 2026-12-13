@@ -97,7 +97,7 @@
 .nb-name.kn{fill:var(--c-kn)}.nb-name.fm{fill:var(--c-fm)}
 .p-stat.nb.kn{fill:var(--c-kn)}.p-stat.nb.fm{fill:var(--c-fm)}
 .i-rule.kn{border-left-color:var(--c-kn)}.i-rule.fm{border-left-color:var(--c-fm)}
-/* 33 kV feeders from Blackout Canyon: one colour each, like the neighbour circuits */
+/* 33 kV feeders from Voltage Valley: one colour each, like the neighbour circuits */
 :root{--c-fd-hw:#2563a8;--c-fd-ml:#7b4bc2;--c-fd-rv:#0e7f86;--c-fd-js:#a33f7a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-fd-hw:#6fa8ff;--c-fd-ml:#b493ff;--c-fd-rv:#4fd0c8;--c-fd-js:#f08cc4}}
 :root[data-theme="dark"]{--c-fd-hw:#6fa8ff;--c-fd-ml:#b493ff;--c-fd-rv:#4fd0c8;--c-fd-js:#f08cc4}

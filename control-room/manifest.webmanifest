@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Losing Control",
   "short_name": "Losing Control",
-  "description": "Run Blackout Canyon's network: switch, transfer and restore supply, or balance generation and flexibility.",
+  "description": "Run Voltage Valley's network: switch, transfer and restore supply, or balance generation and flexibility.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",

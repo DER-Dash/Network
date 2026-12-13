@@ -216,7 +216,7 @@ function goBtn(){const S=G();if(S.phase==='plan')runYear();else if(S.phase==='ru
 
 /* ---------- The report ---------- */
 function letter(r){const R=r.R,bits=[];
-  const g={A:'An excellent year. Blackout Canyon\'s maintenance programme is exactly where it should be, and customers barely noticed it happening.',B:'A good year. The work got done with only a little more risk than we would like.',C:'A satisfactory year, though we note some exposure that better planning could have avoided.',D:'We are concerned. Work was put off or carried out with the network exposed, and customers paid the price.',E:'This year falls well short of what we expect of a licensed network operator. We will be asking for an explanation.'}[r.grade];
+  const g={A:'An excellent year. Voltage Valley\'s maintenance programme is exactly where it should be, and customers barely noticed it happening.',B:'A good year. The work got done with only a little more risk than we would like.',C:'A satisfactory year, though we note some exposure that better planning could have avoided.',D:'We are concerned. Work was put off or carried out with the network exposed, and customers paid the price.',E:'This year falls well short of what we expect of a licensed network operator. We will be asking for an explanation.'}[r.grade];
   bits.push(g);
   if(R.faults)bits.push(`${R.faults} fault${R.faults===1?'':'s'} struck while the network was on reduced supply. Planned outages should leave enough backup for exactly that.`);
   if(R.gs12)bits.push('Customers were switched off without the 2 days\' notice the Guaranteed Standards require.');
@@ -241,8 +241,8 @@ function showReport(){const S=G(),r=S.report;if(!r)return;const s=r.sc,R=r.R,gsN
   $('repClose').onclick=closeOv;$('repGo').onclick=()=>{if(end)showEnd();else{WP.nextYear();sel=null;save();closeOv();render();toast(`Year ${G().year}: ${G().jobs.length} jobs to plan.`);syncQuiet();}};
   tut('report');}
 function showEnd(){const S=G(),h=S.hist,avg=h.reduce((t,x)=>t+x.avg,0)/h.length,g=WP.gradeOf(avg),stars=h.reduce((t,x)=>t+WP.starsOf(x.grade),0),sc=WP.careerScore(),daily=S.mode==='daily';
-  const V={A:'Ofgem holds Blackout Canyon\'s outage planning up as an example to every network in the country.',B:'A solid record. The network is well maintained and customers hardly noticed the work.',C:'Ofgem is satisfied, just. There is room to plan the work more safely.',D:'Ofgem asks for a review of how Blackout Canyon plans its outages.',E:'Ofgem opens an investigation. Expect a lot of meetings.'};
-  ov(`<div class="end-h"><span class="grade g-${g}">${g}</span><div><p class="eyebrow">${daily?`Today's plan · ${fmtDay(S.day)}`:`${S.years} years at Blackout Canyon`}</p><h2>${daily?'Your result':'The Ofgem verdict'}</h2></div></div>
+  const V={A:'Ofgem holds Voltage Valley\'s outage planning up as an example to every network in the country.',B:'A solid record. The network is well maintained and customers hardly noticed the work.',C:'Ofgem is satisfied, just. There is room to plan the work more safely.',D:'Ofgem asks for a review of how Voltage Valley plans its outages.',E:'Ofgem opens an investigation. Expect a lot of meetings.'};
+  ov(`<div class="end-h"><span class="grade g-${g}">${g}</span><div><p class="eyebrow">${daily?`Today's plan · ${fmtDay(S.day)}`:`${S.years} years at Voltage Valley`}</p><h2>${daily?'Your result':'The Ofgem verdict'}</h2></div></div>
     <p>${V[g]}</p>${daily?'':`<p class="stars">${'★'.repeat(stars)}${'☆'.repeat(S.years*3-stars)}<br><small>${stars} of ${S.years*3} stars</small></p>
     <table class="hist"><tr><th>Year</th>${h.map(x=>`<td>${x.year}</td>`).join('')}</tr><tr><th>Grade</th>${h.map(x=>`<td class="g-${x.grade}">${x.grade}</td>`).join('')}</tr></table>`}
     <p class="score-big"><small>${daily?'Score':'Career score'}</small><b>${nf(sc)}</b><span class="fine">Out of 10,000.</span></p>
@@ -253,7 +253,7 @@ function showEnd(){const S=G(),h=S.hist,avg=h.reduce((t,x)=>t+x.avg,0)/h.length,
 
 /* ---------- Help, menu, new games ---------- */
 function showHelp(){ov(`<h2>Watt Plan</h2>
-  <p>You're the outage planner for Blackout Canyon. Every year brings a list of jobs: maintaining transformers, refurbishing lines, cutting trees, connecting new customers. Each job takes kit out of service. Give every job a start week so the work gets done, the customers stay on and the money lasts.</p>
+  <p>You're the outage planner for Voltage Valley. Every year brings a list of jobs: maintaining transformers, refurbishing lines, cutting trees, connecting new customers. Each job takes kit out of service. Give every job a start week so the work gets done, the customers stay on and the money lasts.</p>
   <ol><li><b>Tap a job, then a week</b> on its substation's row. The row shows where it could start: <b>green</b> is secure, <b>amber</b> means that if something else failed, some customers would go off, <b>red</b> means the network would be overloaded and control won't release the outage, and hatched isn't allowed.</li>
   <li><b>Mind the seasons.</b> Winter demand is high everywhere. On sunny summer days the solar farms at Shocking Place and Ohm No push power back up the network. No tree cutting in the nesting season (March to August), but it must be done before the storms (end of October). Only one crew in August, and nothing over Christmas.</li>
   <li><b>Watch your neighbours.</b> Two outages side by side weaken each other, because the 11 kV ties you'd lean on are already busy. Ampy Place and Watts This publish their own outages: dashed on the Steve Towers row.</li>

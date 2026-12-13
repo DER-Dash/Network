@@ -15,11 +15,11 @@ const CR_URL='https://www.wattsupelectricity.co.uk/control-room/',FC_URL=CR_URL+
 const modeHref=g=>g==='fc'?'../generation/':location.pathname;
 if(GAME==='fc'&&!FORCE_GAME){location.replace(/(^|#)gk\b/.test(location.hash)?location.pathname+'#gk':'../generation/');return;}
 const CFG=GAME==='fc'?{start:300,end:1380,rate:2.25,pre:'fcg-',salt:'fcg1',def:'may',tag:'Generation',docTitle:'Losing Control · Generation',site:FC_URL,
-    band:'Generation · keeping Blackout Canyon inside firm capacity. Mostly.',eyebrow:'Generation · Blackout Canyon 33 kV',h2:'Keep Blackout Canyon inside firm capacity',
+    band:'Generation · keeping Voltage Valley inside firm capacity. Mostly.',eyebrow:'Generation · Voltage Valley 33 kV',h2:'Keep Voltage Valley inside firm capacity',
     board:'Generation',share:'Losing Control',other:{url:CR_URL,hdr:'Control room shifts →',foot:'Play the control room shifts',
-    box:'<b>Prefer switching?</b> Try the control room shifts: switch, transfer and restore supply across Blackout Canyon\'s substations through faults and planned work.',cta:'Control room shifts →'}}
+    box:'<b>Prefer switching?</b> Try the control room shifts: switch, transfer and restore supply across Voltage Valley\'s substations through faults and planned work.',cta:'Control room shifts →'}}
   :{start:480,end:1200,rate:1.5,pre:'fc4-',salt:'fc5',def:'mesh',tag:'Control room',docTitle:'Losing Control',site:CR_URL,
-    band:'Control room · keeping Blackout Canyon switched on. Mostly.',eyebrow:'Control room · Blackout Canyon 33 kV',h2:'Run the Blackout Canyon network',
+    band:'Control room · keeping Voltage Valley switched on. Mostly.',eyebrow:'Control room · Voltage Valley 33 kV',h2:'Run the Voltage Valley network',
     board:'Control room',share:'Losing Control',other:{url:FC_URL,hdr:'Firm Capacity →',foot:'Play Firm Capacity, our generation game',
     box:'<b>Prefer generation?</b> Try Firm Capacity, our generation game: balance solar, wind, batteries and flexibility to keep the transformers inside their rating.',cta:'Play Firm Capacity →'}};
 // Domain lock: the published pages only run on der-dash.github.io and wattsupelectricity.co.uk. build.py turns SITE_LOCK on for the
@@ -103,7 +103,7 @@ const remoteSw=k=>{const Rm=S&&S.sc&&S.sc.remote;if(!Rm||!Rm.length||!k)return f
   if(t==='tie')return Rm.includes(id);if(t==='mid'||t==='nop')return Rm.includes(id.slice(0,2));
   if(t==='it'){const I=ITS[id];return !!I&&(Rm.includes(I.a)||Rm.includes(I.b));}
   if(t==='lk'){const L=LINKS[id];return !!L&&(Rm.includes(L.a[0])||Rm.includes(L.b[0]));}return false;};
-// Comms down: the substation a device is at (33 kV feeder breakers 'bc' are at Blackout Canyon, so they stay remote)
+// Comms down: the substation a device is at (33 kV feeder breakers 'bc' are at Voltage Valley, so they stay remote)
 const siteOf=k=>{const[t,id]=(k||'').split(':');return['in','pt'].includes(t)?id:['lf','mid','nop','mg'].includes(t)?id.slice(0,2):null;};
 const commsOut=p=>!!(p&&S&&S.comms&&S.comms[p]);
 // Fire at Joule Street: while the fire service has the site cordoned off, no crew can operate anything at the substation itself
@@ -217,7 +217,7 @@ const SCENARIOS={
     causes:['Ice build-up on the overhead line','Conductor clash in icy wind','Cable joint failure','Insulator flashover'],
     build(r){return{events:[{tx:0,start:570,end:750,planned:true,cause:'Planned maintenance'}],cutout:null,risk:[{start:480,end:600,mult:3,label:'Ice and snow'}]};}},
   ev:{color:'var(--c-batt)',diff:3,title:'EV evening',when:'Monday 7 December',focus:'Late surge · look-ahead reads low',start:600,end:1320,soc0:45,nbShape:'demand',
-    blurb:'A cold Monday and the first hard frost since half of Blackout Canyon bought an electric car. Until 17:00 it looks like an ordinary cold evening. Then everyone gets home and plugs in at once, and the surge comes later and bigger than the look-ahead shows: it only knows about the chargers it has seen before. T3 is back from maintenance at 17:15. Get it in service, and get load onto the neighbours, before the surge rather than during it.',
+    blurb:'A cold Monday and the first hard frost since half of Voltage Valley bought an electric car. Until 17:00 it looks like an ordinary cold evening. Then everyone gets home and plugs in at once, and the surge comes later and bigger than the look-ahead shows: it only knows about the chargers it has seen before. T3 is back from maintenance at 17:15. Get it in service, and get load onto the neighbours, before the surge rather than during it.',
     demand:COLD_EVE,surge:{start:17,peak:18.75,end:21.75,mw:24,seen:.35},
     solar:{peak:35,start:7.8,end:16.2,cloud:.2},wind:{mean:22,var:12},faults:2,
     causes:['Ice build-up on the overhead line','Overheated cable joint under EV load','Cable joint failure','Insulator flashover'],
@@ -247,14 +247,14 @@ const SCENARIOS={
     demand:[[0,86],[4,76],[6,82],[7.5,112],[9,122],[11,116],[13,114],[15,120],[16.5,142],[17.5,158],[18.5,154],[20,138],[21.5,118],[23,98],[24,90]],
     solar:{peak:0,start:7.8,end:16.6,cloud:0},wind:{mean:0,var:0},
     causes:['Cable joint failure','Insulator flashover','Tree contact on the overhead line','Digger strike on the underground cable'],
-    tips:{risk:'Abnormal running eats the neighbours\' spare capacity, and it shrinks at teatime. Put substations back on Blackout Canyon in the morning, while there is room to do it calmly.'},
+    tips:{risk:'Abnormal running eats the neighbours\' spare capacity, and it shrinks at teatime. Put substations back on Voltage Valley in the morning, while there is room to do it calmly.'},
     // what the night shift left behind
     init(S){S.tie.hw.closed=true;S.fd.hw.brk=false;S.tie.js.closed=true;S.fd.js.brk=false;S.fd.js.inc=false;
       S.lf.ml[2]=false;S.nop.ml[2]=true;S.lf.rv[1]=false;S.nop.rv[1]=true;S.mid.ml[0]=false;Object.assign(S.mgu[2],{site:'ml0',conn:true,lv:false});S.bs['23'].closed=false;},
     build(r){return{events:[],cutout:null,risk:[{start:1020,end:1200,mult:1.5,label:'Sleet'}]};}},
   gsp:{color:'var(--alarm)',diff:3,title:'Grid emergency',when:'Wednesday 13 January',focus:'Cut demand at the GSP',soc0:0,nbShape:'demand',noGen:true,
     gsp:{warn:900,start:930,deadline:955,end:1110,limit:100},
-    blurb:'At 15:30 Steve Towers loses a supergrid transformer. National Grid will instruct you to hold Blackout Canyon and Ampy Place to 100 MW at the grid supply point until 18:30. Ampy Place is on the same grid supply, so moving load there does not help.',
+    blurb:'At 15:30 Steve Towers loses a supergrid transformer. National Grid will instruct you to hold Voltage Valley and Ampy Place to 100 MW at the grid supply point until 18:30. Ampy Place is on the same grid supply, so moving load there does not help.',
     demand:[[0,84],[4,74],[6,80],[7.5,110],[9,120],[11,114],[13,112],[15,118],[16.5,140],[17.5,154],[18.5,150],[20,134],[21.5,116],[23,96],[24,88]],
     solar:{peak:0,start:7.8,end:16.2,cloud:0},wind:{mean:0,var:0},faults:1.5,nb:{kn:{base:70,dip:24},fm:{base:72,dip:22}},
     causes:['Cable joint failure','Insulator flashover','Conductor clash in icy wind','Digger strike on the underground cable'],
@@ -278,11 +278,11 @@ const SCENARIOS={
         comms:[{p:'ml',from:a,to:a+210+Math.round(r()*30),cause:'Fibre cut by roadworks on Station Road'},{p:'rv',from:b,to:b+200+Math.round(r()*30),cause:'Comms cabinet failure'}],
         sched:[{k:'lv:ml'+Math.floor(r()*3),m:f1,dur:70+Math.round(r()*50),sec:r()<.5?0:1,tr:false,cause:'Cable joint failure',done:false},
           {k:'lv:rv'+Math.floor(r()*3),m:f2,dur:70+Math.round(r()*50),sec:r()<.5?0:1,tr:false,cause:'Tree contact on the overhead line',done:false}]};}},
-  // A busbar fault at Blackout Canyon: protection trips one random 33 kV section (its transformer, bus section breakers
+  // A busbar fault at Voltage Valley: protection trips one random 33 kV section (its transformer, bus section breakers
   // and feeder breakers) mid-morning, and it stays out for hours, often into the evening peak. Other faults on top.
   busbar:{color:'var(--alarm)',diff:3,title:'Busbar fault',when:'Tuesday 16 February',focus:'Lose a 33 kV busbar section',soc0:0,nbShape:'demand',noGen:true,links:true,faults:3,
     nb:{kn:{base:70,dip:26},fm:{base:68,dip:24}},
-    blurb:'Cold and damp, and the Blackout Canyon 33 kV switchboard is overdue its maintenance. Some time this morning busbar protection will trip one section of the busbar, taking out its transformer, its bus section breakers and any feeders on it all at once. You won\'t know which section until it goes, and the repair takes hours. Restore customers through the ties, interconnectors and 11 kV links, keep everything else inside its ratings through the evening peak, and deal with the other faults as they come.',
+    blurb:'Cold and damp, and the Voltage Valley 33 kV switchboard is overdue its maintenance. Some time this morning busbar protection will trip one section of the busbar, taking out its transformer, its bus section breakers and any feeders on it all at once. You won\'t know which section until it goes, and the repair takes hours. Restore customers through the ties, interconnectors and 11 kV links, keep everything else inside its ratings through the evening peak, and deal with the other faults as they come.',
     demand:[[0,86],[4,76],[6,82],[7.5,112],[9,122],[11,116],[13,114],[15,120],[16.5,142],[17.5,156],[18.5,152],[20,136],[21.5,116],[23,98],[24,90]],
     solar:{peak:0,start:7.8,end:16.8,cloud:0},wind:{mean:0,var:0},
     causes:['Cable joint failure','Insulator flashover in damp weather','Tree contact on the overhead line','Digger strike on the underground cable'],
@@ -316,7 +316,7 @@ const SCENARIOS={
       if(h>=17&&h<22.3)k=.55*ramp(17,18.5)+.2*ramp(18.5,19.5)-.75*ramp(21.6,22.3);
       if(h>=20.5&&h<20.78)k+=.35;return{js1:1+Math.max(0,k)};},
     pickup:[{from:20.5,to:20.75,k:.06},{from:21.6,to:21.8,k:.05}],
-    blurb:'Cup replay night at Joule Park. The stadium is on the far half of the Joule Park feeder at Joule Street. From 17:00 its floodlights, catering and turnstiles pull more and more, and from then until the crowd has gone it\'s a priority customer: every minute it\'s off costs points. Kick-off is 19:45. At half-time and the final whistle the whole canyon puts the kettle on at once. Get the stadium a backup supply ready before the crowd arrives.',
+    blurb:'Cup replay night at Joule Park. The stadium is on the far half of the Joule Park feeder at Joule Street. From 17:00 its floodlights, catering and turnstiles pull more and more, and from then until the crowd has gone it\'s a priority customer: every minute it\'s off costs points. Kick-off is 19:45. At half-time and the final whistle the whole valley puts the kettle on at once. Get the stadium a backup supply ready before the crowd arrives.',
     demand:COLD_EVE,
     solar:{peak:0,start:7.8,end:16.8,cloud:0},wind:{mean:0,var:0},
     causes:['Cable joint failure','Insulator flashover','Overheated cable termination','Tree contact on the overhead line'],
@@ -328,7 +328,7 @@ const SCENARIOS={
         notes:[{m:1020,lvl:'info',text:'Joule Park stadium has switched its floodlights on and opened the catering. Its load climbs from now until kick-off, and it\'s a priority customer until the crowd has gone.'},
           {m:1110,lvl:'info',text:'The turnstiles are open at Joule Park: 20,000 people expected for a 19:45 kick-off.'},
           {m:1185,lvl:'info',text:'Kick-off at Joule Park.'},
-          {m:1230,lvl:'warn',text:'Half-time: the TV pickup. Kettles go on all over Blackout Canyon for the next quarter of an hour.'},
+          {m:1230,lvl:'warn',text:'Half-time: the TV pickup. Kettles go on all over Voltage Valley for the next quarter of an hour.'},
           {m:1296,lvl:'warn',text:'Full time at Joule Park. Another TV pickup, and the stadium winds down over the next 40 minutes.'}]};}},
   // Roadworks day: a contractor digging up Station Road for new gas mains keeps hitting cables, and the diversions slow
   // every crew down.
@@ -348,13 +348,13 @@ const SCENARIOS={
           {k:'fd:ml',m:d,dur:230+Math.round(r()*30),cause:'Digger strike on the 33 kV cable under Station Road',done:false}],
         notes:[{m:480,lvl:'info',text:'Station Road is closed for the gas main works, with diversions all round Shocking Place and Joule Street. Crew journeys take about half as long again today.'},
           {m:d+4,lvl:'alarm',text:'The Station Road contractor has gone through the 33 kV cable to Shocking Place. Nobody is hurt, but the cable needs a joint bay dug and that takes hours.'}]};}},
-  // Thunderstorm: a hot, still summer day, then three bands of storms cross the canyon from 16:00. Most lightning trips
+  // Thunderstorm: a hot, still summer day, then three bands of storms cross the valley from 16:00. Most lightning trips
   // clear on auto-reclose; one in each band doesn't. Cloud kills the solar farm's output just as demand peaks.
   thunder:{color:'var(--c-storm)',diff:3,title:'Thunderstorm',when:'Thursday 23 July',focus:'Lightning · fast faults',soc0:40,nbShape:'demand',faults:1.5,
     nb:{kn:{base:62,dip:20},fm:{base:58,dip:20}},
     wxAt:[[0,'heat'],[930,'storm'],[1170,'rain']],ohCauses:['Insulator flashover','Bird strike on the overhead line','Tree contact on the overhead line','Conductor sag in the heat'],
     dark:[{from:15.4,to:19.4,k:.9}],
-    blurb:'A hot, still July day: the solar farm flat out and air conditioning pushing demand up all afternoon. From 16:00 three bands of thunderstorms cross Blackout Canyon, about an hour apart. Each brings a burst of lightning trips in a few minutes: most clear on auto-reclose, one in each band doesn\'t, and one may take out an RTU. The storm clouds kill the solar output just as the evening peak arrives.',
+    blurb:'A hot, still July day: the solar farm flat out and air conditioning pushing demand up all afternoon. From 16:00 three bands of thunderstorms cross Voltage Valley, about an hour apart. Each brings a burst of lightning trips in a few minutes: most clear on auto-reclose, one in each band doesn\'t, and one may take out an RTU. The storm clouds kill the solar output just as the evening peak arrives.',
     demand:[[0,72],[4,64],[6,68],[8,86],[10,102],[12,112],[14,120],[15.5,124],[17,126],[18.5,120],[20,108],[22,92],[24,76]],
     solar:{peak:95,start:5,end:21,cloud:.05},wind:{mean:14,var:10},
     causes:['Insulator flashover','Cable joint failure in hot ground','Overheated cable termination','Tree contact on the overhead line'],
@@ -370,10 +370,10 @@ const SCENARIOS={
       const rp=pick(r,['ml','rv','hw']);
       return{events:[],cutout:null,risk:bands.map(b=>({start:b-5,end:b+30,mult:3,label:'Thunderstorms'})),sched,
         comms:[{p:rp,from:bands[1]+4,to:bands[1]+80,cause:'Lightning damage to the RTU'}],
-        notes:[{m:900,lvl:'warn',text:'Met Office amber warning: thunderstorms reaching Blackout Canyon from about 16:00, in three bands about an hour apart. Expect a burst of lightning trips with each.'}]
-          .concat(bands.map((b,n)=>({m:b-6,lvl:'warn',text:`The ${['first','second','third'][n]} band of thunderstorms is about to reach Blackout Canyon.`})))};}},
+        notes:[{m:900,lvl:'warn',text:'Met Office amber warning: thunderstorms reaching Voltage Valley from about 16:00, in three bands about an hour apart. Expect a burst of lightning trips with each.'}]
+          .concat(bands.map((b,n)=>({m:b-6,lvl:'warn',text:`The ${['first','second','third'][n]} band of thunderstorms is about to reach Voltage Valley.`})))};}},
   endure:{color:'var(--c-storm)',diff:3,title:'Storm endurance',when:'Tuesday 3 November',focus:'18-hour storm shift',start:360,end:1440,soc0:30,nbShape:'demand',links:true,
-    blurb:'The storm stalls over Blackout Canyon and you have the whole of it: 06:00 to midnight. Three bands of severe gale, strong wind in between, the wind farm cutting out and no planned work to hide behind. The 11 kV links and Volt Face are there when the ties run out. Pace yourself.',
+    blurb:'The storm stalls over Voltage Valley and you have the whole of it: 06:00 to midnight. Three bands of severe gale, strong wind in between, the wind farm cutting out and no planned work to hide behind. The 11 kV links and Volt Face are there when the ties run out. Pace yourself.',
     demand:[[0,74],[4,66],[6,72],[7.5,100],[9,114],[12,104],[15,108],[16.5,128],[17.5,146],[18.5,144],[20,128],[22,100],[24,78]],
     solar:{peak:60,start:7,end:16.6,cloud:.45},wind:{mean:50,var:14},faults:7,
     causes:['Wind-borne debris on the overhead line','Tree contact on the overhead line','Conductor clash in high wind','Lightning strike on the overhead line','Fallen tree on the overhead line'],
@@ -381,7 +381,7 @@ const SCENARIOS={
       return{events:[],cutout:{start:s,end:s+90},risk:[{start:360,end:1440,mult:1.5,label:'Strong wind'},{start:a,end:a+180,mult:3,label:'Severe gale'},{start:b,end:b+180,mult:3,label:'Severe gale'},{start:c,end:c+180,mult:3,label:'Severe gale'}]};}},
   black:{color:'var(--alarm)',diff:3,title:'Black start',when:'Sunday 7 February',focus:'Restore from nothing',start:360,end:1080,soc0:0,nbShape:'demand',noGen:true,faults:1,clp:true,clpPre:20,ensK:.2,black:[375,410,465],
     nb:{kn:{base:50,dip:18},fm:{base:66,dip:22}},
-    blurb:'At 05:50 busbar protection at Steve Towers tripped the 132 kV section feeding all three Blackout Canyon transformers, and everything went dark. National Grid will give the transformers back one at a time. When customers have been off a while, cold load pickup makes every feeder draw much more than normal as it comes back. Restore in stages so the transformers you have can carry it.',
+    blurb:'At 05:50 busbar protection at Steve Towers tripped the 132 kV section feeding all three Voltage Valley transformers, and everything went dark. National Grid will give the transformers back one at a time. When customers have been off a while, cold load pickup makes every feeder draw much more than normal as it comes back. Restore in stages so the transformers you have can carry it.',
     demand:[[0,82],[4,72],[6,76],[7.5,92],[9,108],[11,116],[13,112],[15,108],[16.5,128],[17.5,142],[18.5,138],[20,124],[21.5,108],[23,92],[24,84]],
     solar:{peak:0,start:7.8,end:16.6,cloud:0},wind:{mean:0,var:0},
     causes:['Cable joint failure','Insulator flashover','Tree contact on the overhead line','Cable joint failure after re-energising'],
@@ -459,13 +459,13 @@ const HANDOVER=GAME==='cr'?{
   gsp:{from:'Jo, night shift',text:'National Grid rang about a supergrid transformer at Steve Towers that has been gassing. Nothing official yet, but if it fails they\'ll want demand cut fast. Know how much Watts This and Volt Face can take before the afternoon.'},
   mesh:{from:'Pat, night shift',text:'Kilowatt Close is live, fed through Shocking Place with a backup route from Ohm No. The Shocking Place feeder comes out at 09:00 for planned work, so sort out both of them first thing. Close South has Priority Services Register customers: don\'t leave them off.'},
   comms:{from:'Sam, night shift',text:'Heads up: the roadworks on Station Road are right on top of the fibre to Shocking Place, and the comms contractor says the cabinet at Ohm No is on its last legs. If we lose an RTU, we can\'t see that substation or switch anything there from here. Trips won\'t alarm and polling won\'t get an answer. Every breaker there will need a crew, and the customers ringing in will be the first you hear of trouble. Keep a crew close to anywhere you can\'t see.'},
-  morning:{from:'Sam, night shift',text:'Sorry, rough night. Here\'s what I\'ve left you. Hertz House is on Ampy Place through its tie, with its Blackout Canyon feeder breaker open. Joule Street is on Watts This, its feeder open at both ends. Mill Lane (Shocking Place) and Resistor Row (Ohm No) are on Volt Face backfeeds. Mobile generator 1 is still running at the far end of Marsh Road with the mid-point switch open: disconnect it before you close that switch. And the T2–T3 bus section is open. Every repair is finished. Get it back to normal before teatime, when the neighbours run out of room.'},
-  busbar:{from:'Jo, night shift',text:'Protection engineers found partial discharge on the Blackout Canyon 33 kV switchboard last week and the replacement panels aren\'t due until spring. If busbar protection operates it takes a whole section out at once: transformer, bus section breakers and feeders. Know your ties, interconnectors and 11 kV links before it happens.'},
+  morning:{from:'Sam, night shift',text:'Sorry, rough night. Here\'s what I\'ve left you. Hertz House is on Ampy Place through its tie, with its Voltage Valley feeder breaker open. Joule Street is on Watts This, its feeder open at both ends. Mill Lane (Shocking Place) and Resistor Row (Ohm No) are on Volt Face backfeeds. Mobile generator 1 is still running at the far end of Marsh Road with the mid-point switch open: disconnect it before you close that switch. And the T2–T3 bus section is open. Every repair is finished. Get it back to normal before teatime, when the neighbours run out of room.'},
+  busbar:{from:'Jo, night shift',text:'Protection engineers found partial discharge on the Voltage Valley 33 kV switchboard last week and the replacement panels aren\'t due until spring. If busbar protection operates it takes a whole section out at once: transformer, bus section breakers and feeders. Know your ties, interconnectors and 11 kV links before it happens.'},
   fire:{from:'Pat, night shift',text:'Quiet night. Joule Street\'s transformer has been running hot since the weekend and the oil sample came back bad on Friday, so it\'s on the list for this week. Everything else is normal and the three crews are at the depot. Watts This and Volt Face are in good shape if you need them.'},
   match:{from:'Sam, day shift',text:'Afternoon. Joule Park has the cup replay tonight, 19:45 kick-off, and the club has asked us to keep the lights on. The stadium is on the far half of the Joule Park feeder at Joule Street, with a Volt Face backfeed at its far end. Last time the half-time kettles nearly took Watts This over its limit.'},
   roads:{from:'Jo, night shift',text:'The gas main works on Station Road start today. The contractor has our cable records, but they said that last time too. Station Road is closed with diversions everywhere, so crews will be slow getting about. Marsh Road at Shocking Place and High Street at Joule Street both run under the dig.'},
   thunder:{from:'Pat, night shift',text:'Warm night and it\'s going to be a scorcher. The solar farm will be flat out by late morning. The Met Office has an amber warning for thunderstorms from about 16:00. When they come, the lightning trips come in bunches, and the solar output goes with the sunshine.'},
-  black:{from:'Jo, night shift',text:'At 05:50 busbar protection at Steve Towers tripped the 132 kV section feeding all three of our transformers, so Blackout Canyon is dark. National Grid expect to give us back T1 about 06:15, T2 about 06:50 and T3 about 07:45. I\'ve opened all four 33 kV feeder breakers so nothing comes back at once. Customers have been off since ten to six, so expect cold load pickup: each feeder draws much more than normal when it comes back, and settles over about an hour. Ampy Place can spare a little, and Watts This and Volt Face are fine. Restore in stages.'},
+  black:{from:'Jo, night shift',text:'At 05:50 busbar protection at Steve Towers tripped the 132 kV section feeding all three of our transformers, so Voltage Valley is dark. National Grid expect to give us back T1 about 06:15, T2 about 06:50 and T3 about 07:45. I\'ve opened all four 33 kV feeder breakers so nothing comes back at once. Customers have been off since ten to six, so expect cold load pickup: each feeder draws much more than normal when it comes back, and settles over about an hour. Ampy Place can spare a little, and Watts This and Volt Face are fine. Restore in stages.'},
   endure:{from:'Pat, night shift',text:'Three trips since midnight, all repaired and back to normal running, and it\'s getting worse, not better. Three crews have to cover the whole storm, so plan their trips. Use the quiet spells to put the network back to normal.'}}
 :{
   may:{from:'Sam, night shift',text:'Clear skies, so the solar farm will be flat out by mid-morning while demand stays low. T2 comes out for maintenance at 10:00 and is out through the solar peak until 15:00. Thunderstorms may build in the afternoon.'},
@@ -884,7 +884,7 @@ function newGame(key,o){GFX.intro=false;o=o||{};
   if(S.mode==='career'&&HANDOVER[key])logE(START,`Handover from ${HANDOVER[key].from}: ${HANDOVER[key].text}`,'info');
   if(S.flood)logE(START,`Flood watch: the River Ohm is high and still rising. The 11 kV switchgear at ${PR[S.flood.p].name} is in the basement. A flood warning will follow if the water keeps coming up.`,'warn');
   S.risk.forEach(w=>logE(START,`Weather warning: ${w.label.toLowerCase()} ${fmtT(w.start)}–${fmtT(w.end)}. Faults are ${w.mult}× more likely.`,'warn'));
-  $('scnLabel').innerHTML=esc(sc.title+' · Blackout Canyon 33 kV')+(daily?` <span class="mode-tag">Daily ${esc(fmtDate(date))}</span>`:'');
+  $('scnLabel').innerHTML=esc(sc.title+' · Voltage Valley 33 kV')+(daily?` <span class="mode-tag">Daily ${esc(fmtDate(date))}</span>`:'');
   $('dayLabel').textContent=sc.when;
   {const w=$('wx');if(w)w.className='wx wx-'+(sc.wxAt?wxAtNow(START):wxOf(key));}
   hideBanner();hideTip();lastSky='';lastInsp='';closeSheet();applyZoom();render(true);
@@ -955,18 +955,18 @@ function letterHtml(kind,D){const nm=getName()||'Control Engineer',date=fmtLong(
   const items=log.length?`<ol class="lt-list">${log.slice(-n).map(e=>`<li><b>${esc((SCENARIOS[e.k]||{}).title||'A shift')}, ${fmtT(e.m)}:</b> ${esc(e.t)}.</li>`).join('')}</ol>`:'';
   const ref=(kind==='warn'?'HR/FWW/':'HR/DIS/')+String(Date.now()).slice(-5);
   const body=kind==='warn'?`<p class="lt-subj">Final written warning: switching errors</p>
-    <p>I am writing to you about your conduct in the Blackout Canyon control room. Our records show that you have now made <b>three switching errors</b> during your career with us:</p>${items}
+    <p>I am writing to you about your conduct in the Voltage Valley control room. Our records show that you have now made <b>three switching errors</b> during your career with us:</p>${items}
     <p>Switching errors put our customers, our field staff and the network at risk, and they are taken very seriously. This letter is a <b>formal final written warning</b>, and it will stay on your record.</p>
     <p><b>One more switching error at any point in your career will result in your dismissal.</b> If that happens, your career record, including your stars, rank and achievements, will be cleared and you will have to start again from Shift 1.</p>
     <p>Before every operation, please read the switching pop-up carefully: check what the switch will parallel or close onto, whether the repair is finished, and which route to open first. If you are unsure, stop and think. Nobody has ever been disciplined for taking an extra minute.</p>`
    :`<p class="lt-subj">Notice of dismissal</p>
     <p>Further to my final written warning, I am sorry to tell you that you have made a <b>fourth switching error</b>:</p>${items}
-    <p>As you were warned, this means your employment as a control engineer at Blackout Canyon is <b>terminated with immediate effect</b>. Your career record, including your stars, rank and achievements, has been cleared.</p>
+    <p>As you were warned, this means your employment as a control engineer at Voltage Valley is <b>terminated with immediate effect</b>. Your career record, including your stars, rank and achievements, has been cleared.</p>
     <p>You are welcome to reapply. Your new career starts from Shift 1 with a clean record.</p>`;
   return `<div class="lt-paper" role="document"><header class="lt-head"><div class="lt-brand">${LOGO}<div><b>Watts <span>Up</span></b><small>Electricity Distribution</small></div></div>
-    <address>Watts Up House<br>1 Circuit Way<br>Blackout Canyon BC1 33K<br>control@wattsupelectricity.co.uk</address></header>
+    <address>Watts Up House<br>1 Circuit Way<br>Voltage Valley BC1 33K<br>control@wattsupelectricity.co.uk</address></header>
     <div class="lt-meta"><span>Our ref: ${ref}</span><span>${esc(date)}</span></div><p class="lt-conf">Private and confidential</p>
-    <p class="lt-to">${esc(nm)}<br>Control Engineer<br>Blackout Canyon Control Room</p>
+    <p class="lt-to">${esc(nm)}<br>Control Engineer<br>Voltage Valley Control Room</p>
     <p>Dear ${esc(nm)},</p>${body}
     <p>Yours sincerely,</p><p class="lt-sig">${LETTER_FROM.name}</p><p class="lt-signame">${LETTER_FROM.name}<br>${LETTER_FROM.role}</p>
     <footer class="lt-foot">Watts Up Electricity Distribution Ltd · Keeping the lights on. Mostly.</footer></div>`;}
@@ -1131,17 +1131,17 @@ function step(){
   PIDS.forEach(p=>{const f=S.pt[p].fault;if(f&&!f.ready&&m>=f.until){f.ready=true;const msg=f.flood?`The ${PR[p].name} 11 kV switchgear has been dried and tested. Close the transformer breaker, then the feeder breakers, to put the ${PR[p].name} feeders back on their own substation.`:`The ${PR[p].name} 33/11 kV transformer has been repaired. Close its 33 kV breaker to put the 11 kV feeders back on.`+(LF[p].some((v,i)=>!S.lf[p][i]&&feedOf(p,i)!==null)?' Feeders you moved elsewhere stay there until you move them back.':'');logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
   if(S.bb&&!S.bb.ready&&m>=S.bb.until){S.bb.ready=true;const sec=S.bb.sec;SECS[sec].tx.forEach(i=>{if(S.tx[i].out&&S.tx[i].out.kind==='bus')S.tx[i].out.ready=true;});
     const fs=PIDS.filter(p=>PR[p].fd&&FSEC[p]===sec);mark(m,'xfer','Busbar repaired');
-    const msg=`The Blackout Canyon 33 kV busbar ${SECN33[sec]} has been repaired and tested. Close the T${SECS[sec].tx[0]+1} breaker and the bus section breaker${sec==='B2'?'s':''}`+(fs.length?`, then the ${fs.map(p=>PR[p].name).join(' and ')} feeder breaker${fs.length>1?'s':''}, to put it back. Check how each substation is fed now before you close its breaker.`:' to put it back.');
+    const msg=`The Voltage Valley 33 kV busbar ${SECN33[sec]} has been repaired and tested. Close the T${SECS[sec].tx[0]+1} breaker and the bus section breaker${sec==='B2'?'s':''}`+(fs.length?`, then the ${fs.map(p=>PR[p].name).join(' and ')} feeder breaker${fs.length>1?'s':''}, to put it back. Check how each substation is fed now before you close its breaker.`:' to put it back.');
     logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}
   ITIDS.forEach(k=>{const f=S.it[k];if(f.fault&&!f.fault.ready&&m>=f.fault.until){f.fault.ready=true;const msg=`The ${devName('it:'+k)} has been repaired. It can be closed again.`;logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
-  PIDS.forEach(p=>{const f=S.fd[p];if(f.fault&&!f.fault.ready&&m>=f.fault.until){f.fault.ready=true;const msg=f.fault.planned?`${PR[p].name} feeder maintenance is finished. Close its breaker at Blackout Canyon and its incomer at ${PR[p].name} to put it back.`:`The ${PR[p].name} feeder has been repaired. Close its breaker at Blackout Canyon and its incomer at ${PR[p].name} to put it back.`;logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
+  PIDS.forEach(p=>{const f=S.fd[p];if(f.fault&&!f.fault.ready&&m>=f.fault.until){f.fault.ready=true;const msg=f.fault.planned?`${PR[p].name} feeder maintenance is finished. Close its breaker at Voltage Valley and its incomer at ${PR[p].name} to put it back.`:`The ${PR[p].name} feeder has been repaired. Close its breaker at Voltage Valley and its incomer at ${PR[p].name} to put it back.`;logE(m,msg,'ok');queueAlert(msg,'ok',false);play('ok');}});
   // scenario messages at set times (the fire service, kick-off, the storm warnings), and weather that changes in the day
   if(S.notes&&!S.silent)for(const n of S.notes){if(n.done||m<n.m)continue;n.done=true;logE(m,n.text,n.lvl||'info');if(n.lvl!=='info'||n.alert)queueAlert(n.text,n.lvl||'info',n.lvl==='alarm');play(n.lvl==='alarm'?'fault':n.lvl==='ok'?'ok':'warn');}
   if(S.sc.wxAt&&!S.silent){const w=wxAtNow(m);if(w!==S.wxNow){S.wxNow=w;const e=$('wx');if(e)e.className='wx wx-'+w;}}
   for(const e of S.events){
     if(!e.noticed&&m>=e.start-60&&m<e.start){e.noticed=true;logE(m,`${e.fd?PR[e.fd].name+' feeder':'T'+(e.tx+1)} planned outage starts in an hour, at ${fmtT(e.start)}.`,'warn');}
     if(!e.fired&&m>=e.start&&e.fd){e.fired=true;const f=S.fd[e.fd],was=f.brk&&f.inc;f.brk=false;f.inc=false;f.fault={until:Math.max(e.end,f.fault&&!f.fault.ready?f.fault.until:0),ready:false,label:'Planned maintenance',planned:true};mark(m,'planned',PR[e.fd].name+' feeder out');
-      const s=`Field staff have opened both ends of the ${PR[e.fd].name} feeder (the breaker at Blackout Canyon and the incomer at ${PR[e.fd].name}) for planned work on the feeder until ${fmtT(e.end)}.`;logE(m,s,'warn');queueAlert(s,'warn',!!was);play('warn');}
+      const s=`Field staff have opened both ends of the ${PR[e.fd].name} feeder (the breaker at Voltage Valley and the incomer at ${PR[e.fd].name}) for planned work on the feeder until ${fmtT(e.end)}.`;logE(m,s,'warn');queueAlert(s,'warn',!!was);play('warn');}
     if(!e.fired&&m>=e.start){e.fired=true;const t=S.tx[e.tx];
       if(!t.out){t.out={kind:'planned',until:e.end,ready:false,label:e.cause};mark(m,'planned',`T${e.tx+1} out`);const s=`Field staff have switched out T${e.tx+1} for planned maintenance until ${fmtT(e.end)}.`;logE(m,s,'warn');queueAlert(s,'warn',false);play('warn');}}
   }
@@ -1168,11 +1168,11 @@ function step(){
       logE(m,s,'alarm');if(was)alEv(m,'trip',`${PR[p].name} transformer breaker`,'pt:'+p,'fault');queueAlert(s,'alarm',true);play('fault');fx('ptg_'+p);}
     else if(type==='bb'){const sec=id;if(S.bb&&!S.bb.ready)continue;const until=m+f.dur,fs=PIDS.filter(p=>PR[p].fd&&FSEC[p]===sec),lost=fs.filter(p=>fdOn(p)&&S.sup[p]==='bc');
       let n=0;lost.forEach(p=>LF[p].forEach((v,i)=>[0,1].forEach(s=>{if(secFeed(p,i,s)===p)n+=custOf(p,i,s);})));
-      S.bb={sec,until,ready:false,label:f.cause};S.faults++;S.chain.push('a busbar fault at Blackout Canyon');mark(m,'fault','Busbar fault');
+      S.bb={sec,until,ready:false,label:f.cause};S.faults++;S.chain.push('a busbar fault at Voltage Valley');mark(m,'fault','Busbar fault');
       SECS[sec].tx.forEach(i=>{const t=S.tx[i];if(!t.out)alEv(m,'trip',`T${i+1}`,'tx:'+i,'busbar protection');t.out={kind:'bus',until,ready:false,label:'Busbar fault: '+f.cause};});
       BSIDS.filter(k=>bsSecs(k).includes(sec)).forEach(k=>{if(S.bs[k].closed){S.bs[k].closed=false;alEv(m,'trip',ucfirst(devName('bs:'+k)),'bs:'+k,'busbar protection');}});
       fs.forEach(p=>{if(S.fd[p].brk){S.fd[p].brk=false;alEv(m,'trip',`${PR[p].name} breaker`,'bc:'+p,'busbar protection');}});
-      const s=`Busbar protection operated at Blackout Canyon: ${f.cause.toLowerCase()} on 33 kV busbar ${SECN33[sec]}. T${SECS[sec].tx[0]+1}, the bus section breaker${sec==='B2'?'s':''}`+(fs.length?` and the ${fs.map(p=>PR[p].name).join(' and ')} feeder breakers`:'')+` all tripped. `+
+      const s=`Busbar protection operated at Voltage Valley: ${f.cause.toLowerCase()} on 33 kV busbar ${SECN33[sec]}. T${SECS[sec].tx[0]+1}, the bus section breaker${sec==='B2'?'s':''}`+(fs.length?` and the ${fs.map(p=>PR[p].name).join(' and ')} feeder breakers`:'')+` all tripped. `+
         (lost.length?`${lost.map(p=>PR[p].name).join(' and ')} ${lost.length>1?'have':'has'} lost supply (${nf(n)} customers). Restore through the ties, interconnectors and 11 kV links. `:sec==='B2'?'No customers are off, but the busbar is now split: T1 alone carries section 1 and T3 alone carries section 3. Watch both through the peak. ':'')+
         `Repair expected by ${fmtT(until)}. Don't close anything onto that section until then.`;
       logE(m,s,'alarm');queueAlert(s,'alarm',true);play('fault');fx('bus_'+sec);}
@@ -1181,7 +1181,7 @@ function step(){
     else{const p=id,fd=S.fd[p];if(fd.fault||(S.sc.easy&&PIDS.some(q=>S.fd[q].fault&&!S.fd[q].fault.planned)))continue;// easy shifts: one feeder fault at a time
       fd.fault={until:m+f.dur,ready:false,label:f.cause};S.faults++;S.chain.push(`a fault on the ${PR[p].name} feeder`);mark(m,'fault',`${PR[p].name} feeder fault`);
       const was=fd.brk&&fd.inc;fd.brk=false;fd.inc=false;
-      const s=`Fault on the ${PR[p].name} 33 kV feeder: ${f.cause.toLowerCase()}. ${was?`Its breaker at Blackout Canyon and the incomer at ${PR[p].name} both tripped. `:''}Repair expected by ${fmtT(m+f.dur)}.`+(was?` Restore ${PR[p].name} through ${PR[p].nb?'the '+NBS[PR[p].nb].name+' tie or ':''}an interconnector.`:'');
+      const s=`Fault on the ${PR[p].name} 33 kV feeder: ${f.cause.toLowerCase()}. ${was?`Its breaker at Voltage Valley and the incomer at ${PR[p].name} both tripped. `:''}Repair expected by ${fmtT(m+f.dur)}.`+(was?` Restore ${PR[p].name} through ${PR[p].nb?'the '+NBS[PR[p].nb].name+' tie or ':''}an interconnector.`:'');
       logE(m,s,'alarm');if(was)alEv(m,'trip',`${PR[p].name} breaker and incomer`,'bc:'+p,'fault');queueAlert(s,'alarm',true);play('fault');fx('fdg_'+p);}}
   if(S.cutout&&!S.cutout.fired&&m>=S.cutout.start){S.cutout.fired=true;mark(m,'fail','Wind stop');const s=`Spinney Windy Things shut down on high wind speed. Restart expected around ${fmtT(S.cutout.end)}.`;logE(m,s,'alarm');queueAlert(s,'alarm',true);play('warn');}
   if(S.cutout&&S.cutout.fired&&!S.cutout.done&&m>=S.cutout.end){S.cutout.done=true;logE(m,'Spinney Windy Things restarting.','ok');}
@@ -1195,11 +1195,11 @@ function step(){
   // Protection on topology: out-of-phase and long parallels
   let topo=groupsOf(edgesNow());
   topo.list.forEach(g=>{if(kindOf(g)==='bad'&&!S.silent){const ties=PIDS.filter(p=>g.nodes.includes(p)&&PR[p].nb==='fm'&&S.tie[p].closed);ties.forEach(p=>{S.tie[p].closed=false;alEv(m,'trip',`${NBS.fm.name} tie to ${PR[p].name}`,'tie:'+p,'out of phase');});
-    incident(m,`Out-of-phase paralleling: Blackout Canyon or Ampy Place was connected to Watts This, which is on a different grid supply. The Watts This ${ties.length>1?'ties':'tie'} tripped.`,'pMimic');}});
+    incident(m,`Out-of-phase paralleling: Voltage Valley or Ampy Place was connected to Watts This, which is on a different grid supply. The Watts This ${ties.length>1?'ties':'tie'} tripped.`,'pMimic');}});
   topo=groupsOf(edgesNow());
   const parG=topo.list.filter(g=>kindOf(g)==='par');
   if(parG.length){S.parMin++;if(S.parMin>PAR_MAX&&!S.silent){parG.forEach(g=>PIDS.filter(p=>g.nodes.includes(p)&&PR[p].nb==='kn'&&S.tie[p].closed).forEach(p=>{S.tie[p].closed=false;alEv(m,'trip',`${NBS.kn.name} tie to ${PR[p].name}`,'tie:'+p,'parallel too long');}));S.parMin=0;
-    incident(m,`Blackout Canyon was paralleled with Ampy Place for more than ${PAR_MAX} minutes, so the Ampy Place tie protection tripped. Open one side within ${PAR_MAX} minutes of closing the other.`,'pMimic');}}else{if(S.parMin>0&&!S.silent)S.parOk++;S.parMin=0;}
+    incident(m,`Voltage Valley was paralleled with Ampy Place for more than ${PAR_MAX} minutes, so the Ampy Place tie protection tripped. Open one side within ${PAR_MAX} minutes of closing the other.`,'pMimic');}}else{if(S.parMin>0&&!S.silent)S.parOk++;S.parMin=0;}
   const pre=solve(Object.fromEntries(PIDS.map(p=>[p,0]))),sup=pre.sup,wB={};S.isl=pre.isl;S.supNow=sup;
   PIDS.forEach(p=>{wB[p]=sup[p]==='par'?(fdOn(p)?1:.5):wBC(sup[p]);
     if(!S.silent){const was=S.sup[p];
@@ -1256,12 +1256,12 @@ function step(){
   if(!S.silent)updateAlarms(m,sol);
   if(S.sc.gsp){const G=S.sc.gsp;S.gspLoad=Math.max(0,S.net)+Math.max(0,S.inj.kn||0);
     if(!S.silent){
-      if(m===G.warn){const s1=`National Grid warning: a supergrid transformer at Steve Towers is failing. From ${fmtT(G.start)} you will have to hold Blackout Canyon plus Ampy Place to ${G.limit} MW until ${fmtT(G.end)}. Ampy Place shares the grid supply, so it does not help. Use Watts This, Volt Face and, if you must, 11 kV feeders.`;logE(m,s1,'alarm');queueAlert(s1,'alarm',true);play('warn');}
+      if(m===G.warn){const s1=`National Grid warning: a supergrid transformer at Steve Towers is failing. From ${fmtT(G.start)} you will have to hold Voltage Valley plus Ampy Place to ${G.limit} MW until ${fmtT(G.end)}. Ampy Place shares the grid supply, so it does not help. Use Watts This, Volt Face and, if you must, 11 kV feeders.`;logE(m,s1,'alarm');queueAlert(s1,'alarm',true);play('warn');}
       if(m===G.start){const s2=`National Grid instruction: Steve Towers is down to one supergrid transformer. Get below ${G.limit} MW by ${fmtT(G.deadline)} (now ${Math.round(S.gspLoad)} MW).`;logE(m,s2,'alarm');queueAlert(s2,'alarm',true);play('emerg');mark(m,'fail','GSP limit');}
       if(m>=G.deadline&&m<G.end){if(S.gspLoad>G.limit+.5){S.gspOver++;S.insecureMin++;lose(m,'gsp','gsp','Over the National Grid limit at Steve Towers',20);
           if(S.gspOver>=15){S.gspOver=0;const live=S.tx.map((t,i)=>[t,i]).filter(([t])=>!t.out).sort((a,b)=>Math.abs(b[0].flow)-Math.abs(a[0].flow));
             if(live.length){const[t,i]=live[0];t.out={kind:'trip',until:m+90,ready:false,label:'Disconnected by National Grid'};S.gspTrips++;S.trips++;S.chain.push('National Grid disconnecting T'+(i+1));mark(m,'trip','GSP disconnect');alEv(m,'trip','T'+(i+1),'tx:'+i,'National Grid');
-              const s3=`National Grid disconnected T${i+1} at Steve Towers to protect the grid, because Blackout Canyon stayed above the ${G.limit} MW limit. It can be closed again after 90 minutes.`;logE(m,s3,'alarm');queueAlert(s3,'alarm',true);play('trip');fx('cct'+i);}}}
+              const s3=`National Grid disconnected T${i+1} at Steve Towers to protect the grid, because Voltage Valley stayed above the ${G.limit} MW limit. It can be closed again after 90 minutes.`;logE(m,s3,'alarm');queueAlert(s3,'alarm',true);play('trip');fx('cct'+i);}}}
         else S.gspOver=0;}
       if(m===G.end){logE(m,'National Grid has lifted the Steve Towers limit. Normal running can resume.','ok');queueAlert('National Grid has lifted the Steve Towers limit.','ok',false);play('ok');}}}
   let allOff=true;
@@ -1276,7 +1276,7 @@ function step(){
       if(pr&&!S.silent)logE(m,`${pr.name} back on supply after ${C.off[k]} min.`,'ok');C.off[k]=0;}})));
    S.ens=(C.ci/100+C.cml/500+C.si/500)*(S.sc.ensK||1);S.vfPeak=Math.max(S.vfPeak,S.vfLoad||0);}
   PIDS.forEach(p=>{if(sup[p]==='off'){if(p==='ml')S.cost.gen+=c.solar*SV.solar.use/60;if(p==='rv')S.cost.gen+=c.wind*SV.wind.use/60;}else allOff=false;});
-  if(S.sc.black&&!S.blackUp&&PIDS.every(p=>sup[p]!=='off')&&S.tx.every(t=>!t.out)){S.blackUp=true;mark(m,'xfer','All restored');logE(m,'Every substation is back on supply and all three transformers are in service: Blackout Canyon is restored. From now on, losing every substation at once loses it.','ok');}
+  if(S.sc.black&&!S.blackUp&&PIDS.every(p=>sup[p]!=='off')&&S.tx.every(t=>!t.out)){S.blackUp=true;mark(m,'xfer','All restored');logE(m,'Every substation is back on supply and all three transformers are in service: Voltage Valley is restored. From now on, losing every substation at once loses it.','ok');}
   if(allOff&&!S.silent&&!(S.sc.black&&!S.blackUp)){loseSite(m);return;}
   if(!S.silent&&S.tx.every(t=>!t.out)&&PIDS.every(p=>sup[p]!=='off'))S.chain=[];
   const live=S.tx.filter(t=>!t.out),maxL=live.length?Math.max(...live.map(t=>t.L)):0;S.peakL=Math.max(S.peakL,maxL);
@@ -1308,7 +1308,7 @@ function security(av){let worst=null;const rank=r=>r.insecure?1e6+r.short-r.cove
     r.id=I.id;r.inj=I.inj;r.secs=I.secs;if(!worst||rank(r)>rank(worst))worst=r;});
   return worst||{n:0,dir:'import',abs:0,cover:0,short:0,after:null,post:null,insecure:false,exposed:false,secs:[]};}
 function worstIsl(){let w=null;S.islands.forEach(I=>{if(!I.alive)return;const L=Math.abs(I.inj)/I.txs.length/R;if(!w||L>w.L)w={L,k:I.txs.length,inj:I.inj,txs:I.txs};});return w;}
-const secName=secs=>secs.length===3?'Blackout Canyon':'the '+secs.map(sc=>({B1:'T1',B2:'T2',B3:'T3'})[sc]).join('/')+' section';
+const secName=secs=>secs.length===3?'Voltage Valley':'the '+secs.map(sc=>({B1:'T1',B2:'T2',B3:'T3'})[sc]).join('/')+' section';
 
 /* ---------- Alarms ---------- */
 function alarmCands(sol){const c=[];
@@ -1329,7 +1329,7 @@ function updateAlarms(m,sol){const A=S.alarms,seen={};
       if(lvl==='over'&&a.lvl!=='over'){a.ack=false;const s=`Overload alarm: ${c.name} at ${Math.round(c.L*100)}%.`;logE(m,s,'alarm');queueAlert(s,'alarm',true);play('emerg');}
       Object.assign(a,{L:c.L,trip:c.trip,lvl,name:c.name});}});
   Object.keys(A).forEach(k=>{if(!seen[k]&&!A[k].ev)delete A[k];});}
-// The substations (or Blackout Canyon, the grid supply point or a neighbour) an alarm is at. Their names flash until it is acknowledged.
+// The substations (or Voltage Valley, the grid supply point or a neighbour) an alarm is at. Their names flash until it is acknowledged.
 function alSubs(a){if(a.id==='gsp')return['gsp'];const[t,i='']=(a.sel||'').split(':');
   if(t==='tx'||t==='bs')return['bc'];if(t==='nb')return[i];
   if(['bc','in','prim','pt'].includes(t))return[i];if(['lf','mid','nop','mg'].includes(t))return[i.slice(0,2)];
@@ -1355,7 +1355,7 @@ const alIc=a=>`<svg class="al-i" viewBox="0 0 24 24" aria-hidden="true">${AL_IC[
 function alSite(a){const k=a.sel||a.id||'',[t,id]=k.split(':');if(!id)return 'Network';
   if(['lf','mid','nop','mg'].includes(t))return PR[id.slice(0,2)]?PR[id.slice(0,2)].name:'Network';
   if(['in','pt','bc','tie','prim','as'].includes(t)){const q=t==='as'?id.replace('load_',''):id;return PR[q]?PR[q].name:'Network';}
-  if(t==='tx'||t==='bs'||t==='cct')return 'Blackout Canyon';if(t==='nb')return NBS[id]?NBS[id].name:'Neighbours';if(t==='it')return 'Interconnectors';if(t==='lk')return '11 kV links';return 'Network';}
+  if(t==='tx'||t==='bs'||t==='cct')return 'Voltage Valley';if(t==='nb')return NBS[id]?NBS[id].name:'Neighbours';if(t==='it')return 'Interconnectors';if(t==='lk')return '11 kV links';return 'Network';}
 function renderAlarms(){const red=a=>a.lvl==='over'||a.ev==='trip',sorted=Object.values(S.alarms).sort((a,b)=>red(b)-red(a)||!!b.ev-!!a.ev||b.since-a.since||b.L-a.L),un=sorted.filter(a=>!a.ack).length;
   // four or more: grouped by site, the site with the most serious alarm first
   let list=sorted,grp=null;if(sorted.length>=4){const ord=[],by={};sorted.forEach(a=>{const g=alSite(a);if(!by[g]){by[g]=[];ord.push(g);}by[g].push(a);});list=ord.flatMap(g=>by[g]);grp=a=>alSite(a);}
@@ -1371,7 +1371,7 @@ function ackAll(){Object.values(S.alarms).forEach(a=>{if(a.ev)delete S.alarms[a.
 /* ---------- Switching ---------- */
 function opLabel(k,act){const[type,id]=k.split(':');if(type==='ptw'){const[p,i]=lfP(id);return `${act==='issue'?'Apply earths and take the permit to work on':'Remove the earths and cancel the permit on'} the ${lfName(p,i)}`;}
   if(type==='tx')return `${act==='close'?'Close':'Open'} T${+id+1} breaker`;
-  if(type==='bc')return `${act==='close'?'Close':'Open'} ${PR[id].name} breaker at Blackout Canyon`;
+  if(type==='bc')return `${act==='close'?'Close':'Open'} ${PR[id].name} breaker at Voltage Valley`;
   if(type==='in')return `${act==='close'?'Close':'Open'} ${PR[id].name} incomer`;
   if(type==='lf')return `${act==='close'?'Close':'Open'} the ${devName(k)} at ${PR[id.slice(0,2)].name}`;
   if(type==='nop'||type==='pt')return `${act==='close'?'Close':'Open'} the ${devName(k)}`;
@@ -1455,7 +1455,7 @@ function doOp0(op,m){const[type,id]=op.k.split(':');play('op');
       if(!t.out.ready&&t.out.kind==='bus'&&S.bb){bbLonger(30);incident(m,`T${i+1} was closed onto the faulted busbar ${SECN33[S.bb.sec]}. Busbar protection tripped it straight away, and the repair now takes 30 minutes longer.`,'cct'+i);return;}
       if(!t.out.ready){t.out.until+=30;incident(m,`T${i+1} was closed before ${t.out.kind==='planned'?'its maintenance was finished':t.out.kind==='trip'?'its inspection was finished':'it was repaired'}. Protection tripped it straight away, and it now takes 30 minutes longer to come back.`,'cct'+i);return;}
       const alive=S.tx.some(x=>!x.out);t.out=null;t.em=0;t.sh=0;mark(m,'xfer',`T${i+1} restored`);logE(m,`T${i+1} breaker closed. T${i+1} is back in service.`,'ok');
-      if(!alive){const g=groupsOf(edgesNow());if(g.list.some(x=>kindOf(x)==='bad'))logE(m,'Re-energising Blackout Canyon joined it to Watts This.','warn');}}
+      if(!alive){const g=groupsOf(edgesNow());if(g.list.some(x=>kindOf(x)==='bad'))logE(m,'Re-energising Voltage Valley joined it to Watts This.','warn');}}
     else{if(t.out)return;t.out={kind:'open',until:m,ready:true,label:'Switched out by control'};mark(m,'xfer',`T${i+1} opened`);logE(m,`T${i+1} breaker opened. T${i+1} is switched out.`,'warn');}
     return;}
   const k=op.k,nm=devName(k);
@@ -1486,7 +1486,7 @@ function doOp0(op,m){const[type,id]=op.k.split(':');play('op');
     if(u.lv){logE(m,`Mobile generator ${u.n} connected to the LV at the second-half substations of ${fn}: about ${Math.round(ld)} MW of customers are back on (it's the ${mgName(u)}) while the 11 kV fault is repaired. Disconnect it before you put the feeder back together.`,ld>u.cap?'warn':'ok');return;}
     logE(m,`Mobile generator ${u.n} connected at the far end of ${fn}: supplying about ${Math.round(ld)} MW (it's the ${mgName(u)}).${ld>u.cap?' That is over its rating, so it will trip: send a bigger one, or open the mid-point switch first.':''}`,ld>u.cap?'warn':'ok');return;}
   if(type==='nop'){const[p,i]=lfP(id),v=S.nop[p][i];if((op.act==='close')===v)return;const mwv=Math.round(lfMW(p,i)),fn=LFN[p][i];
-    if(op.act==='close'&&S.lf[p][i]&&midOn(p,i)){alEv(m,'trip',ucfirst(nm),k,'out of phase');incident(m,`The ${nm} was closed while the ${fn} feeder breaker at ${PR[p].name} was still closed. That paralleled Blackout Canyon with Volt Face, which is on a different grid supply, so the backfeed tripped straight away. Open the feeder breaker first.`,'nopb_'+id);return;}
+    if(op.act==='close'&&S.lf[p][i]&&midOn(p,i)){alEv(m,'trip',ucfirst(nm),k,'out of phase');incident(m,`The ${nm} was closed while the ${fn} feeder breaker at ${PR[p].name} was still closed. That paralleled Voltage Valley with Volt Face, which is on a different grid supply, so the backfeed tripped straight away. Open the feeder breaker first.`,'nopb_'+id);return;}
     S.nop[p][i]=op.act==='close';mark(m,'xfer',nm+(v?' opened':' closed'));
     logE(m,v?(S.lf[p][i]?`${ucfirst(nm)} opened.`:`${ucfirst(nm)} opened: about ${mwv} MW of ${fn} customers are off supply.`):`${ucfirst(nm)} closed: ${fn} (about ${mwv} MW) is now fed from Volt Face.`,v&&!S.lf[p][i]?'warn':'ok');return;}
   if(type==='lf'&&op.act==='close'&&floodOn(id.slice(0,2))){const p=id.slice(0,2),T=S.pt[p];T.fault.until+=30;alEv(m,'trip',`${ucfirst(nm)} (${PR[p].name})`,k,'flooded');incident(m,`The ${nm} breaker at ${PR[p].name} was closed onto the flooded switchboard. It tripped straight away, and the drying and testing now take 30 minutes longer.`,'lfb_'+id,'flood_close');return;}
@@ -1510,13 +1510,13 @@ function doOp0(op,m){const[type,id]=op.k.split(':');play('op');
       ITIDS.filter(k2=>(ITS[k2].a===p||ITS[k2].b===p)&&S.it[k2].closed).forEach(k2=>{S.it[k2].closed=false;tripped.push(devName('it:'+k2));alEv(m,'trip',ucfirst(devName('it:'+k2)),'it:'+k2,'out of phase');});}
     else{const g=ga.src.includes('fm')?ga:gb;PIDS.filter(p=>g.nodes.includes(p)&&PR[p].nb==='fm'&&S.tie[p].closed).forEach(p=>{S.tie[p].closed=false;tripped.push(`${NBS.fm.name} tie to ${PR[p].name}`);alEv(m,'trip',`${NBS.fm.name} tie to ${PR[p].name}`,'tie:'+p,'out of phase');});}
     if(type==='bc'||type==='in')S.fd[id].fault=S.fd[id].fault&&S.fd[id].fault.ready?null:S.fd[id].fault;
-    alEv(m,'trip',ucfirst(nm),k,'out of phase');incident(m,`Out-of-phase close: closing the ${nm} tried to parallel Watts This with ${gj.src.filter(s=>s!=='fm').map(s=>isBC(s)?'Blackout Canyon':NBS[s].name).filter((v,i,a)=>a.indexOf(v)===i).join(' and ')}, which is on a different grid supply. The ${nm} tripped${tripped.length?', and so did the '+tripped.join(', '):''}.`,elOf(k));
+    alEv(m,'trip',ucfirst(nm),k,'out of phase');incident(m,`Out-of-phase close: closing the ${nm} tried to parallel Watts This with ${gj.src.filter(s=>s!=='fm').map(s=>isBC(s)?'Voltage Valley':NBS[s].name).filter((v,i,a)=>a.indexOf(v)===i).join(' and ')}, which is on a different grid supply. The ${nm} tripped${tripped.length?', and so did the '+tripped.join(', '):''}.`,elOf(k));
     return;}
   if(type==='bs')S.bs[id].closed=true;
   else if(type==='bc'||type==='in'){if(type==='bc')S.fd[id].brk=true;else S.fd[id].inc=true;S.fd[id].fault=S.fd[id].fault&&S.fd[id].fault.ready?null:S.fd[id].fault;}
   else if(type==='tie')S.tie[id].closed=true;else if(type==='lk')S.lk[id]=true;else{S.it[id].closed=true;if(S.it[id].fault&&S.it[id].fault.ready)S.it[id].fault=null;}
   S.ov[type==='in'?'bc:'+id:k]=0;mark(m,'xfer',nm+' closed');
-  if(kind==='par'&&kindOf(ga)!=='par'&&kindOf(gb)!=='par')logE(m,`${ucfirst(nm)} closed. Blackout Canyon is now paralleled with Ampy Place: open one side within ${PAR_MAX} minutes.`,'warn');
+  if(kind==='par'&&kindOf(ga)!=='par'&&kindOf(gb)!=='par')logE(m,`${ucfirst(nm)} closed. Voltage Valley is now paralleled with Ampy Place: open one side within ${PAR_MAX} minutes.`,'warn');
   else{const wasOff=!ga.src.length||!gb.src.length;logE(m,`${ucfirst(nm)} closed.`+(wasOff&&gj.src.length?' Supply restored to the dead side.':''),'ok');}
 }
 const ucfirst=s=>s[0].toUpperCase()+s.slice(1);
@@ -1524,16 +1524,16 @@ const ucfirst=s=>s[0].toUpperCase()+s.slice(1);
 function loseSite(m){
   queued=[];const ch=S.chain.length?S.chain.slice(-4):['a loss of supply'];
   const why=ch.length>1?ch.slice(0,-1).join(', ')+' and then '+ch[ch.length-1]:ch[0];
-  S.lost={m,why};mark(m,'lost','Site lost');lose(m,'lost','lost','Blackout Canyon lost',(END-m)*10+5000);
-  logE(m,`Blackout Canyon lost. After ${why}, all ${PIDS.length===5?'five':'four'} substations were off supply at once.`,'alarm');
+  S.lost={m,why};mark(m,'lost','Site lost');lose(m,'lost','lost','Voltage Valley lost',(END-m)*10+5000);
+  logE(m,`Voltage Valley lost. After ${why}, all ${PIDS.length===5?'five':'four'} substations were off supply at once.`,'alarm');
   S.net=0;play('lost');fx('pMimic');endShift();
 }
 function guidance(){
   const off=PIDS.filter(p=>S.sup[p]==='off');
-  if(off.length){const p=off[0];return `${PR[p].name} is off supply. Restore it through ${PR[p].fd?'its Blackout Canyon breaker, ':''}${PR[p].nb?'the '+NBS[PR[p].nb].name+' tie or ':''}an interconnector, if that route is healthy.`;}
+  if(off.length){const p=off[0];return `${PR[p].name} is off supply. Restore it through ${PR[p].fd?'its Voltage Valley breaker, ':''}${PR[p].nb?'the '+NBS[PR[p].nb].name+' tie or ':''}an interconnector, if that route is healthy.`;}
   const over=Object.keys(S.edL).filter(k=>S.edL[k]>1);
-  if(over.length){const k=over[0];if(k.startsWith('tie:')){const nb=PR[k.slice(4)].nb,u=Math.abs(S.inj[nb]||0),sp=S.spare[nb],fl=Math.abs(S.flows[k]||0);if(u>sp&&fl<=PR[k.slice(4)].tie)return `${NBS[nb].name} is supplying ${Math.round(u)} MW but only has ${Math.round(sp)} MW spare, so its ties trip in ${OV_MIN-(S.ov[k]||0)} min. Move a substation back onto Blackout Canyon or onto another route.`;}return `The ${devName(k)} is overloaded and trips in ${OV_MIN-(S.ov[k]||0)} min. ${GAME==='fc'?'Change the generation or flexibility on it.':'Move some load off it.'}`;}
-  const wi=worstIsl();if(!wi)return 'Blackout Canyon has no transformers in service. Only substations fed from a neighbour have supply.';
+  if(over.length){const k=over[0];if(k.startsWith('tie:')){const nb=PR[k.slice(4)].nb,u=Math.abs(S.inj[nb]||0),sp=S.spare[nb],fl=Math.abs(S.flows[k]||0);if(u>sp&&fl<=PR[k.slice(4)].tie)return `${NBS[nb].name} is supplying ${Math.round(u)} MW but only has ${Math.round(sp)} MW spare, so its ties trip in ${OV_MIN-(S.ov[k]||0)} min. Move a substation back onto Voltage Valley or onto another route.`;}return `The ${devName(k)} is overloaded and trips in ${OV_MIN-(S.ov[k]||0)} min. ${GAME==='fc'?'Change the generation or flexibility on it.':'Move some load off it.'}`;}
+  const wi=worstIsl();if(!wi)return 'Voltage Valley has no transformers in service. Only substations fed from a neighbour have supply.';
   const pct=Math.round(wi.L*100),dirCut=wi.inj>0?'Cut import':'Cut export',need=Math.ceil(Math.abs(wi.inj)-wi.k*R),t=S.tx[wi.txs[0]];
   const autoTot=SERVICES.reduce((a,s)=>a+S.autoP[s.id],0),how=NOGEN()?'Move a substation onto a neighbour':GAME==='fc'?'using generation and flexibility':'or move a substation onto a neighbour';
   if(pct>120)return `Transformers at ${pct}%, above the 120% emergency rating. Protection trips in ${SHORT_MIN-t.sh} min. ${NOGEN()?how+' now: at least '+need+' MW.':dirCut+' by at least '+need+' MW now, '+how+'.'}`;
@@ -1623,7 +1623,7 @@ function buildMimic(){gfxReset();
     SELBOX['tx:'+i]=[x-26,44,136,136];});
   ['B1','B2','B3'].forEach(sc=>{s+=`<line class="bus mv" id="bus_${sc}" x1="${SECS[sc].x1}" y1="${BCY}" x2="${SECS[sc].x2}" y2="${BCY}"/>`;});
   {const BBX={B1:300,B2:600,B3:780};['B1','B2','B3'].forEach(sc=>{s+=`<text id="bbt_${sc}" class="fd-t bb-t" x="${BBX[sc]}" y="${BCY-9}" text-anchor="middle"></text>`;});}
-  s+=`<text id="snm_bc" class="t-bus snm" x="1000" y="${BCY-10}" text-anchor="end">BLACKOUT CANYON 33 kV</text>`;
+  s+=`<text id="snm_bc" class="t-bus snm" x="1000" y="${BCY-10}" text-anchor="end">VOLTAGE VALLEY 33 kV</text>`;
   BSIDS.forEach(k=>{const x=BSX[k];s+=`<g id="bsg_${k}"><rect id="bsb_${k}" class="brk sw" x="${x-8}" y="${BCY-8}" width="16" height="16"/><text class="bs-t" x="${x}" y="${BCY+24}" text-anchor="middle">BS</text>${arw('bsa_'+k,x,BCY-16)}
     <rect class="hit" data-sel="bs:${k}" x="${x-18}" y="${BCY-26}" width="36" height="56"/></g>`;SELBOX['bs:'+k]=[x-15,BCY-15,30,30];});
   PIDS.forEach(p=>{const P=PR[p],x=P.fx,sw=TIESW[p],py=pY(p);
@@ -1738,7 +1738,7 @@ function setFlow(el,v){if(!el)return;if(Math.abs(v)<.5){el.classList.add('idle')
   const d=Math.max(.35,2.2-Math.abs(v)/60).toFixed(1)+'s';if(el.style.animationDuration!==d)el.style.animationDuration=d;}
 const arrow=v=>v>=0?'▼':'▲';
 function tieLimit(p){return Math.round(Math.min(PR[p].tie,S.spare[PR[p].nb]));}
-const supLbl=k=>k==='bc'?'From BC':k==='par'?`PARALLEL ${PAR_MAX-S.parMin} MIN`:k==='kn'?'From Ampy Place':k==='fm'?'From Watts This':'OFF SUPPLY';
+const supLbl=k=>k==='bc'?'From VV':k==='par'?`PARALLEL ${PAR_MAX-S.parMin} MIN`:k==='kn'?'From Ampy Place':k==='fm'?'From Watts This':'OFF SUPPLY';
 function edgeTxt(id,closed,lim){const L=S.edL[id]||0,ov=S.ov[id]||0,fl=Math.abs(S.flows[id]||0);
   // over its rating: a warning sign as well as the red, so it doesn't rely on colour alone
   return closed?(ov>0?`⚠ TRIP IN ${OV_MIN-ov} MIN`:`${L>1?'⚠ ':''}${Math.round(fl)}/${lim} MW`):`open · ${lim} MW`;}
@@ -1844,7 +1844,7 @@ function opBtn(k,act,label){if(GAME==='fc')return '';
     return `<button type="button" class="btn primary op-btn" data-op="${k}:${act}" data-k="op-${k}"${dis||j?' disabled':''}>${j?`Crew ${j.n}: ${j.job.act?'done':'there'} ${fmtT(j.job.at)}`:esc(label)+(here?'':' (send crew)')}</button>`;}const pend=S.op&&S.op.k===k,dis=S.ended||(S.op&&!pend);
   return `<button type="button" class="btn primary op-btn" data-op="${k}:${act}" data-k="op-${k}"${dis||pend?' disabled':''}>${pend?'Operating… ready '+fmtT(S.op.at):esc(label)}</button>`;}
 function stepper(f,id,val,label,k,signed){return `<div class="ctl"><span class="lbl">${label}</span><div class="stepper"><button type="button" data-f="${f}" data-id="${id}" data-d="-5" data-k="${k}-" aria-label="5 MW less">−</button><output>${signed?sgn(val):val}<small>MW</small></output><button type="button" data-f="${f}" data-id="${id}" data-d="5" data-k="${k}+" aria-label="5 MW more">+</button></div></div>`;}
-function supTxt(p){const s=S.sup[p];return s==='bc'?'From Blackout Canyon':s==='par'?`Paralleled with Ampy Place · ${PAR_MAX-S.parMin} min left`:s==='kn'?'From Ampy Place':s==='fm'?'From Watts This':'Off supply';}
+function supTxt(p){const s=S.sup[p];return s==='bc'?'From Voltage Valley':s==='par'?`Paralleled with Ampy Place · ${PAR_MAX-S.parMin} min left`:s==='kn'?'From Ampy Place':s==='fm'?'From Watts This':'Off supply';}
 function svcSetting(id){
   if(id==='solar'||id==='wind')return {v:S.act[id]>.5?`−${Math.round(S.act[id])}`:'0',st:`curtail ${S.manual[id]} · auto ${S.armed[id]}`};
   if(id==='batt'){const b=S.act.bdis-S.act.bchg;return {v:sgn(b),st:`now ${sgn(S.manual.bdis-S.manual.bchg)} · armed ↑${S.armed.bdis} ↓${S.armed.bchg}`};}
@@ -1876,7 +1876,7 @@ function txHtml(i){const t=S.tx[i];let st='',cls='ok';
   else if(t.L>EMERG){st=`Above emergency rating: trips in ${SHORT_MIN-t.sh} min.`;cls='alarm';}
   else if(t.L>1){st=`On emergency rating: ${EMERG_MIN-t.em} min left.`;cls='alarm';}
   else st='In service.';
-  return `${back}<div class="i-h">${ico('tx','var(--hv)')}<div><h3>Transformer T${i+1}</h3><div class="kind">132/33 kV · 60 MVA · Blackout Canyon</div></div></div>
+  return `${back}<div class="i-h">${ico('tx','var(--hv)')}<div><h3>Transformer T${i+1}</h3><div class="kind">132/33 kV · 60 MVA · Voltage Valley</div></div></div>
     ${facts([['Loading',t.out?'–':Math.round(t.L*100)+'%'],['Flow',t.out?'–':`${mw(Math.abs(t.flow))} ${t.flow>=0?'import':'export'}`],['Hot-spot',Math.round(t.temp)+'°C'],['Breaker',t.out?'Open':'Closed']])}
     <p class="i-state ${cls}">${esc(st)}</p>
     <div class="op-row">${opPair('tx:'+i,!t.out,`Open T${i+1} breaker`,`Close T${i+1} breaker`)}</div>
@@ -1886,8 +1886,8 @@ function bcHtml(p){const f=S.fd[p],nm=PR[p].name,id='bc:'+p,fl=S.flows[id]||0,I=
   else if(f.fault){st='Feeder ready. Close both ends to put it back.';cls='warn';}
   else if(S.ov[id]>0){st=`Overloaded: trips in ${OV_MIN-S.ov[id]} min.`;cls='alarm';}
   else if(f.brk&&f.inc){st=al?'Feeder healthy and energised.':'Feeder healthy, but its busbar section is dead.';cls=al?'ok':'warn';}
-  else{st=`Feeder healthy but out of service: ${!f.brk&&!f.inc?'both ends are':!f.brk?'the Blackout Canyon breaker is':'the '+nm+' incomer is'} open.`;cls='warn';}
-  return `${back}<div class="i-h">${ico('brk','var(--mv)')}<div><h3>${nm} 33 kV feeder</h3><div class="kind">Breaker at Blackout Canyon, incomer at ${nm}</div></div></div>
+  else{st=`Feeder healthy but out of service: ${!f.brk&&!f.inc?'both ends are':!f.brk?'the Voltage Valley breaker is':'the '+nm+' incomer is'} open.`;cls='warn';}
+  return `${back}<div class="i-h">${ico('brk','var(--mv)')}<div><h3>${nm} 33 kV feeder</h3><div class="kind">Breaker at Voltage Valley, incomer at ${nm}</div></div></div>
     ${facts([['BC breaker',f.brk?'Closed':'Open'],[nm+' incomer',f.inc?'Closed':'Open'],['Feeder',f.fault?(f.fault.ready?'Ready':f.fault.planned?'Planned work':'Faulted'):'Healthy'],['Flow',en?`${mw(Math.abs(fl))} ${fl>=0?'to':'from'} ${nm}`:'–'],['Rating',mw(PR[p].fr)]])}
     <p class="i-state ${cls}">${esc(st)}</p>
     <div class="op-row">${opPair(id,f.brk,'Open BC breaker','Close BC breaker')}${opPair('in:'+p,f.inc,`Open ${nm} incomer`,`Close ${nm} incomer`)}</div>
@@ -1904,8 +1904,8 @@ function ptHtml(p){const T=S.pt[p],nm=PR[p].name,id='pt:'+p,live=S.sup[p]!=='off
     ${GAME==='cr'?`<div class="op-row">${opPair(id,T.closed,'Open the breaker','Close the breaker')}</div>`:''}
     <p class="i-note">The ${nm} 33 kV bar feeds the transformer through its own breaker, and the transformer feeds the three 11 kV feeders. The breaker is automatic: protection trips it if the transformer develops a fault, and it can be switched remotely. While it's open the generation on the 33 kV bar is unaffected, but the 11 kV customers are off unless you feed them from the far ends of their feeders.</p>
     <div class="op-row"><button type="button" class="btn" data-sel="prim:${p}" data-k="go-prim">${esc(nm)} substation</button><button type="button" class="btn" data-sel="as:load_${p}" data-k="go-load">${esc(nm)} demand</button></div>`;}
-const RULE_KN=`<p class="i-rule kn"><b>Ampy Place is on the same grid supply as Blackout Canyon.</b> You can transfer without an interruption: close the new route first, then open the old one within ${PAR_MAX} minutes.</p>`;
-const RULE_FM=`<p class="i-rule fm"><b>Watts This is on a different grid supply. Never parallel it with Blackout Canyon or Ampy Place.</b> Open the old route first, then close the new one. Customers lose supply for the minutes in between.</p>`;
+const RULE_KN=`<p class="i-rule kn"><b>Ampy Place is on the same grid supply as Voltage Valley.</b> You can transfer without an interruption: close the new route first, then open the old one within ${PAR_MAX} minutes.</p>`;
+const RULE_FM=`<p class="i-rule fm"><b>Watts This is on a different grid supply. Never parallel it with Voltage Valley or Ampy Place.</b> Open the old route first, then close the new one. Customers lose supply for the minutes in between.</p>`;
 function tieHtml(p){const id='tie:'+p,c=S.tie[p].closed,nb=PR[p].nb,nm=PR[p].name,lim=tieLimit(p),ov=S.ov[id]||0,fl=-(S.flows[id]||0);let st,cls='ok';
   if(!c){st='Normally open point. Open.';cls='';}
   else if(ov>0){st=`Overloaded: trips in ${OV_MIN-ov} min. Get the flow below ${lim} MW.`;cls='alarm';}
@@ -1919,9 +1919,9 @@ function tieHtml(p){const id='tie:'+p,c=S.tie[p].closed,nb=PR[p].nb,nm=PR[p].nam
     <p class="i-note">${nm} needs about ${mw(Math.abs(S.pn[p]))} right now (${S.pn[p]>=0?'import':'export'}). A tie that stays above its limit for ${OV_MIN} minutes trips.</p>
     <div class="op-row"><button type="button" class="btn" data-sel="bc:${p}" data-k="go-bc">${esc(nm)} breaker</button><button type="button" class="btn" data-sel="nb:${nb}" data-k="go-nb">${esc(NBS[nb].name)}</button></div>`;}
 function bsHtml(k){const id='bs:'+k,c=S.bs[k].closed,fl=S.bsf[k]||0,[a,b]=k==='12'?['T1','T2']:['T2','T3'];
-  return `${back}<div class="i-h">${ico('brk','var(--mv)')}<div><h3>${a}–${b} bus section breaker</h3><div class="kind">33 kV bus section at Blackout Canyon · normally closed</div></div></div>
+  return `${back}<div class="i-h">${ico('brk','var(--mv)')}<div><h3>${a}–${b} bus section breaker</h3><div class="kind">33 kV bus section at Voltage Valley · normally closed</div></div></div>
     ${facts([['Breaker',c?'Closed':'Open'],['Flow',c&&Math.abs(fl)>.5?`${mw(Math.abs(fl))} towards the ${fl>0?b:a} section`:'–']])}
-    <p class="i-state ${c?'ok':'warn'}">${c?'Closed. The transformers either side share the load.':'Open. Blackout Canyon is running split.'}</p>
+    <p class="i-state ${c?'ok':'warn'}">${c?'Closed. The transformers either side share the load.':'Open. Voltage Valley is running split.'}</p>
     <div class="op-row">${opPair(id,c,'Open bus section','Close bus section')}</div>
     <p class="i-rule">With a bus section open, each part of the busbar is supplied only by its own transformers. The T1 section feeds Hertz House and Shocking Place, the T2 section has no feeders, and the T3 section feeds Ohm No and Joule Street. Losing the only transformer on a section takes its substations off supply.</p>`;}
 function itHtml(k){const t=ITS[k],id='it:'+k,c=S.it[k].closed,A=PR[t.a].name,B=PR[t.b].name,ov=S.ov[id]||0,fl=S.flows[id]||0;let st,cls='ok';
@@ -1931,17 +1931,17 @@ function itHtml(k){const t=ITS[k],id='it:'+k,c=S.it[k].closed,A=PR[t.a].name,B=P
     ${facts([['Switch',c?'Closed':'Open'],['Flow',c?`${mw(Math.abs(fl))} towards ${fl>=0?B:A}`:'–'],[A,esc(supTxt(t.a))],[B,esc(supTxt(t.b))]])}
     <p class="i-state ${cls}">${esc(st)}</p>
     <div class="op-row">${opPair(id,c,'Open interconnector','Close interconnector')}</div>
-    <p class="i-rule">Closing it joins ${A} and ${B}. If both are fed from Blackout Canyon, that's fine and they share the load. If one is fed from a neighbour, the neighbour's rules apply.</p>
+    <p class="i-rule">Closing it joins ${A} and ${B}. If both are fed from Voltage Valley, that's fine and they share the load. If one is fed from a neighbour, the neighbour's rules apply.</p>
     <p class="i-note">Use it to feed a substation whose own feeder is out, or to share load between feeders. Its rating is ${t.r} MW.</p>`;}
 function lkHtml(k){const L=LINKS[k],a=L.a,b=L.b,id='lk:'+k,c=!!S.lk[k],f=(S.lkLoad||{})[k]||0,fa=S.lf[a[0]][a[1]],fb=S.lf[b[0]][b[1]];
   return `${back}<div class="i-h">${ico('tie','var(--c-lk)')}<div><h3>${esc(ucfirst(devName(id)))}</h3><div class="kind">11 kV normally open point between ${esc(LFN[a[0]][a[1]])} and ${esc(LFN[b[0]][b[1]])} · manual</div></div></div>
     ${facts([['Link',c?'Closed':'Open'],['Carrying',c?mw(f):'–'],['Rating',mw(L.r)],[`${LFN[a[0]][a[1]]} breaker`,fa?'Closed':'Open'],[`${LFN[b[0]][b[1]]} breaker`,fb?'Closed':'Open']])}
     <div class="op-row">${opPair(id,c,'Open the 11 kV link','Close the 11 kV link')}</div>
-    <p class="i-rule">To move a feeder onto the other substation, open its breaker first, then close the link. If both substations are on the same grid supply (Blackout Canyon or Ampy Place) you can close the link first and then open the breaker, with no interruption. Never link to a substation fed from Watts This.</p>`;}
+    <p class="i-rule">To move a feeder onto the other substation, open its breaker first, then close the link. If both substations are on the same grid supply (Voltage Valley or Ampy Place) you can close the link first and then open the breaker, with no interruption. Never link to a substation fed from Watts This.</p>`;}
 function vfHtml(){const on=[];PIDS.forEach(p=>VFI.forEach(i=>{if(S.nop[p][i]&&!S.lf[p][i])on.push(`<li><button type="button" data-sel="nop:${p}${i}" data-k="vf-${p}${i}"><span class="nm">${esc(LFN[p][i])} (${PR[p].name})</span><span class="st">Fed from Volt Face</span><span class="v">${mw(lfMW(p,i))}</span></button></li>`);}));
   return `${back}<div class="i-h">${ico('nb','var(--c-vf)')}<div><h3>Volt Face 11 kV</h3><div class="kind">Neighbouring 11 kV network on a different grid supply</div></div></div>
     ${facts([['Spare capacity',mw(S.spare.vf)],['Using now',mw(S.vfLoad)],['Backfeeds',`${PIDS.length*VFI.length} normally open points`],['Grid supply','Different GSP']])}
-    <p class="i-rule fm"><b>Volt Face is on a different grid supply. Never parallel it with Blackout Canyon.</b> To move an 11 kV feeder onto Volt Face, open the feeder's breaker at the substation first, then close its Volt Face backfeed. Its customers are off for the minute in between. To move it back, open the backfeed, then close the breaker.</p>
+    <p class="i-rule fm"><b>Volt Face is on a different grid supply. Never parallel it with Voltage Valley.</b> To move an 11 kV feeder onto Volt Face, open the feeder's breaker at the substation first, then close its Volt Face backfeed. Its customers are off for the minute in between. To move it back, open the backfeed, then close the breaker.</p>
     <p class="i-note">The second and third 11 kV feeder at every substation have a backfeed (the small switch under the feeder). Customers fed from Volt Face stay on even if their substation loses supply. If Volt Face is over its spare capacity for ${OV_MIN} minutes, all its backfeeds trip.</p>
     ${on.length?`<h4 class="i-sub">Fed from Volt Face now</h4><ul class="i-list">${on.join('')}</ul>`:''}`;}
 function nbHtml(k){const nb=NBS[k],ties=PIDS.filter(p=>PR[p].nb===k);
@@ -1989,7 +1989,7 @@ function assetHtml(id){const a=ASB[id];
     <div class="ctrls">${gen?stepper('man',id,S.manual[id],'Curtail now','cn')+stepper('arm',id,S.armed[id],'Auto-curtail <em>· on export overload</em>','ca')
       :stepper('man',id,S.manual[id],(id==='dsr'?'Reduce demand now':'Run now')+' <em>· 1.5× price</em>','mn')+stepper('arm',id,S.armed[id],'Armed <em>· on import overload</em>','am')}</div>
     <p class="i-state ${f?'alarm':''}">${esc(st)}</p>
-    <p class="i-note">Armed response only helps Blackout Canyon while ${PR[p].name} is fed from it.</p>`;}
+    <p class="i-note">Armed response only helps Voltage Valley while ${PR[p].name} is fed from it.</p>`;}
 function inspHtml(){const sel=S.sel;if(!sel)return summaryHtml();const[type,id]=sel.split(':');
   if(type==='tx')return txHtml(+id);if(type==='pt')return ptHtml(id);if(type==='bc'||type==='in')return bcHtml(id);if(type==='lf'||type==='nop'||type==='mid'||type==='mg')return assetHtml('load_'+id.slice(0,2));if(type==='lk')return lkHtml(id);if(type==='nb'&&id==='vf')return vfHtml();if(type==='tie')return tieHtml(id);if(type==='it')return itHtml(id);if(type==='bs')return bsHtml(id);if(type==='nb')return nbHtml(id);if(type==='prim')return primHtml(id);if(type==='as'&&ASB[id]&&(!NOGEN()||ASB[id].type==='load'))return assetHtml(id);return summaryHtml();}
 function renderInsp(){const h=inspHtml();if(h===lastInsp)return;lastInsp=h;const el=$('inspBody'),ae=document.activeElement,k=ae&&el.contains(ae)&&ae.dataset?ae.dataset.k:null;el.innerHTML=h;if(k){const f=el.querySelector(`[data-k="${k}"]`);if(f)f.focus();}}
@@ -2025,9 +2025,9 @@ function regLetterHtml(D){const nm=getName()||'Control Engineer',date=fmtLong(to
   return `<div class="lt-paper reg-letter" role="document"><header class="lt-head reg-head"><div class="lt-brand"><span class="ofw-mark" aria-hidden="true">Ow</span><div><b>Of<span>watt</span></b><small>The (made-up) energy regulator</small></div></div>
     <address>Ofwatt<br>10 Regulation Row<br>Wattminster WM1 1RR</address></header>
     <div class="lt-meta"><span>Our ref: ${ref}</span><span>${esc(date)}</span></div>
-    <p class="lt-to">${getName()?esc(nm)+'<br>':''}Control Engineer<br>Watts Up Electricity Distribution<br>Blackout Canyon Control Room</p>
+    <p class="lt-to">${getName()?esc(nm)+'<br>':''}Control Engineer<br>Watts Up Electricity Distribution<br>Voltage Valley Control Room</p>
     <p>Dear ${esc(nm)},</p><p class="lt-subj">Performance review: week ${D.w}</p>
-    <p>We have reviewed the Blackout Canyon network's performance for the shifts you ran in week ${D.w}. Overall, the network <b>${verdict}</b>, with a total incentive of <b>${gbpS(tot)}</b>.</p>
+    <p>We have reviewed the Voltage Valley network's performance for the shifts you ran in week ${D.w}. Overall, the network <b>${verdict}</b>, with a total incentive of <b>${gbpS(tot)}</b>.</p>
     <table class="reg-t"><thead><tr><th>Shift</th><th>CI</th><th>CML</th><th>Long</th><th>Incidents</th><th>Incentive</th></tr></thead><tbody>
     ${rows.map(({k,r})=>r?`<tr><td>${esc(SCENARIOS[k].title)}</td><td>${r.ci}</td><td>${r.cml}</td><td>${nf(r.lg)}</td><td>${r.inc}</td><td>${gbpS(r.tot)}</td></tr>`:`<tr class="none"><td>${esc((SCENARIOS[k]||{}).title||k)}</td><td colspan="5">not yet reported</td></tr>`).join('')}
     <tr class="tot"><td>Week ${D.w}</td><td colspan="4"></td><td>${gbpS(tot)}</td></tr></tbody></table>
@@ -2216,7 +2216,7 @@ function qpHtml(k){const[t,id]=k.split(':');let closed,st,cls='';
   else if(t==='mg'){const[p,i]=lfP(id),u=mgAt(id);closed=!!(u&&u.conn);const ld=srcMW(p,i,mgSrc(id));
     st=closed?`${MG_SZ[u.sz].toLowerCase()} · supplying ${ld.toFixed(1)}/${u.cap} MW`:u&&u.pend?`${MG_SZ[u.sz].toLowerCase()} ${u.cap} MW · on its way`:u?`${MG_SZ[u.sz].toLowerCase()} ${u.cap} MW · parked here, disconnected`:'no generator here';cls=closed&&ld>u.cap*AL_ON?'warn':'';}
   else{closed=S.bs[id].closed;st=closed?`${Math.round(Math.abs(S.bsf[id]||0))} MW across`:'busbar running split';cls=closed?'':'warn';}
-  const act=closed?'open':'close',title=t==='tx'?`T${+id+1} breaker`:ucfirst(devName(k))+(t==='bc'?' at Blackout Canyon':t==='lf'||t==='nop'||t==='mid'?' · '+PR[id.slice(0,2)].name:'');
+  const act=closed?'open':'close',title=t==='tx'?`T${+id+1} breaker`:ucfirst(devName(k))+(t==='bc'?' at Voltage Valley':t==='lf'||t==='nop'||t==='mid'?' · '+PR[id.slice(0,2)].name:'');
   return `<div class="qp-h"><b>${esc(title)}</b><button type="button" class="qp-x" id="qpClose" aria-label="Close this pop-up">×</button></div>
     <p class="qp-s ${cls}"><span class="qp-st">${closed?'Closed':'Open'}</span> · ${esc(st)}</p>${isManual(k)?qpCrew(k):''}
     <div class="qp-row">${opPair(k,closed)}${isManual(k)&&!crewAt(k)&&!crewFor(k)?`<button type="button" class="btn" data-crew="${k}">Send crew</button>`:''}${LV_ON&&(t==='lf'||t==='mid')?ptwHtml(...lfP(id))+qpGens(id)+findBtn(...lfP(id)):''}<button type="button" class="btn" id="qpMore">Details</button></div>`;}
@@ -2267,11 +2267,11 @@ function qpClear(k,all){const[t,id]=k.split(':');if(!['lf','mid','nop','mg'].inc
 function setBar(open){document.documentElement.classList.toggle('bar-open',open);setAttr($('barMore'),'aria-expanded',String(open));}
 // Tapping an alarm on a phone zooms the diagram onto the device, scrolls it into view and opens its controls
 /* ---------- Phones: one substation at a time ----------
-   Zoomed in on a phone, the diagram shows one part of the network, cropped to fit the screen: Blackout Canyon (the
+   Zoomed in on a phone, the diagram shows one part of the network, cropped to fit the screen: Voltage Valley (the
    grid side, which scrolls sideways) or a single substation with its feeders, generation, ties and links. The chips
    above are tabs, with a dot where something needs attention; swipe left or right to move between them. */
 let subZone=ls('zone')||'hw';
-// the zones a device belongs to: its substation, Blackout Canyon for the grid side, both ends for interconnectors and links
+// the zones a device belongs to: its substation, Voltage Valley for the grid side, both ends for interconnectors and links
 function zonesOfKey(k){const[t,id]=k.split(':');if(!id)return[];
   if(['prim','bc','in','tie','pt'].includes(t))return PR[id]?[id]:[];
   if(['lf','mid','nop','mg','ptw'].includes(t))return[id.slice(0,2)];
@@ -2303,11 +2303,11 @@ function chipState(){const el=$('zChips');if(!el||!S)return;const lvl={};const u
   el.querySelectorAll('[data-zone]').forEach(b=>{const z=b.dataset.zone,on=z==='all'?!zoomed:zoomed&&z===subZone;setAttr(b,'aria-pressed',String(on));setAttr(b,'class','zchip'+(lvl[z]===2?' red':lvl[z]===1?' amber':''));});
   const cur=zoomed?subZone:'all';if(el._cur!==cur){el._cur=cur;const ch=el.querySelector(`[data-zone="${cur}"]`);if(ch)el.scrollLeft=Math.max(0,ch.offsetLeft-el.offsetLeft-(el.clientWidth-ch.offsetWidth)/2);}}
 
-// Zoom buttons above the diagram: the whole network, Blackout Canyon, and each substation
+// Zoom buttons above the diagram: the whole network, Voltage Valley, and each substation
 function zoneOf(z){if(z==='bc')return[TXX[1],120];const b=[SELBOX['prim:'+z],SELBOX['as:load_'+z]].filter(Boolean);if(!b.length)return null;
   const x0=Math.min(...b.map(v=>v[0])),y0=Math.min(...b.map(v=>v[1])),x1=Math.max(...b.map(v=>v[0]+v[2])),y1=Math.max(...b.map(v=>v[1]+v[3]));return[(x0+x1)/2,(y0+y1)/2];}
 function buildChips(){const el=$('zChips');if(!el)return;
-  el.innerHTML=`<button type="button" class="zchip" data-zone="all">Whole</button><button type="button" class="zchip" data-zone="bc">Blackout Canyon</button>`+PIDS.map(p=>`<button type="button" class="zchip" data-zone="${p}">${esc(PR[p].name)}</button>`).join('');}
+  el.innerHTML=`<button type="button" class="zchip" data-zone="all">Whole</button><button type="button" class="zchip" data-zone="bc">Voltage Valley</button>`+PIDS.map(p=>`<button type="button" class="zchip" data-zone="${p}">${esc(PR[p].name)}</button>`).join('');}
 // Phones: a tap that lands near more than one small switch asks which one was meant, rather than guessing
 const PICK_R=22;// about half a fingertip, in screen pixels
 function hidePick(){const pk=$('pick');if(pk&&!pk.hidden){pk.hidden=true;pk.innerHTML='';}}
@@ -2356,11 +2356,11 @@ function renderSec(){
   const live=S.tx.filter(t=>!t.out),maxL=live.length?Math.max(...live.map(t=>t.L)):0,t0=live[0];
   let pill='ok',ptxt='N-1 secure',adv='',advL='';
   const fixTxt=NOGEN()?'switching':GAME==='fc'?(dirW==='export'?'turn-down':'turn-up'):`${dirW==='export'?'turn-down':'turn-up'} or switching`;
-  if(n===0){pill='alarm';ptxt='No supply';adv='Blackout Canyon has no transformers in service. Only substations fed from a neighbour have supply.';advL='alarm';}
+  if(n===0){pill='alarm';ptxt='No supply';adv='Voltage Valley has no transformers in service. Only substations fed from a neighbour have supply.';advL='alarm';}
   else if(maxL>1){pill='alarm';ptxt='Emergency';const wi=worstIsl(),need=Math.ceil(Math.abs(wi.inj)-wi.k*R);
-    adv=maxL>EMERG?`Above the 120% emergency rating at ${Math.round(maxL*100)}%. Protection trips in ${SHORT_MIN-t0.sh} min. Take ${need} MW off Blackout Canyon now.`
-      :`On the emergency rating at ${Math.round(maxL*100)}%: ${EMERG_MIN-t0.em} min left to get under 100%. Take ${need} MW off Blackout Canyon using ${fixTxt}.`;advL='alarm';}
-  else if(sec.exposed){pill='alarm';ptxt='Exposed';adv=S.split?`Only one transformer feeds ${secName(sec.secs)}. Losing it takes that section's substations off supply. Close a bus section or move load onto a neighbour.`:'Only one transformer left. Another loss takes every substation fed from Blackout Canyon off supply.';advL='warn';}
+    adv=maxL>EMERG?`Above the 120% emergency rating at ${Math.round(maxL*100)}%. Protection trips in ${SHORT_MIN-t0.sh} min. Take ${need} MW off Voltage Valley now.`
+      :`On the emergency rating at ${Math.round(maxL*100)}%: ${EMERG_MIN-t0.em} min left to get under 100%. Take ${need} MW off Voltage Valley using ${fixTxt}.`;advL='alarm';}
+  else if(sec.exposed){pill='alarm';ptxt='Exposed';adv=S.split?`Only one transformer feeds ${secName(sec.secs)}. Losing it takes that section's substations off supply. Close a bus section or move load onto a neighbour.`:'Only one transformer left. Another loss takes every substation fed from Voltage Valley off supply.';advL='warn';}
   else if(sec.insecure){pill='alarm';ptxt='At risk';const p=Math.round(sec.post*100),more=Math.ceil(sec.short-sec.cover);
     const what=sec.post>SHORT?`would trip the remaining ${sec.n-1===1?'transformer':'transformers'} straight away (${p}%)`
       :sec.post>EMERG?`would push the others to ${p}%, and protection would trip them within ${SHORT_MIN} minutes`
@@ -2467,19 +2467,19 @@ function renderSky(){const k=S.key+'|'+Math.floor(S.t/3);if(k===lastSky)return;l
 const TIPS=[
   {id:'diagram',el:'pMimic',when:()=>true,text:'Everything is run from this diagram. Select a breaker, tie, interconnector, transformer, substation or generator, and its controls open in the control panel.'},
   {id:'adj',el:'pMimic',when:()=>S.t>=START+3&&!NOGEN(),text:'The ▲ and ▼ buttons beside each generator turn it up or down straight away. Select a generator to arm an automatic response too: it switches in if a transformer overloads.'},
-  {id:'firm',el:'kFirmBox',when:()=>S.t>=START+6,text:'Firm capacity is what Blackout Canyon could carry if one more transformer tripped. Keep the flow inside it by moving substations onto Ampy Place or Watts This'+'.'},
+  {id:'firm',el:'kFirmBox',when:()=>S.t>=START+6,text:'Firm capacity is what Voltage Valley could carry if one more transformer tripped. Keep the flow inside it by moving substations onto Ampy Place or Watts This'+'.'},
   {id:'switch',el:'pMimic',when:()=>S.t>=START+12,text:`Switching order matters. Ampy Place shares our grid supply: close the new route first, then open the old one within ${PAR_MAX} minutes. Watts This is on a different grid supply: open the old route first, then close the new one. Never parallel with Watts This.`},
   {id:'ics',el:'pMimic',when:()=>S.t>=START+20,text:'The dashed links between substations are interconnectors. Close one to feed a substation from its neighbour when its own feeder is out. Each is rated 30 MW, and feeders have ratings too: anything over its rating for '+OV_MIN+' minutes trips. The alarm list warns you at 80%.'},
   {id:'outage',el:'pSec',when:()=>S.events.some(e=>e.planned&&!e.fired&&e.start-S.t<=60),text:()=>{const e=S.events.find(x=>x.planned&&!x.fired);return e&&e.fd?`Field staff will open the ${PR[e.fd].name} breaker within the hour. Move ${PR[e.fd].name}, and anything fed through it, onto another route before then, or those customers lose supply.`:'A planned outage starts within the hour and firm capacity will drop by 60 MW. Set up switching first. When the work is finished, you have to close the transformer breaker yourself.';}},
   {id:'fault',el:'pMimic',when:()=>S.faults>0,text:'Something has tripped. Equipment must be repaired before you close it again, or it trips and counts as an incident. Customers on a faulted feeder can be restored through a tie or an interconnector.'}
 ];
 if(GAME==='fc'){const FT={diagram:'Everything is shown on this diagram. Select a transformer, substation or generator for its details. Breakers and ties are run from the control room game, so here you keep the network in balance with generation and flexibility.',
-  firm:'Firm capacity is what Blackout Canyon could carry if one more transformer tripped. Keep the flow inside it by turning generation and flexibility up or down, and arm responses for when a transformer trips.',
+  firm:'Firm capacity is what Voltage Valley could carry if one more transformer tripped. Keep the flow inside it by turning generation and flexibility up or down, and arm responses for when a transformer trips.',
   outage:'A planned transformer outage starts within the hour and firm capacity will drop by 60 MW. Arm flexibility or adjust generation before it starts. The transformer comes back by itself when the work is finished.',
   fault:'A transformer has tripped. The others now carry the load and can run on their emergency rating for a while. Bring the flow down with generation and flexibility before they trip too. It comes back by itself once repaired.'};
   for(let i=TIPS.length-1;i>=0;i--){const t=TIPS[i];if(t.id==='switch'||t.id==='ics')TIPS.splice(i,1);else if(FT[t.id])t.text=FT[t.id];}}
 if(GAME==='cr')TIPS.push({id:'calls',el:'pCalls',when:()=>!!(S.calls&&S.calls.length),text:'Customers are ringing in. Calls tell you who is off, and some say what the caller saw or heard, which points to the faulted half of the feeder. If callers are off but their feeder breaker still shows closed, the trip hasn\'t been reported yet: poll the RTU at that substation.'});
-if(GAME==='cr')TIPS.splice(TIPS.findIndex(t=>t.id==='ics')+1,0,{id:'vf',el:'pMimic',when:()=>S.t>=START+40||S.tx.filter(t=>!t.out).length<3,text:'Short of capacity? The small switches under the 11 kV feeders are backfeeds from Volt Face, a neighbouring network on a different grid supply. Open the feeder breaker first, then close its backfeed, to move those customers off Blackout Canyon.'});
+if(GAME==='cr')TIPS.splice(TIPS.findIndex(t=>t.id==='ics')+1,0,{id:'vf',el:'pMimic',when:()=>S.t>=START+40||S.tx.filter(t=>!t.out).length<3,text:'Short of capacity? The small switches under the 11 kV feeders are backfeeds from Volt Face, a neighbouring network on a different grid supply. Open the feeder breaker first, then close its backfeed, to move those customers off Voltage Valley.'});
 let tipActive=null;
 function checkTips(){if(S.tut||!tipsOn||tipActive||!S.running||S.ended||!$('overlay').hidden)return;
   const t=TIPS.find(x=>!S.tipShown[x.id]&&x.when());if(!t)return;S.tipShown[t.id]=true;tipActive=t;
@@ -2679,22 +2679,22 @@ function frame(now){
 
 /* ---------- Tutorial (control room) ---------- */
 const TUT=[
-  {t:'next',x:'pMimic',h:'Welcome to the control room',b:'It\'s Cold Thursday, 15:30, and the evening peak is building. This is Blackout Canyon: power comes from the Steve Towers grid supply point at the top, through three transformers (T1–T3), onto the 33 kV busbar, and out to four substations: Hertz House, Shocking Place, Ohm No and Joule Street.'},
+  {t:'next',x:'pMimic',h:'Welcome to the control room',b:'It\'s Cold Thursday, 15:30, and the evening peak is building. This is Voltage Valley: power comes from the Steve Towers grid supply point at the top, through three transformers (T1–T3), onto the 33 kV busbar, and out to four substations: Hertz House, Shocking Place, Ohm No and Joule Street.'},
   {t:'next',x:'kFirmBox',h:'Firm capacity',b:()=>`Each transformer is rated ${R} MW. Firm capacity is what you could still carry if one more transformer tripped: ${2*R} MW with all three in. You're importing about ${Math.round(Math.abs(S.net))} MW now, and the peak at 17:30 will be well over firm capacity.`},
-  {t:'next',x:'as:batt',h:'Generation and flexibility',b:'Each substation has demand, and some have generation or flexibility: the Kings Hill battery and demand response at Hertz House, solar at Shocking Place, wind and a gas CHP at Ohm No. The ▲ ▼ buttons beside each one turn it up or down now. Every MW you produce locally is a MW Blackout Canyon doesn\'t have to import.'},
+  {t:'next',x:'as:batt',h:'Generation and flexibility',b:'Each substation has demand, and some have generation or flexibility: the Kings Hill battery and demand response at Hertz House, solar at Shocking Place, wind and a gas CHP at Ohm No. The ▲ ▼ buttons beside each one turn it up or down now. Every MW you produce locally is a MW Voltage Valley doesn\'t have to import.'},
   {t:'act',x:'as:batt',press:'#adj_batt_u',done:()=>S.manual.bdis>=20,h:'Discharge the battery',b:'Press ▲ beside the Kings Hill Battery four times to discharge 20 MW into Hertz House. Batteries are quick but limited: watch its charge.'},
   {t:'act',x:'as:chp',press:'#adj_chp_u',done:()=>S.manual.chp>=15,h:'Run the CHP',b:'Press ▲ beside the Ohm No CHP three times to run 15 MW. Running something now costs 1.5× its normal price, so spend only what you need.'},
   {t:'act',x:'as:dsr',sel:'as:dsr',press:'#pInsp [data-f="arm"][data-id="dsr"][data-d="5"]',done:()=>S.armed.dsr>=10,h:'Arm demand response',b:'Better still, arm flexibility in advance. Tap the Hertz House DSR on the diagram, then press + on Armed in the Control panel twice (10 MW). Armed services cost a small fee per hour, and switch in by themselves the moment a transformer overloads.',
     hint:()=>S.sel==='as:dsr'?'Now press + on Armed in the Control panel.':'Your turn: tap the DSR on the diagram.'},
   {t:'next',x:'depot',h:'Remote and manual switches',b:'Now switching. Squares are remote-controlled breakers: they operate from here in a minute. Circles are manual switches: a field crew has to walk there from this depot first, so they take longer.'},
-  {t:'next',x:'bc:js',h:'A fault!',enter(){S.sched.push({k:'fd:js',m:S.t,dur:900,cause:'Ice build-up on the overhead line',done:false});for(let i=0;i<2;i++)step();},b:'Ice has brought down the Joule Street 33 kV feeder. Its breaker at Blackout Canyon and its incomer at Joule Street both tripped, so Joule Street is off supply.'},
+  {t:'next',x:'bc:js',h:'A fault!',enter(){S.sched.push({k:'fd:js',m:S.t,dur:900,cause:'Ice build-up on the overhead line',done:false});for(let i=0;i<2;i++)step();},b:'Ice has brought down the Joule Street 33 kV feeder. Its breaker at Voltage Valley and its incomer at Joule Street both tripped, so Joule Street is off supply.'},
   {t:'act',x:'tie:js',k:'tie:js',a:'close',done:()=>S.tie.js.closed,h:'Restore from Watts This',b:'Tap the Joule Street – Watts This tie (the orange circle on the right) and press Close. Watts This is on a different grid supply, but Joule Street is dead, so closing onto it is safe. A crew will walk there first.'},
-  {t:'next',x:'prim:js',h:'Customers back on',b:()=>`Joule Street is back, fed from Watts This, and that load is off Blackout Canyon too. It was off for more than 3 minutes, so those customers count as interrupted (CI: ${nf(S.cust.ci)}) and every minute added customer minutes lost (CML). Restore inside 3 minutes and it's only a short interruption.`},
+  {t:'next',x:'prim:js',h:'Customers back on',b:()=>`Joule Street is back, fed from Watts This, and that load is off Voltage Valley too. It was off for more than 3 minutes, so those customers count as interrupted (CI: ${nf(S.cust.ci)}) and every minute added customer minutes lost (CML). Restore inside 3 minutes and it's only a short interruption.`},
   {t:'next',x:'tx:1',h:'T2 has tripped!',enter(){const t=S.tx[1];if(!t.out){t.out={kind:'fault',until:S.t+120,ready:false,label:'Cable joint failure'};S.faults++;logE(S.t,'Fault on the T2 circuit: cable joint failure. T2 tripped.','alarm');}for(let i=0;i<2;i++)step();},
     b:()=>{const L=Math.round(Math.max(...S.tx.filter(t=>!t.out).map(t=>t.L))*100),fc=Math.round(Math.abs(S.net));return L>100?`T2 has tripped on a cable fault. T1 and T3 now carry everything, ${L}% each, so they're on their emergency rating: 30 minutes to get below 100%. Your armed demand response switched in by itself${S.act.dsr>.5?` (${Math.round(S.act.dsr)} MW)`:''}. Take more load off now.`
       :`T2 has tripped on a cable fault. T1 and T3 now carry everything, but thanks to the battery, the CHP and Joule Street being on Watts This they're only at ${L}%. Had they gone over 100%, your armed demand response would have switched in by itself. Firm capacity is now just ${R} MW against ${fc} MW, and the peak is still climbing, so another trip would hurt. Take load off before it does.`;}},
   {t:'act',x:'tie:hw',k:'tie:hw',a:'close',done:()=>S.tie.hw.closed,h:'Make before break',b:'Move Hertz House onto Ampy Place. Ampy Place shares our grid supply, so you can do it without an interruption. First make: tap the Hertz House – Ampy Place tie (the green circle on the left) and press Close.'},
-  {t:'act',x:'bc:hw',k:'bc:hw',a:'open',done:()=>!S.fd.hw.brk,h:'…then break',b:()=>`Blackout Canyon and Ampy Place are now running in parallel. You have ${PAR_MAX} minutes to open one side. Tap the Hertz House breaker at Blackout Canyon and press Open.`},
+  {t:'act',x:'bc:hw',k:'bc:hw',a:'open',done:()=>!S.fd.hw.brk,h:'…then break',b:()=>`Voltage Valley and Ampy Place are now running in parallel. You have ${PAR_MAX} minutes to open one side. Tap the Hertz House breaker at Voltage Valley and press Open.`},
   {t:'act',x:'lf:ml1',k:'lf:ml1',a:'open',done:()=>!S.lf.ml[1],h:'Volt Face backfeeds',b:'Volt Face is a neighbouring 11 kV network on a different grid supply. It can pick up some 11 kV feeders. First open the Station 11 kV feeder breaker at Shocking Place (the middle small square).'},
   {t:'act',x:'nop:ml1',k:'nop:ml1',a:'close',done:()=>S.nop.ml[1],h:'Close the backfeed',b:'Now tap the pink circle under that feeder, its Volt Face backfeed, and press Close. A crew walks there; the Station customers are off until it closes.'},
   {t:'next',x:'pAlarm',h:'Alarms',b:'Anything over 80% of its rating raises an alarm here, with a countdown if it will trip. Press Acknowledge to quieten them.'},
@@ -2812,7 +2812,7 @@ function tutDone(){if(!S)return;S.tut=null;S.ended=true;S.running=false;S.paused
   $('overlay').classList.remove('start-ov');
   $('sheet').innerHTML=`${BAND}<p class="eyebrow">Tutorial</p><h2>You're ready for the control room</h2>
     <ul class="rules"><li>▲ ▼ turn generation and flexibility up or down now; arming it makes it switch in by itself when a transformer overloads.</li><li>Remote breakers (squares) operate in a minute; manual switches (circles) need a field crew.</li><li>Different grid supply (Watts This, Volt Face): open the old route first, then close the new one.</li><li>Same grid supply (Ampy Place): close the new route, then open the old one within ${PAR_MAX} minutes.</li><li>Restore customers inside 3 minutes and it only counts as a short interruption.</li><li>Keep the next-loss check green before things go wrong.</li></ul>
-    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../wattplan/" target="_top"><b>Watt Plan</b><span>Plan a year of maintenance without leaving the network exposed.</span></a><a class="kg-m kg-fc" href="../generation/" target="_top"><b>Firm Capacity</b><span>Keep Blackout Canyon in the green with batteries and flexibility.</span></a></div>
+    <div class="kg-more"><p class="eyebrow">Also from Watts Up</p><a class="kg-m kg-fl" href="../fault-lines/" target="_top"><b>Fault Lines</b><span>Find the fault on an 11 kV feeder. A new puzzle every day.</span></a><a class="kg-m kg-gk" href="../wattplan/" target="_top"><b>Watt Plan</b><span>Plan a year of maintenance without leaving the network exposed.</span></a><a class="kg-m kg-fc" href="../generation/" target="_top"><b>Firm Capacity</b><span>Keep Voltage Valley in the green with batteries and flexibility.</span></a></div>
     <div class="go"><button type="button" class="btn" data-tut="again">Replay the demo</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-tut="menu">Start screen</button><button type="button" class="btn primary big" data-tut="career">Start my career</button></span></div>`;
   $('overlay').hidden=false;}
 function tutClick(a){
@@ -2830,12 +2830,12 @@ function tutClick(a){
 const BOLT='M7 0 0 8h4l-2 6 7-9H5l2-5z';
 const diffHtml=(d,c)=>`<span class="diff" style="--sc:${c}">${[1,2,3].map(k=>`<svg viewBox="0 0 9 14" aria-hidden="true"><path class="${k<=d?'on':'off'}" d="${BOLT}"/></svg>`).join('')}<em>${['','Easier','Medium','Hardest'][d]}</em></span>`;
 const FC_RULES=`
-    <li>Blackout Canyon takes power from the Steve Towers 132 kV grid supply point through three 60 MVA transformers, and feeds <b>Hertz House</b>, <b>Shocking Place</b>, <b>Ohm No</b> and <b>Joule Street</b>. Keep each transformer under 100%, in either direction.</li>
+    <li>Voltage Valley takes power from the Steve Towers 132 kV grid supply point through three 60 MVA transformers, and feeds <b>Hertz House</b>, <b>Shocking Place</b>, <b>Ohm No</b> and <b>Joule Street</b>. Keep each transformer under 100%, in either direction.</li>
     <li><b>Generation and flexibility</b> are your only tools. Shocking Place has a solar farm, Ohm No has a wind farm and a gas CHP, and Hertz House has the Kings Hill battery and demand response. Strong sun or wind pushes power back up through the transformers, and peaks pull hard the other way.</li>
     <li><b>▲ ▼</b> beside a generator turn it up or down now. Select one to <b>arm</b> an automatic response that switches in by itself if a transformer overloads. Arming and using flexibility costs money, and spending costs points.</li>
     <li><b>Firm capacity</b> is what's left if one more transformer trips. After a loss the others can run at up to 120% for 30 minutes, or 120–150% for ${SHORT_MIN} minutes. Above that they trip, so be ready before a fault, not after it.</li>
     <li>Transformer faults and planned work come back by themselves when they're finished. The breakers, ties and interconnectors on the diagram are run from the control room game.</li>
-    <li>If every transformer trips, Blackout Canyon is lost and the shift ends.</li>`;
+    <li>If every transformer trips, Voltage Valley is lost and the shift ends.</li>`;
 function careerBox(){const c=career(),n=starsOf(c),nr=nextRank(n),got=ACH.filter(a=>c.ach[a.id]);
   return `<div class="career" id="careerBox"><div class="career-top"><div><span class="k">Rank</span><b>${esc(rankOf(n))}</b><span class="s">${n} of ${CAREER.length*3} stars${nr?` · ${nr[0]-n} more for ${esc(nr[1])}`:''}</span></div>
     <div><span class="k">Achievements</span><b>${got.length} of ${ACH.length}</b></div>
@@ -2909,12 +2909,12 @@ function startSheet(){
   <div class="st-grid"><div class="st-l">
     <p class="st-eye">Losing Control · ${GAME==='cr'?'Control room':'Generation'}</p>
     <h2 class="st-h">${GAME==='cr'?'Keep the<br><span>lights on</span>':'Keep it in<br>the <span>green</span>'}</h2>
-    <p class="st-lede">${GAME==='cr'?"You're on shift in the Blackout Canyon control room. Switch, transfer and restore supply through faults, planned work and peak demand.":"You're the DSO on shift. Keep Blackout Canyon inside firm capacity."}</p>
+    <p class="st-lede">${GAME==='cr'?"You're on shift in the Voltage Valley control room. Switch, transfer and restore supply through faults, planned work and peak demand.":"You're the DSO on shift. Keep Voltage Valley inside firm capacity."}</p>
     ${mainAction()}</div>
     <div class="st-r"><ol class="st-how">${HOW.map(([ic,c,t,d],i)=>`<li><i>${i+1}</i><span><b>${t}</b> ${d}</span></li>`).join('')}</ol>${heroArt()}</div></div>
   <details class="rules-d"><summary>How to play: the full rules</summary>
   <ul class="rules">${GAME==='fc'?FC_RULES:`
-    <li>Blackout Canyon takes power from the Steve Towers 132 kV grid supply point through three 60 MVA transformers, and feeds four substations: <b>Hertz House</b>, <b>Shocking Place</b>, <b>Ohm No</b> and <b>Joule Street</b>.${GAME==='cr'?' On the Interconnected shift, <b>Kilowatt Close</b> is fed through Shocking Place, with a backup route from Ohm No.':''} Keep each transformer under 100%, in either direction.</li>
+    <li>Voltage Valley takes power from the Steve Towers 132 kV grid supply point through three 60 MVA transformers, and feeds four substations: <b>Hertz House</b>, <b>Shocking Place</b>, <b>Ohm No</b> and <b>Joule Street</b>.${GAME==='cr'?' On the Interconnected shift, <b>Kilowatt Close</b> is fed through Shocking Place, with a backup route from Ohm No.':''} Keep each transformer under 100%, in either direction.</li>
     <li>The 33 kV busbar has two normally closed <b>bus section breakers</b> (BS), between T1 and T2 and between T2 and T3. Opening one splits the busbar, so each section is supplied only by its own transformers. Arrows on the diagram show which way power is flowing.</li>
     <li><b>Firm capacity</b> is what's left if one more transformer trips. After a loss the others can run at up to 120% for 30 minutes, or 120–150% for ${SHORT_MIN} minutes. Above that they trip.</li>
     <li><b>Everything is run from the diagram.</b> Tap a breaker or switch and press Open or Close in the pop-up. Tap anything else for its details. In the generation days, ▲ ▼ beside a generator turn it up or down now, and armed flexibility switches in by itself on overload.</li>
@@ -2923,7 +2923,7 @@ function startSheet(){
     <li><b>Field crews:</b> breakers at substations are remote-controlled and operate in a minute. Ties, interconnectors and Volt Face backfeeds (drawn as circles ○) are manual: a field crew (three on most shifts, one on Christmas Day) has to walk there from the depot first. Send a crew ahead to stand by where you'll need it.</li>
     <li><b>The 3-minute rule:</b> customers count as interrupted (CI) only if they're off for 3 minutes or more, and every minute after that adds customer minutes lost (CML). Restore within 3 minutes and it's only a short interruption.</li>
     <li><b>11 kV links</b> (Snow day and Storm endurance) join an 11 kV feeder at one substation to a feeder at the next. Open a feeder breaker and close its link to move that feeder onto the neighbouring substation. With both on the same grid supply you can close the link first for a transfer with no interruption. Each link is rated 15 MW.</li>
-    <li><b>Volt Face</b> is a neighbouring 11 kV network on a different grid supply. The second and third 11 kV feeders at each substation have a backfeed from it (the small switch under the feeder). Open the feeder breaker first, then close the backfeed, and those customers move onto Volt Face, which takes the load off Blackout Canyon. Volt Face has limited spare capacity too.</li>
+    <li><b>Volt Face</b> is a neighbouring 11 kV network on a different grid supply. The second and third 11 kV feeders at each substation have a backfeed from it (the small switch under the feeder). Open the feeder breaker first, then close the backfeed, and those customers move onto Volt Face, which takes the load off Voltage Valley. Volt Face has limited spare capacity too.</li>
     ${PRIO_ON?`<li><b>Priority customers:</b> some 11 kV feeders supply a hospital (<b>H</b>), a care home (<b>C</b>) or Priority Services Register customers (<b>P</b>), marked next to the feeder. While their half of the feeder is off they cost extra points every minute: ${PRK.hosp.pts} for the hospital, ${PRK.care.pts} for a care home and ${PRK.psr.pts} for PSR customers, on top of the usual customer minutes lost. Restore them first, and shed feeders without them.</li>`:''}
     ${GAME==='cr'?`<li><b>Substation transformers:</b> at each substation the 33 kV bar feeds a 33/11 kV transformer through its own automatic 33 kV breaker (the square above the two circles), and the transformer feeds the 11 kV feeders. If the transformer develops a fault, protection trips the breaker and all three 11 kV feeders lose supply, while generation on the 33 kV bar carries on. Open the feeder breakers and restore what you can from the far ends, then close the transformer breaker once the repair is done. Closing it onto the fault trips it again and adds 30 minutes to the repair.</li>`:''}
     <li><b>Demand feeders:</b> each substation supplies three 11 kV feeders, each with its own breaker. Opening one sheds that part of the demand, which can save an overload, but its customers count as off supply until you close it again.</li>
@@ -2933,9 +2933,9 @@ function startSheet(){
     <li><b>Fault finding:</b> when an 11 kV feeder locks out you don't know which half the fault is in. Each feeder has a manual mid-point switch (the small circle halfway down). Open it, then trial-close the feeder breaker: if it holds, the fault is in the far half and the near half is back on; if it trips, the fault is in the near half. Each close onto a fault costs ${TRIAL_PTS} points. Repairs only start once the fault is found, and line patrol finds it after ${PATROL} minutes if you don't. Or tap <b>Find it yourself</b> to solve it as a Fault Lines puzzle while the shift waits: find it and the repair starts straight away, and a quick find shortens it.</li>
     <li><b>Customer calls:</b> customers ring in when their supply goes off. Some say what they saw or heard, such as a bang from a pole, which tells you which half of the feeder the fault is in. Now and then a substation's RTU is slow to report a trip, so the calls arrive before the alarm and the diagram still shows the breaker closed: poll the RTU from the call to get the trip through.</li>
     <li><b>Mobile generators:</b> the yard at the crew depot has two small (5 MW), one medium (10 MW) and one large (15 MW) trailer generator. Pick the size for the load: a crew drives to collect it, tows it to the far end of a feeder and connects it in ${MG_CONN} minutes, so it can supply a dead half that has no backfeed. Too small and it trips on overload. A found 11 kV fault always takes longer to repair than collecting and connecting a generator. If the fault is found in the second half, the generator connects to the LV at that half's substations instead, so its customers are back while the 11 kV is repaired: repairs take at least ${LV_REP_MIN} minutes, longer than the generator takes. If it's found in the first half, another generator can go on the LV at the first-half substations the same way, while the far half comes back from the far end. Disconnect it before putting the feeder back together. It trips if it's overloaded or if another supply is closed onto it.</li>
-    <li><b>Feeders have a breaker at each end:</b> one at Blackout Canyon and an incomer at the substation. A feeder fault trips both, and the feeder only carries power again once both are closed.</li>
+    <li><b>Feeders have a breaker at each end:</b> one at Voltage Valley and an incomer at the substation. A feeder fault trips both, and the feeder only carries power again once both are closed.</li>
     <li>Planned work and faulted equipment must be finished before you close it again. Closing either end of a feeder before then is an incident. Repaired transformers and feeders stay out until you close their breakers. Each operation takes one minute.</li>
-    <li>Customers off supply cost points every minute. If every substation is off supply at once, Blackout Canyon is lost and the shift ends.</li>
+    <li>Customers off supply cost points every minute. If every substation is off supply at once, Voltage Valley is lost and the shift ends.</li>
   `}</ul></details>
   <div class="pick" id="pick"><p class="pick-h">Or choose your own shift</p>
   <h3>Mode</h3><div class="modes">
@@ -2975,7 +2975,7 @@ function endShift(){
     if(S.sc.easy&&S.insecureMin===0&&S.overloadMin===0&&S.incidents===0&&S.isoMin<=ISO_A*S.faults){g='A';gl='ok';gd=S.faults?'Every fault switched round quickly, so customers were soon back on. Textbook control.':'A clean shift with nothing to restore. Textbook control.';}
     else if(S.insecureMin===0&&S.overloadMin===0&&S.incidents===0&&S.ens+(S.cust.pri||0)<100){g='A';gl='ok';gd='Secure all shift, no incidents and almost no customers off. Textbook control.';}
     else if(S.insecureMin<=20*k&&S.incidents<=Math.round(k)&&S.ens+(S.cust.pri||0)<1500*k){g='B';gl='ok';gd='A solid shift with only brief exposure.';}
-    else if(S.insecureMin<=90*k&&S.incidents<=Math.round(2*k)){g='C';gl='warn';gd='Blackout Canyon stayed on, but there were costly moments.';}
+    else if(S.insecureMin<=90*k&&S.incidents<=Math.round(2*k)){g='C';gl='warn';gd='Voltage Valley stayed on, but there were costly moments.';}
     else{g='D';gl='warn';gd='You got through it, but customers and the network took a beating.';}
     play('done');
   }
@@ -3024,8 +3024,8 @@ function drawReplay(){
     const pr=k=>({lost:0,incident:1,fail:2,trip:3,fault:4,xfer:5})[k.type],key=S.marks.filter(k=>pr(k)!=null&&k.label&&(k.type!=='xfer'||/restored|back|All/i.test(k.label))).sort((a,b)=>pr(a)-pr(b)||a.m-b.m).slice(0,5).sort((a,b)=>a.m-b.m);
     const rows=[];key.forEach(k=>{const x=X(k.m),txt0=fmtT(k.m)+' '+k.label,w=txt0.length*4.6+6;let r=0;while(rows[r]!=null&&rows[r]>x-w/2-4)r++;rows[r]=x+w/2;const y=T+9+r*11,anc=x>W*.8?'end':x<L+40?'start':'middle';
       s+=`<line class="rp-kl" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y+2}" y2="${H-B}"/><text class="rp-k" x="${x.toFixed(1)}" y="${y}" text-anchor="${anc}">${esc(txt0)}</text>`;});}
-  const legend=`<span><i style="border-color:var(--mv)"></i>Blackout Canyon net flow</span><span><i style="border-color:var(--warn);border-top-style:dashed"></i>Firm capacity</span><span><i class="box" style="background:var(--alarm);opacity:.3"></i>At risk</span><span><i class="box" style="background:var(--alarm)"></i>Customers off</span><span style="color:var(--alarm)">⚡ Fault or trip</span>${NOGEN()?'':'<span style="color:var(--c-solar)">◆ Flex in</span>'}<span style="color:var(--c-wind)">■ Switching</span><span style="color:var(--c-gas)">▲ Incident${NOGEN()?'':' or no response'}</span>`;
-  return `<div class="replay"><h3>Your shift</h3><div class="scroll"><svg class="rp" viewBox="0 0 ${W} ${H}" role="img" aria-label="Blackout Canyon net flow through the shift against capacity, with faults and switching marked">${s}</svg></div><div class="legend" style="margin-top:6px">${legend}</div>
+  const legend=`<span><i style="border-color:var(--mv)"></i>Voltage Valley net flow</span><span><i style="border-color:var(--warn);border-top-style:dashed"></i>Firm capacity</span><span><i class="box" style="background:var(--alarm);opacity:.3"></i>At risk</span><span><i class="box" style="background:var(--alarm)"></i>Customers off</span><span style="color:var(--alarm)">⚡ Fault or trip</span>${NOGEN()?'':'<span style="color:var(--c-solar)">◆ Flex in</span>'}<span style="color:var(--c-wind)">■ Switching</span><span style="color:var(--c-gas)">▲ Incident${NOGEN()?'':' or no response'}</span>`;
+  return `<div class="replay"><h3>Your shift</h3><div class="scroll"><svg class="rp" viewBox="0 0 ${W} ${H}" role="img" aria-label="Voltage Valley net flow through the shift against capacity, with faults and switching marked">${s}</svg></div><div class="legend" style="margin-top:6px">${legend}</div>
     <p class="rp-sum">Peak loading ${Math.round(S.peakL*100)}% · ${S.faults} ${S.faults===1?'fault':'faults'} · ${S.incidents} ${S.incidents===1?'incident':'incidents'} · ${nf(S.cust.ci)} customers interrupted (${(S.cust.cml/CUST_TOTAL).toFixed(1)} min lost each) · ${S.insecureMin} min at risk</p></div>`;
 }
 // Tips for the debrief, by reason. A shift can override any of them with its own tips:{reason:text}.
@@ -3043,7 +3043,7 @@ const DB_TIPS={
   lvoff:'These customers were on a healthy feeder. After a repair or a trip, check the alarm list and close the breaker and mid-point switch to put everyone back.',
   risk:'Minutes at risk count while losing one more transformer would overload the rest. Use the look-ahead and move load onto the neighbours before the peak, not during it.',
   gsp:'Get under the National Grid limit before the deadline. Watts This and Volt Face take load off Steve Towers; Ampy Place is on the same grid supply, so moving load there doesn\'t help.',
-  oop:'Watts This and Volt Face are on a different grid supply from Blackout Canyon and Ampy Place. When moving load between them, open the old supply before closing the new one: break before make.',
+  oop:'Watts This and Volt Face are on a different grid supply from Voltage Valley and Ampy Place. When moving load between them, open the old supply before closing the new one: break before make.',
   par:'Make before break onto Ampy Place is fine, but open one side within '+PAR_MAX+' minutes of closing the other.',
   inc_mg:'A mobile generator can\'t be paralleled with anything. Disconnect it before closing any other supply onto its section.',
   inc_early:'Wait for the "repaired" or "finished" message before closing anything back onto faulted plant. Closing early trips it and adds 30 minutes.',
@@ -3098,9 +3098,9 @@ function showEnd(){
   const head=L&&L.kind?`<h2>${L.kind==='sacked'?'Dismissed':'Stood down'} at ${fmtT(L.m)}</h2>
     <div class="grade"><span class="lt alarm">✕</span><p style="margin:0;max-width:52ch">${L.kind==='sacked'?'That was the fourth switching error of your career, so you have been sacked. Your career starts again from Shift 1.':'A second switching incident ends the shift. Only one is allowed.'}</p></div>
     <p style="margin:0 0 14px">${L.kind==='sacked'?`<button type="button" class="linkish" data-letter="sacked">Read your letter</button>`:'Before each operation, read the switch pop-up: check what the switch will parallel or close onto, and open the old route first when the supplies are different.'}</p>`
-   :L?`<h2>Blackout Canyon lost at ${fmtT(L.m)}</h2>
+   :L?`<h2>Voltage Valley lost at ${fmtT(L.m)}</h2>
     <div class="grade"><span class="lt alarm">✕</span><p style="margin:0;max-width:52ch">After ${esc(L.why)}, all ${PIDS.length===5?'five':'four'} substations were off supply at once.</p></div>
-    <p style="margin:0 0 14px">You held on for ${Math.floor((L.m-START)/60)} h ${(L.m-START)%60} min. Keep Blackout Canyon inside firm capacity${GAME==='fc'?', and arm flexibility so it switches in when a transformer trips':', and use the ties and interconnectors to keep substations on when things trip'}.</p>`
+    <p style="margin:0 0 14px">You held on for ${Math.floor((L.m-START)/60)} h ${(L.m-START)%60} min. Keep Voltage Valley inside firm capacity${GAME==='fc'?', and arm flexibility so it switches in when a transformer trips':', and use the ties and interconnectors to keep substations on when things trip'}.</p>`
    :`<h2>Shift complete</h2><div class="grade"><span class="lt ${F.gl}">${F.grade}</span><p style="margin:0;max-width:44ch">${F.gd}</p></div>${nextBar()}`;
   const CR=S.careerRes,nr=CR&&nextRank(CR.stars),pr=CR?RANKS.filter(([t])=>t<=CR.stars).pop()[0]:0,pct=CR?(nr?Math.round((CR.stars-pr)/(nr[0]-pr)*100):100):0;
   const cbox=CR&&(S.mode==='career'||CR.newA.length)?`<div class="career end">${S.mode==='career'?`<div class="rankcard${CR.rankUp?' up':''}"><span class="k">${CR.rankUp?'Promoted! You are now':'Your rank'}</span><b>${esc(CR.rank)}</b>
@@ -3277,7 +3277,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('fc:pause',()=>{if(S&&S.running&&!S.ended&&!S.paused){S.paused=true;acc=0;render(true);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)humTo(0);});
 addEventListener('resize',()=>{if(S)renderQP();});
-// phones: swipe the diagram left or right for the next or previous substation (not on Blackout Canyon, which scrolls sideways)
+// phones: swipe the diagram left or right for the next or previous substation (not on Voltage Valley, which scrolls sideways)
 {const ms=$('mscroll');let t0=null;if(ms){ms.addEventListener('touchstart',e=>{t0=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null;},{passive:true});
   ms.addEventListener('touchend',e=>{if(!t0||!S||!PHONE||!zoomed||subZone==='bc')return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y;const ok=Math.abs(dx)>60&&Math.abs(dy)<50&&Date.now()-t0.t<700;t0=null;if(!ok)return;
     const zs=ZONES(),i=zs.indexOf(subZone),j=i+(dx<0?1:-1);if(j<0||j>=zs.length)return;S.sel=null;S.qp=false;setZone(zs[j],true);render(true);

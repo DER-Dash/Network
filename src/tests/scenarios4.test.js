@@ -45,7 +45,7 @@ const vis=id=>{const e=doc.getElementById(id);return !!e&&!e.hasAttribute('hidde
  // ---- Match night ----
  {const G=await start('match'),S=G.S;
   ok(S.t===720&&G.comps(1125,false).fk.js1>1.5&&G.comps(900,false).fk.js1===1,'the stadium load builds from 17:00 ('+G.comps(1125,false).fk.js1.toFixed(2)+'× at 18:45)');
-  const d=m=>G.comps(m,true).demand;ok(d(1236)/d(1226)>1.04&&d(1300)/d(1290)>1.03,'half-time and full-time TV pickups across the canyon');
+  const d=m=>G.comps(m,true).demand;ok(d(1236)/d(1226)>1.04&&d(1300)/d(1290)>1.03,'half-time and full-time TV pickups across the valley');
   ok(doc.getElementById('pri_js1')&&doc.getElementById('pri_js1').classList.contains('idle')&&vis('scStad')&&doc.querySelectorAll('#scStad .crowd circle.in').length===0,'the stadium is drawn, empty, not yet counting as a priority customer');
   to(G,1030);ok(doc.getElementById('pri_js1').getAttribute('class').indexOf('idle')<0&&doc.getElementById('scStad').classList.contains('lit')&&hasLog(S,/floodlights/),'17:00: floodlights on, and the stadium is a priority customer');
   until(G,()=>S.lff.js[1],200);ok(S.lff.js[1]&&S.lff.js[1].sec===0&&S.t>=1150&&S.t<=1166,'a fault on the stadium\'s feeder before kick-off, at '+S.t);

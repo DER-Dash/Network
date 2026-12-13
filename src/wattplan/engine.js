@@ -2,7 +2,7 @@
 /* Watt Plan (Watts Up): the outage planning game. Engine only, no page: the page code (wp.js) and the tests
    (src/tests/wattplan.test.js, in Node) both use it.
 
-   You are Blackout Canyon's outage planner. Each year a list of maintenance and construction jobs arrives; you give
+   You are Voltage Valley's outage planner. Each year a list of maintenance and construction jobs arrives; you give
    each a start week on a 52-week calendar so the work gets done without leaving the network one fault away from
    losing customers. Then the year plays out week by week, with faults, weather, contractors and neighbours getting
    in the way. Five years make a career; the daily plan is one year, the same for everyone.
@@ -224,7 +224,7 @@ function preEvents(w){const ev=S.ev,R=S.R;
       logIt(w,`${j.name} has brought its date forward to ${wc(nd)}. Your plan still meets it.`);}}}
   if(w===ev.nbx.at&&!ev.seen.nbx){ev.seen.nbx=1;const L=LINKS[ev.nbx.link];
     const j=S.jobs.find(j=>j.t==='ict'&&j.link===ev.nbx.link&&movable(j)&&j.wk<=ev.nbx.w1&&endWk(j)>=ev.nbx.w0);
-    if(j){const not=[ev.nbx.w0,ev.nbx.w1];return{kind:'nb',job:j.id,not,title:`${L.name} needs the link`,text:`${L.name} has an urgent outage of its own in the weeks of ${wc(ev.nbx.w0)} and ${wc(ev.nbx.w1)} and needs the link to Blackout Canyon in service. Your interconnector maintenance clashes.`,opts:moveOpts(j).filter(o=>o.wk>ev.nbx.w1||endWk({...j,wk:o.wk})<ev.nbx.w0).map(o=>({wk:o.wk,cls:o.t.cls,risk:o.t.risk})),defer:true};}
+    if(j){const not=[ev.nbx.w0,ev.nbx.w1];return{kind:'nb',job:j.id,not,title:`${L.name} needs the link`,text:`${L.name} has an urgent outage of its own in the weeks of ${wc(ev.nbx.w0)} and ${wc(ev.nbx.w1)} and needs the link to Voltage Valley in service. Your interconnector maintenance clashes.`,opts:moveOpts(j).filter(o=>o.wk>ev.nbx.w1||endWk({...j,wk:o.wk})<ev.nbx.w0).map(o=>({wk:o.wk,cls:o.t.cls,risk:o.t.risk})),defer:true};}
     logIt(w,`${L.name} needs the link in service in the weeks of ${wc(ev.nbx.w0)} and ${wc(ev.nbx.w1)}. Nothing of yours clashes.`);}
   // anything starting this week that would overload the network as things stand now
   const ctx=runCtx(w);

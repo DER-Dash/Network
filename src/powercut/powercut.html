@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B1F3A">
 %%META%%<style>
 %%FONTS%%
-/* Losing Control · Power Cut, exhibition edition. A stormy evening on Canyon Primary's 11 kV network: find the fault,
+/* Losing Control · Power Cut, exhibition edition. A stormy evening on Valley Primary's 11 kV network: find the fault,
    isolate it, get everyone else back on, send a crew. Also the phone screen for co-op games run from the live wall. */
 :root{
   --bg:#ecebf3;--panel:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
@@ -234,7 +234,7 @@ html.coop .kpi.hide-c{display:none}
   </header>
 
   <div class="main">
-    <section class="panel p-net" aria-label="Canyon Primary's 11 kV network">
+    <section class="panel p-net" aria-label="Valley Primary's 11 kV network">
       <div class="status">
         <span class="pill ok" id="pill">All on</span>
         <p class="advice" id="advice"></p>
@@ -271,7 +271,7 @@ html.coop .kpi.hide-c{display:none}
       <div class="board"><h2>Today's top 10 <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
       <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Power Cut yourself, and get on today's board.</span></div>
       <p class="room-chip" id="roomChip" hidden></p>
-      <p class="fine">© 2026 Steve Backhouse. Canyon Primary and every place in this game are made up.</p>
+      <p class="fine">© 2026 Steve Backhouse. Valley Primary and every place in this game are made up.</p>
     </div>
   </div>
 </div>
@@ -424,7 +424,7 @@ function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))r
 function endGame(){mode='ending';liveSend('done');play('end');if(S.demo)demoCaption('end');setTimeout(showResults,900);}
 
 /* ---------- Demo: the game plays itself, explaining each move ---------- */
-const DEMO_CAP={start:'Watch how a control engineer handles a stormy evening on Canyon Primary’s network.',
+const DEMO_CAP={start:'Watch how a control engineer handles a stormy evening on Valley Primary’s network.',
   wait:'An overhead line tripped. Auto-reclose tries the breaker again after a moment: most overhead faults pass.',
   iso:'A fault! The breaker tripped. The fault is just past the last lit indicator, so open the switches either side to isolate it.',
   crew:'Fault isolated. Sending a crew to repair it.',cb:'Closing the breaker gets the sections before the fault back on.',

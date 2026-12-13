@@ -7,11 +7,11 @@ let errs=[],fails=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));const ok=(c,
  {const h=doc.getElementById('hoGo');if(h&&!doc.getElementById('hoOverlay').hidden)h.click();}const G=d.window.__fc,S=G.S;S.sched.length=0;G.run(2);S.paused=true;await wait(100);
  const svg=doc.getElementById('mimic'),vb=()=>svg.getAttribute('viewBox').split(' ').map(Number),chip=z=>doc.querySelector(`#zChips [data-zone="${z}"]`);
  const tabs=[...doc.querySelectorAll('#zChips [data-zone]')].map(b=>b.dataset.zone);
- ok(tabs[0]==='all'&&tabs[1]==='bc'&&tabs.includes('hw')&&tabs.includes('js'),'tabs: whole network, Blackout Canyon and each substation');
+ ok(tabs[0]==='all'&&tabs[1]==='bc'&&tabs.includes('hw')&&tabs.includes('js'),'tabs: whole network, Voltage Valley and each substation');
  chip('rv').click();await wait(50);let v=vb();
  ok(v[2]<420&&svg.classList.contains('subv')&&!svg.classList.contains('zoom'),'a substation tab crops the diagram to that substation ('+v.join(' ')+')');
  ok(chip('rv').getAttribute('aria-pressed')==='true'&&chip('hw').getAttribute('aria-pressed')==='false','the tab shows as chosen');
- chip('bc').click();await wait(50);ok(svg.classList.contains('zoom')&&vb()[1]===0,'Blackout Canyon is the wide grid view');
+ chip('bc').click();await wait(50);ok(svg.classList.contains('zoom')&&vb()[1]===0,'Voltage Valley is the wide grid view');
  chip('all').click();await wait(50);ok(vb()[2]===1200&&!svg.classList.contains('subv'),'Whole shows everything');
  // swipe
  chip('hw').click();await wait(50);const ms=doc.getElementById('mscroll');const T=(t,x,y)=>{const e=new d.window.Event(t,{bubbles:true});e[t==='touchstart'?'touches':'changedTouches']=[{clientX:x,clientY:y}];if(t==='touchstart')e.touches=[{clientX:x,clientY:y}];ms.dispatchEvent(e);};

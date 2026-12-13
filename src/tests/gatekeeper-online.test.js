@@ -1,4 +1,4 @@
-// Gatekeeper online: scoreboard (Code.gs version 23 'gk'), saving a game under a name and PIN, the week's canyon,
+// Gatekeeper online: scoreboard (Code.gs version 23 'gk'), saving a game under a name and PIN, the week's valley,
 // the first-year tutorial and the hand-off to Losing Control. Run python3 src/gatekeeper/build.py first.
 const fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom'),{makeAppsScript}=require('./appscript-mock');
 const html=fs.readFileSync(path.join(__dirname,'../../build/gatekeeper.html'),'utf8');
@@ -20,18 +20,18 @@ function playCareer(G){for(let y=1;y<=10;y++){G.S.queue.forEach(a=>{const L=G.of
   ok(!A.post({game:'gk',site:SITE,name:'Volt',mode:'gk-free',seed:1,years:yrs.map(y=>({...y,sec:140}))}).ok,'a score over 100 refused');
   const today=new Date(),wd=(today.getUTCDay()+6)%7,mon=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()-wd)).toISOString().slice(0,10);
   const w0=boot('gk-a.test'),G0=w0.__gk;await wait(50);
-  ok(!A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-'+mon,seed:999,years:yrs}).ok,"the week's canyon with the wrong seed refused");
-  ok(A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-'+mon,seed:G0.weekSeed(mon),years:yrs}).ok,"the week's canyon with its seed accepted (the game and scoreboard agree on the seed)");
+  ok(!A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-'+mon,seed:999,years:yrs}).ok,"the week's valley with the wrong seed refused");
+  ok(A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-'+mon,seed:G0.weekSeed(mon),years:yrs}).ok,"the week's valley with its seed accepted (the game and scoreboard agree on the seed)");
   ok(!A.post({game:'gk',site:SITE,name:'Amp',mode:'gk-week-2020-01-06',seed:G0.weekSeed('2020-01-06'),years:yrs}).ok,'an old week refused');
   ok(A.post({game:'gk',site:'copy.example',name:'Amp',mode:'gk-free',seed:1,years:yrs}).error==='site','copies on other sites refused');
   A.post({game:'gk',site:SITE,name:'volt',mode:'gk-free',seed:5,years:yrs.map(y=>({...y,conn:20}))});
   let b=A.get({game:'gk',mode:'gk-free'});ok(b.ok&&b.version>=23&&b.scores.length===1&&b.scores[0].name==='Volt','board: each player once, their best career');
   ok(A.get({day:'may',mode:'free'}).ok&&A.get({game:'fl',mode:'fl-daily-'+mon}).ok,'Losing Control and Fault Lines boards still work');
-  // ---- the game: week's canyon by default, play a career, submit ----
+  // ---- the game: week's valley by default, play a career, submit ----
   const w=boot(),d=w.document,G=w.__gk;await wait(80);
-  ok(G.S.mode==='week'&&G.S.week===G.mondayOf(G.S.week)&&G.S.seed===G.weekSeed(G.S.week),"a first visit starts the week's canyon");
+  ok(G.S.mode==='week'&&G.S.week===G.mondayOf(G.S.week)&&G.S.seed===G.weekSeed(G.S.week),"a first visit starts the week's valley");
   const w2=boot('gk-b.test'),G2=w2.__gk;await wait(50);
-  ok(JSON.stringify(G2.S.queue.map(a=>[a.kind,a.mw,a.prim]))===JSON.stringify(G.S.queue.map(a=>[a.kind,a.mw,a.prim])),"everyone gets the same applications in the week's canyon");
+  ok(JSON.stringify(G2.S.queue.map(a=>[a.kind,a.mw,a.prim]))===JSON.stringify(G.S.queue.map(a=>[a.kind,a.mw,a.prim])),"everyone gets the same applications in the week's valley");
   d.getElementById('gsGo').click();
   ok(!d.getElementById('coach').hidden&&/applications/.test(d.getElementById('coach').textContent),'tutorial starts on the queue');
   d.querySelector('.app').click();ok(G.tutI===1&&!d.getElementById('coach').hidden,'tutorial: opening an application moves it on');

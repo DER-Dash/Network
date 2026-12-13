@@ -15,7 +15,7 @@ LIVE_META=f'''<link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watts Up">
 <meta property="og:title" content="Gatekeeper">
-<meta property="og:description" content="Gatekeeper, a Watts Up planning game: decide who gets connected to Blackout Canyon's network, and on what terms, over a ten-year career.">
+<meta property="og:description" content="Gatekeeper, a Watts Up planning game: decide who gets connected to Voltage Valley's network, and on what terms, over a ten-year career.">
 <meta property="og:url" content="{URL}">
 <link rel="apple-touch-icon" href="../icons/cr-apple-180.png">
 '''
@@ -39,7 +39,7 @@ def page(test,live=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gatekeeper · Watts Up</title>
-<meta name="description" content="Gatekeeper, a Watts Up planning game: decide who gets connected to Blackout Canyon's network, and on what terms, over a ten-year career.">
+<meta name="description" content="Gatekeeper, a Watts Up planning game: decide who gets connected to Voltage Valley's network, and on what terms, over a ten-year career.">
 <meta name="theme-color" content="#0B1F3A">
 {LIVE_META if live else ''}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

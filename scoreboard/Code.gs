@@ -30,7 +30,7 @@
  *   'Storm Day exhibition scores' tab, one board a day (mode 'se-daily-YYYY-MM-DD'); the score is worked out here from
  *   the minutes in each zone and the spend. Also accepted from the standalone file run at a stand. See sePost_.
  * Version 23: Gatekeeper ('gk'), the connections planning game. Career scores go on a 'Gatekeeper scores' tab
- *   (mode 'gk-free' or 'gk-week-YYYY-MM-DD' for the week's canyon, Monday's date): the score is worked out here from
+ *   (mode 'gk-free' or 'gk-week-YYYY-MM-DD' for the week's valley, Monday's date): the score is worked out here from
  *   the ten yearly report cards. Career saves (the game in progress) go in two new columns on the Careers tab,
  *   under the same name and PIN as Losing Control. See gkPost_ and gkCareer_.
  * Version 22: Fault Lines daily puzzle ('fl'). Scores go on a 'Fault Lines scores' tab, mode
@@ -247,7 +247,7 @@ function flPost_(d, name) {
 /* ---------- Gatekeeper (version 23) ----------
  * A ten-year career, one year a round. The game sends the five scores (0-100) from each year's report card;
  * the average of a year sets its grade, and the career score is the sum of the yearly averages x 10 (up to 10,000).
- * The week's canyon is the same for everyone that week: its seed is a hash of the Monday, checked here.
+ * The week's valley is the same for everyone that week: its seed is a hash of the Monday, checked here.
  */
 const GK_SHEET_NAME = 'Gatekeeper scores';
 const GK_HEADERS = ['Submitted', 'Name', 'Mode', 'Score', 'Grade', 'Stars', 'Connections', 'Security', 'Curtailment',
@@ -262,7 +262,7 @@ function gkModeOk_(mode) {
   const m = /^gk-week-(\d{4})-(\d{2})-(\d{2})$/.exec(mode);
   if (!m) return false;
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-  // a Monday, and recent: a career takes a while, so last week's canyon is still accepted
+  // a Monday, and recent: a career takes a while, so last week's valley is still accepted
   return d.getUTCDay() === 1 && d.getTime() <= Date.now() + 86400000 && Date.now() - d.getTime() < 15 * 86400000;
 }
 function gkSheet_() {

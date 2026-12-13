@@ -1,4 +1,4 @@
-// Busbar fault: protection trips one random 33 kV section at Blackout Canyon (its transformer, bus section breakers
+// Busbar fault: protection trips one random 33 kV section at Voltage Valley (its transformer, bus section breakers
 // and feeder breakers). Closing anything onto it before the repair is an incident; afterwards it all goes back.
 const {JSDOM}=require('jsdom');const fs=require('fs'),path=require('path');
 const CR=fs.readFileSync(path.join(__dirname,'..','..','build','control-room.html'),'utf8');

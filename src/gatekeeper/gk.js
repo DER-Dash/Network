@@ -1,6 +1,6 @@
 'use strict';
 /* Gatekeeper (Watts Up): the connections and planning game. You are the connections and planning engineer for
-   Blackout Canyon over a ten-year career, one year per round. Applications arrive in a queue; you make each one
+   Voltage Valley over a ten-year career, one year per round. Applications arrive in a queue; you make each one
    an offer (firm, firm after reinforcement, flexible, timed, hold, refuse), customers respond, you plan
    reinforcement, then the year plays out and you get a report card. Close to GB rules with some artistic licence:
    first come first served until the Gate 2 reform, milestones, flexible connections managed by ANM on a
@@ -23,7 +23,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gk-'+k);if(v=
 const YEARS=10,SAVE_V=1,BUDGET=8,AMBER_H=200,CUST_PER_MW=400;
 const SCORE_URL='https://script.google.com/macros/s/AKfycbx_0hkrfzn5_ApQWr3UwqT-p7SuOf8ubJHBLxNGGQECIbDEJzfIRNRsWquE--FUOhmMNg/exec';
 const HOME_HOST='www.wattsupelectricity.co.uk',LC_URL='../control-room/#gk';
-// the UK date, and the Monday of this week (the week's canyon changes at UK midnight on Monday)
+// the UK date, and the Monday of this week (the week's valley changes at UK midnight on Monday)
 function todayUK(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function mondayOf(d){const[y,m,da]=d.split('-').map(Number),t=Date.UTC(y,m-1,da),wd=(new Date(t).getUTCDay()+6)%7;return new Date(t-wd*864e5).toISOString().slice(0,10);}
 const weekSeed=monday=>hashStr('gatekeeper|week|'+monday);
@@ -102,7 +102,7 @@ const NAMES={
 const BUILDS={
   tx:{name:'Uprate the transformers',cost:5,yrs:2,max:2,what:'+15 MW firm demand, +12 MW export'},
   fl:{name:'New switchgear',cost:2,yrs:1,max:2,what:'+15 MVA fault level'},
-  gsp:{name:'Fourth supergrid transformer at Blackout Canyon',cost:12,yrs:3,max:1,what:'+60 MW demand, +50 MW export at the grid supply point'},
+  gsp:{name:'Fourth supergrid transformer at Voltage Valley',cost:12,yrs:3,max:1,what:'+60 MW demand, +50 MW export at the grid supply point'},
   kc:{name:'New primary: Kilowatt Close',cost:10,yrs:3,max:1,what:'Takes a quarter of Joule Street and a sixth of Hertz House demand, and opens a new area for connections'}};
 const FLEX_COST=.4,FLEX_MW=5;
 const GROWTH=[0,0,.015,.018,.02,.022,.025,.028,.032,.04,.055];   // underlying demand growth at the start of each year (EVs, heat pumps)
@@ -113,7 +113,7 @@ const EVENTS={
   5:{t:'Flexible by default',b:'Ofgem expects network operators to offer flexible connections first wherever they speed things up. Customers know it too: they\'ll put up with half as much curtailment again as before.',fx:s=>{s.flexDefault=true;}},
   6:{t:'Demand connections reform',b:'Data centres are queuing up across the country, and a lot of them are speculative. Demand projects now need Gate 2 too: land rights, planning, and a place in the plan. Data centres are only needed in the AI growth zone at Hertz House (and Kilowatt Close, if you build it).',fx:s=>{s.demandReform=true;}},
   7:{t:'A big customer cancels',b:'',fx:s=>{const c=s.cust.filter(c=>!c.gone&&!c.existing&&c.offer!=='flex').sort((a,b)=>b.mw-a.mw)[0];if(c){c.gone=true;s.evNote=`${c.name} (${f1(c.mw)} MW at ${PRIMS[c.prim].name}) has pulled out${c.built?' and disconnected':''}, freeing up its headroom.`;}else s.evNote='Nobody to cancel: your queue is all flexible.';}},
-  8:{t:'Storm season',b:'Two deep lows are forecast to cross Blackout Canyon this winter. Two storms this year instead of one: wherever you are over firm capacity, customers will go off.',fx:s=>{s.storms=2;}},
+  8:{t:'Storm season',b:'Two deep lows are forecast to cross Voltage Valley this winter. Two storms this year instead of one: wherever you are over firm capacity, customers will go off.',fx:s=>{s.storms=2;}},
   9:{t:'Another cold winter',b:'A cold winter is forecast again: peak demand about 5% above plan.',fx:s=>{s.weather=1.05;}},
   10:{t:'The net zero year',b:'Heat pumps and EVs at full speed: underlying demand grows 5.5% this year. Every application left in the queue wants connecting.',fx:()=>{}}};
 
@@ -393,7 +393,7 @@ const careerScore=()=>Math.round(S.hist.reduce((t,h)=>t+h.avg,0)*10);
 const gradeOf=x=>x>=85?'A':x>=70?'B':x>=55?'C':x>=40?'D':'E';
 const starsOf=g=>({A:3,B:2,C:1}[g]||0);
 function letter(rep){const s=rep.sc,worst=Object.entries(s).sort((a,b)=>a[1]-b[1])[0][0];
-  const L={conn:`Developers in Blackout Canyon tell us they can't get connected. You connected ${f1(rep.accMW)} MW of the ${f1(rep.viaMW!=null?rep.viaMW:rep.genMW)} MW of real projects you had a way to connect${rep.avgD>.5?`, and made them wait ${f1(rep.avgD)} years on average`:''}. We expect better use of flexible connections and reinforcement.`,
+  const L={conn:`Developers in Voltage Valley tell us they can't get connected. You connected ${f1(rep.accMW)} MW of the ${f1(rep.viaMW!=null?rep.viaMW:rep.genMW)} MW of real projects you had a way to connect${rep.avgD>.5?`, and made them wait ${f1(rep.avgD)} years on average`:''}. We expect better use of flexible connections and reinforcement.`,
     sec:`The network spent ${nf(rep.bh)} hours over its firm limits this year${rep.R.cml>0?`, and ${nf(rep.R.cml)} customer minutes were lost in the storm`:''}. You are connecting customers faster than you are building the network to carry them.`,
     curt:`Flexible customers lost ${nf(rep.cut)} MWh to curtailment${rep.over.length?`, and ${rep.over.length} went past their curtailment limit`:''}. Flexible connections only work if customers trust the estimates you give them.`,
     cost:rep.spend>BUDGET?`You spent ${money(rep.spend)} against an allowance of ${money(BUDGET)}. Customers pay for overspend through their bills, and we will be looking at it closely.`:`You left ${money(BUDGET-rep.spend)} of your ${money(BUDGET)} allowance unspent while ${f1(rep.waitMW)} MW of real projects waited to connect. An allowance not spent on the network customers need is not a saving.`,
@@ -427,7 +427,7 @@ function bar(used,limit,ghost){const u=clamp(used/limit,0,1.2),g=ghost==null?nul
 function hr(x){return `${x<0?'−':''}${f1(Math.abs(x))} MW`;}
 function renderNet(){const b=plan(S,pendAll()),a=S.phase==='queue'&&selApp?S.queue.find(x=>x.id===selApp):null,A=a?assess(a,b):null;
   const G=b.gsp,AG=A&&A.w.gsp;
-  $('gsp').innerHTML=`<div class="gsp"><div class="gsp-h"><b>Blackout Canyon grid supply point</b><span>T1–T3 · ${S.gsp.F} MW firm</span></div>
+  $('gsp').innerHTML=`<div class="gsp"><div class="gsp-h"><b>Voltage Valley grid supply point</b><span>T1–T3 · ${S.gsp.F} MW firm</span></div>
     <div class="g"><span>Demand headroom</span>${bar(G.F-G.dem,G.F,AG&&dims(a).d?G.F-AG.dem:null)}<em class="${G.dem<0?'neg':''}">${hr(G.dem)}${AG&&dims(a).d&&Math.abs(AG.dem-G.dem)>.05?` → ${hr(AG.dem)}`:''}</em></div>
     <div class="g"><span>Export headroom</span>${bar(G.R-G.gen,G.R,AG&&dims(a).g?G.R-AG.gen:null)}<em class="${G.gen<0?'neg':''}">${hr(G.gen)}${AG&&dims(a).g&&Math.abs(AG.gen-G.gen)>.05?` → ${hr(AG.gen)}`:''}</em></div></div>`;
   let h='';
@@ -520,13 +520,13 @@ let toastT=null;function toast(t){const el=$('toast');el.textContent=t;el.hidden
 function ov(html,cls){$('sheet').hidden=true;const o=$('ov'),c=$('ovCard');c.className='card'+(cls?' '+cls:'');c.innerHTML=html;o.hidden=false;o.scrollTop=0;const f=c.querySelector('.btn.primary');if(f)f.focus();}
 function closeOv(){$('ov').hidden=true;stopPlay();render();tut('close');}
 function showHelp(){ov(`<h2>Gatekeeper</h2>
-  <p>You're the connections and planning engineer for Blackout Canyon, for ten years. Everyone wants connecting: solar farms, batteries, EV chargers, housing estates and, later, data centres. Connect them quickly and cheaply, without overloading the network or curtailing everyone into a fury.</p>
+  <p>You're the connections and planning engineer for Voltage Valley, for ten years. Everyone wants connecting: solar farms, batteries, EV chargers, housing estates and, later, data centres. Connect them quickly and cheaply, without overloading the network or curtailing everyone into a fury.</p>
   <ol><li><b>Study each application.</b> The gauges show its effect on headroom at its substation: demand at winter peak, export on sunny days, and fault level.</li>
   <li><b>Make an offer.</b> Firm if it fits. Firm after reinforcement if you'll build for it. Flexible: connect now and curtail it when the network is tight. Timed: only in agreed hours. Or hold it, or refuse.</li>
   <li><b>Customers respond.</b> Too slow, too expensive or too much curtailment and they walk. Unfair treatment and they complain to Ofgem.</li>
   <li><b>Reinforce.</b> Transformers, switchgear, a new primary, or buy flexibility for the winter. Big jobs take years, and you have ${money(BUDGET)} a year.</li>
   <li><b>Run the year</b> and get your report: five scores, a grade, and a letter from the regulator.</li></ol>
-  <p class="fine"><b>Headroom</b> counts every firm customer you've contracted, built or not. Speculative projects that never build still sit on it. From year 3 the Gate 2 reform lets you clear them out. <b>Flexible</b> customers are curtailed last in, first off, and if they go over the curtailment limit you agreed, you pay compensation. Generation pays a share of reinforcement; demand customers pay nothing. Close to the GB rules, with some artistic licence. Blackout Canyon and everyone in it are made up.</p>
+  <p class="fine"><b>Headroom</b> counts every firm customer you've contracted, built or not. Speculative projects that never build still sit on it. From year 3 the Gate 2 reform lets you clear them out. <b>Flexible</b> customers are curtailed last in, first off, and if they go over the curtailment limit you agreed, you pay compensation. Generation pays a share of reinforcement; demand customers pay nothing. Close to the GB rules, with some artistic licence. Voltage Valley and everyone in it are made up.</p>
   <div class="row"><button type="button" class="btn" id="hNew">New career</button><button type="button" class="btn primary" id="hGo">Play</button></div>`);
   $('hGo').onclick=()=>{ls('seen','1');closeOv();if(!$('start').hidden){gsStart(false);return;}maybeEvent();};$('hNew').onclick=()=>showNew();}
 function maybeEvent(){const ev=EVENTS[S.year];if(!ev||S.phase!=='queue'||ls('evseen')===S.seed+'-'+S.year)return;
@@ -599,12 +599,12 @@ function showReport(){const r=S.report;if(!r)return;const s=r.sc;
   {const lc=$('repLC');if(lc)lc.onclick=e=>{exportNet();};}
   tut('report');}
 function showEnd(){const h=S.hist,avg=h.reduce((t,x)=>t+x.avg,0)/h.length,g=gradeOf(avg),stars=h.reduce((t,x)=>t+starsOf(x.grade),0);
-  const V={A:'Ofgem holds Blackout Canyon up as an example to every network in the country. You connected people fast, kept the lights on and spent wisely.',B:'A solid decade. Ofgem notes a few bumps, but Blackout Canyon is in good shape for net zero.',C:'Ofgem is satisfied, just. Developers grumble, and the network has some catching up to do.',D:'Ofgem opens an investigation into your connections service. Expect a lot of meetings.',E:'Ofgem takes the unusual step of naming you in a press release. It is not a compliment.'};
-  ov(`<div class="end-h"><span class="grade g-${g}">${g}</span><div><p class="eyebrow">Ten years at Blackout Canyon</p><h2>The Ofgem verdict</h2></div></div>
+  const V={A:'Ofgem holds Voltage Valley up as an example to every network in the country. You connected people fast, kept the lights on and spent wisely.',B:'A solid decade. Ofgem notes a few bumps, but Voltage Valley is in good shape for net zero.',C:'Ofgem is satisfied, just. Developers grumble, and the network has some catching up to do.',D:'Ofgem opens an investigation into your connections service. Expect a lot of meetings.',E:'Ofgem takes the unusual step of naming you in a press release. It is not a compliment.'};
+  ov(`<div class="end-h"><span class="grade g-${g}">${g}</span><div><p class="eyebrow">Ten years at Voltage Valley</p><h2>The Ofgem verdict</h2></div></div>
     <p>${V[g]}</p><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(30-stars)}<br><small>${stars} of 30 stars</small></p>
     <table class="hist"><tr><th>Year</th>${h.map(x=>`<td>${x.year}</td>`).join('')}</tr><tr><th>Grade</th>${h.map(x=>`<td class="g-${x.grade}">${x.grade}</td>`).join('')}</tr></table>
     <p class="fine">Connected over the decade: ${f1(S.cust.filter(c=>!c.gone&&c.built&&!c.existing).reduce((t,c)=>t+c.mw,0))} MW, ${S.cust.filter(c=>!c.gone&&c.built&&c.offer==='flex').length} of them flexible.</p>
-    <p class="score-big"><small>Career score</small><b>${nf(careerScore())}</b><span class="fine">${S.mode==='week'?`The week's canyon, week of ${fmtDay(S.week)}`:'Free play'}</span></p>
+    <p class="score-big"><small>Career score</small><b>${nf(careerScore())}</b><span class="fine">${S.mode==='week'?`The week's valley, week of ${fmtDay(S.week)}`:'Free play'}</span></p>
     ${submitBox()}
     ${lcCard()}<p class="lc-hand"><a class="btn" id="eLC" href="${LC_URL}" target="_top">Run your network in Losing Control →</a><span class="fine">Take the network you built into a control room shift: the transformers you uprated, Kilowatt Close if you built it, and remote-controlled switches wherever you fitted new switchgear. The flexible customers you connected are the flexibility you can call, and any reinforcement you skipped is the overload you're fighting.</span></p>
     <div class="row"><button type="button" class="btn" id="eBack">Back to the network</button><button type="button" class="btn primary" id="eNew">New career</button></div>`);
@@ -613,7 +613,7 @@ function showEnd(){const h=S.hist,avg=h.reduce((t,x)=>t+x.avg,0)/h.length,g=grad
 
 /* ---------- Menu and new games ---------- */
 function showMenu(){const L=syncGet(),b=bestGet(),played=S.hist.length>0;
-  ov(`<h2>Gatekeeper</h2><p class="fine">Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'free play'}${b?` · your best career ${nf(b.score)}`:''}</p>
+  ov(`<h2>Gatekeeper</h2><p class="fine">Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's valley (week of ${fmtDay(S.week)})`:'free play'}${b?` · your best career ${nf(b.score)}`:''}</p>
     <div class="menu">
       <button type="button" class="btn" id="mHelp">How to play</button>
       <button type="button" class="btn" id="mTut">Replay the tutorial</button>
@@ -630,9 +630,9 @@ function showMenu(){const L=syncGet(),b=bestGet(),played=S.hist.length>0;
   {const l=$('mLC');if(l)l.onclick=()=>{exportNet();};}
   wireSync();}
 function showNew(fromTut){const wk=mondayOf(todayUK()),inProg=S&&S.year>1&&S.phase!=='end';
-  ov(`<h2>New career</h2><p>${fromTut?'The tutorial runs in year 1 of a new career. ':''}Ten years at Blackout Canyon, from year 1.${inProg?` <b>Your current career (year ${S.year}) will be lost.</b>`:''}</p>
-    <div class="levels"><button type="button" class="btn lv" id="nWeek"><b>The week's canyon</b><small>Week of ${fmtDay(wk)}: the same applications and events for everyone this week, with its own scoreboard.</small></button>
-    <button type="button" class="btn lv" id="nFree"><b>A random canyon</b><small>Different applications every time. Free play scoreboard.</small></button></div>
+  ov(`<h2>New career</h2><p>${fromTut?'The tutorial runs in year 1 of a new career. ':''}Ten years at Voltage Valley, from year 1.${inProg?` <b>Your current career (year ${S.year}) will be lost.</b>`:''}</p>
+    <div class="levels"><button type="button" class="btn lv" id="nWeek"><b>The week's valley</b><small>Week of ${fmtDay(wk)}: the same applications and events for everyone this week, with its own scoreboard.</small></button>
+    <button type="button" class="btn lv" id="nFree"><b>A random valley</b><small>Different applications every time. Free play scoreboard.</small></button></div>
     <div class="row"><button type="button" class="btn" id="nNo">${inProg?'Keep playing':'Back'}</button></div>`);
   const go=(m)=>{hideStart();ls('evseen',null);if(fromTut)ls('tut',null);newCareer(m==='week'?weekSeed(wk):Date.now(),m,m==='week'?wk:null);ls('seen','1');closeOv();tutI=0;maybeEvent();syncQuiet(true);};
   $('nWeek').onclick=()=>go('week');$('nFree').onclick=()=>go('free');$('nNo').onclick=closeOv;}
@@ -650,7 +650,7 @@ function renderStart(){const wk=mondayOf(todayUK()),go=started(),b=bestGet();
   $('start').querySelectorAll('[data-gm]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.gm===gsMode)));
   const c=$('gsCont');c.hidden=!go;
   if(go){const last=S.hist[S.hist.length-1],stars=S.hist.reduce((t,x)=>t+starsOf(x.grade),0);
-    c.innerHTML=`<b>Your career</b><span>Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'a random canyon'}${last?` · last report ${last.grade}`:''} · ${stars} ★</span>`;}
+    c.innerHTML=`<b>Your career</b><span>Year ${S.year} of ${YEARS} · ${S.mode==='week'?`the week's valley (week of ${fmtDay(S.week)})`:'a random valley'}${last?` · last report ${last.grade}`:''} · ${stars} ★</span>`;}
   const cont=go&&gsMode===S.mode;$('gsGo').firstChild.textContent=cont?`Continue year ${S.year} `:gsArm==='new'?'Yes, start a new career ':'Start career ';
   $('gsNew').hidden=!cont;$('gsNew').textContent=gsArm?'Yes, start a new career':'New career';
   $('gsBest').innerHTML=b?`Your best career: <b>${nf(b.score)}</b> · grade ${esc(b.grade)} · ${b.stars} ★`:'Ten years, one report card a year. Up to 10,000 points.';
@@ -658,7 +658,7 @@ function renderStart(){const wk=mondayOf(todayUK()),go=started(),b=bestGet();
 // start (or continue) a career from the start page
 function gsStart(fresh,learn){const wk=mondayOf(todayUK());
   if(learn){ls('tut',null);ls('lessons',null);}
-  // carry on: a career in progress, or one that's waiting unplayed in the chosen canyon
+  // carry on: a career in progress, or one that's waiting unplayed in the chosen valley
   const reuse=!fresh&&S&&(started()||S.phase!=='end'&&S.mode===gsMode&&(gsMode!=='week'||S.week===wk));
   if(fresh||!reuse){ls('evseen',null);newCareer(gsMode==='week'?weekSeed(wk):Date.now(),gsMode,gsMode==='week'?wk:null);tutI=0;syncQuiet(true);}
   ls('seen','1');hideStart();render();
@@ -671,25 +671,25 @@ function wireStart(){
   $('gsLearn').onclick=()=>{if(started()&&!gsArm){gsArm='learn';$('gsWarn').hidden=false;$('gsWarn').textContent=`Learning to play starts a new career. Your year ${S.year} career will be lost: tap again to go ahead.`;renderStart();return;}gsStart(true,true);};
   $('gsHelp').onclick=showHelp;$('gsScore').onclick=()=>showBoard(gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free');$('gsSync').onclick=showMenu;
   $('gsLC').onclick=()=>{exportNet();};}
-function gsNewTry(){if(started()&&!gsArm){gsArm='new';$('gsWarn').hidden=false;$('gsWarn').textContent=`Your year ${S.year} career will be lost. Tap again to start a new one${gsMode==='week'?" in the week's canyon":' in a random canyon'}.`;renderStart();return;}
+function gsNewTry(){if(started()&&!gsArm){gsArm='new';$('gsWarn').hidden=false;$('gsWarn').textContent=`Your year ${S.year} career will be lost. Tap again to start a new one${gsMode==='week'?" in the week's valley":' in a random valley'}.`;renderStart();return;}
   gsStart(true);}
 async function fetchStartBoard(){const key=gsMode==='week'?'gk-week-'+mondayOf(todayUK()):'gk-free',el=$('gsBoard');
-  $('gsBoardT').textContent=gsMode==='week'?"This week's canyon":'Random canyons';el.innerHTML='<li class="gs-none">Loading…</li>';
-  try{const r=await fetch(SCORE_URL+'?game=gk&mode='+encodeURIComponent(key));const j=await r.json();if(($('gsBoardT').textContent==="This week's canyon")!==(key!=='gk-free'))return;
+  $('gsBoardT').textContent=gsMode==='week'?"This week's valley":'Random valleys';el.innerHTML='<li class="gs-none">Loading…</li>';
+  try{const r=await fetch(SCORE_URL+'?game=gk&mode='+encodeURIComponent(key));const j=await r.json();if(($('gsBoardT').textContent==="This week's valley")!==(key!=='gk-free'))return;
     if(!j.ok||!(j.version>=23)){el.innerHTML='<li class="gs-none">The scoreboard is coming soon.</li>';return;}
     el.innerHTML=j.scores.length?j.scores.slice(0,5).map((x,i)=>`<li><i>${i+1}</i><span class="nm">${esc(x.name)}</span><span class="sc">${nf(x.score)}</span><span class="gr">${esc(x.grade)} · ${x.stars}★</span></li>`).join(''):'<li class="gs-none">No careers finished yet. Be the first.</li>';}
   catch(e){el.innerHTML=`<li class="gs-none">${location.hostname.endsWith('wattsupelectricity.co.uk')?"Couldn't reach the scoreboard just now.":`The scoreboard works on the game's own website, ${HOME_HOST}.`}</li>`;}}
-// in the game: start this canyon again from year 1, or quit to the start page (the career is saved)
+// in the game: start this valley again from year 1, or quit to the start page (the career is saved)
 function startAgain(){const yr=S.year;
-  ov(`<h2>Start again?</h2><p>Back to year 1 of ${S.mode==='week'?`the week's canyon (week of ${fmtDay(S.week)})`:'this canyon'}: the same applications and events, from the beginning.${started()?` <b>Your progress (year ${yr}) will be lost.</b>`:''}</p>
+  ov(`<h2>Start again?</h2><p>Back to year 1 of ${S.mode==='week'?`the week's valley (week of ${fmtDay(S.week)})`:'this valley'}: the same applications and events, from the beginning.${started()?` <b>Your progress (year ${yr}) will be lost.</b>`:''}</p>
     <div class="row"><button type="button" class="btn" id="saNo">Keep playing</button><button type="button" class="btn primary" id="saGo">Start again</button></div>`);
   $('saNo').onclick=closeOv;$('saGo').onclick=()=>{ls('evseen',null);newCareer(S.seed,S.mode,S.week);tutI=0;closeOv();render();maybeEvent();syncQuiet(true);toast('Back to year 1. Good luck.');};}
 function quitToStart(){save();showStart();}
-/* ---------- Scoreboard: whole careers, free play and the week's canyon ---------- */
+/* ---------- Scoreboard: whole careers, free play and the week's valley ---------- */
 const modeKey=()=>S.mode==='week'?'gk-week-'+S.week:'gk-free';
 let boardMode=null;
 async function showBoard(m){boardMode=m||boardMode||modeKey();const wk=mondayOf(todayUK()),wkKey='gk-week-'+wk;
-  const tabs=[[wkKey,`This week's canyon`],['gk-free','Free play']];if(S.mode==='week'&&S.week!==wk)tabs.unshift(['gk-week-'+S.week,`Week of ${fmtDay(S.week)}`]);
+  const tabs=[[wkKey,`This week's valley`],['gk-free','Free play']];if(S.mode==='week'&&S.week!==wk)tabs.unshift(['gk-week-'+S.week,`Week of ${fmtDay(S.week)}`]);
   ov(`<h2>Scoreboard</h2><p class="fine">Whole ten-year careers: the sum of your yearly report cards × 10, up to 10,000. Each player's best career.</p>
     <div class="sync-tabs" role="group" aria-label="Board">${tabs.map(([k,t])=>`<button type="button" class="sync-t" data-bm="${k}" aria-pressed="${k===boardMode}">${t}</button>`).join('')}</div>
     <div id="boardBody"><p class="fine">Loading…</p></div>
@@ -799,7 +799,7 @@ function exportNet(){const g=gspPeaks(S),b=gspPeaks(baseState()),flex=S.cust.fil
    Planned it, ran it badge (in Losing Control's achievements too). */
 const lcResult=()=>{try{const r=JSON.parse(ls('result')||'null');return r&&r.v===1?r:null;}catch(e){return null;}};
 function lcCard(){const r=lcResult();if(!r)return '';
-  return `<div class="lc-res"><p class="eyebrow">Your network in Losing Control</p><p><b>Year ${r.year} network: ${r.lost?'Blackout Canyon was lost':'grade '+esc(r.grade)}</b> · ${nf(r.score)} points · ${nf(r.cml||0)} customer minutes lost${r.risk?` · ${nf(r.risk)} min at risk`:''}</p>
+  return `<div class="lc-res"><p class="eyebrow">Your network in Losing Control</p><p><b>Year ${r.year} network: ${r.lost?'Voltage Valley was lost':'grade '+esc(r.grade)}</b> · ${nf(r.score)} points · ${nf(r.cml||0)} customer minutes lost${r.risk?` · ${nf(r.risk)} min at risk`:''}</p>
     ${r.lost?'<p class="fine">Finish the shift to earn the Planned it, ran it badge.</p>':'<p><span class="pbadge">★ Planned it, ran it</span></p>'}</div>`;}
 function lcBack(){const r=lcResult();if(!r||r.at<=+(ls('resultSeen')||0))return;ls('resultSeen',String(r.at));
   toast(`Back from Losing Control: your year ${r.year} network ${r.lost?'was lost':'got a '+r.grade}${r.lost?'':'. Planned it, ran it!'}`);}

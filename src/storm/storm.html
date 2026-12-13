@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0B1F3A">
 %%META%%<style>
 %%FONTS%%
-/* Losing Control · Storm Day, exhibition edition. One shift, one job: keep the Blackout Canyon demand line inside the firm zone.
+/* Losing Control · Storm Day, exhibition edition. One shift, one job: keep the Voltage Valley demand line inside the firm zone.
    Runs from this one file, offline included: the fonts are built in. */
 :root{
   --bg:#ecebf3;--panel:#fbfaff;--sunk:#f2f0f9;--ink:#1a1730;--muted:#5f5b78;--rule:#d3d0e3;
@@ -322,11 +322,11 @@ html.demo .app{padding-bottom:78px}
   </header>
 
   <div class="main">
-    <section class="panel p-chart" aria-label="Demand on Blackout Canyon against the firm zone">
+    <section class="panel p-chart" aria-label="Demand on Voltage Valley against the firm zone">
       <div class="status">
         <span class="pill ok" id="pill">In the firm zone</span>
         <p class="advice" id="advice"></p>
-        <div class="netbig"><b class="num" id="netNow">0 MW</b><span id="netLbl">Demand on Blackout Canyon</span></div>
+        <div class="netbig"><b class="num" id="netNow">0 MW</b><span id="netLbl">Demand on Voltage Valley</span></div>
       </div>
       <div class="news" id="news" aria-live="polite"><span class="news-t num" id="newsT"></span><span class="news-m" id="newsM">Shift starting. Watch for the first gale.</span></div>
       <div class="chartbox" id="chartbox"><svg id="chart" role="img" aria-label="Demand line, firm zone and forecast for the shift"></svg><div class="flash" id="flash"></div></div>
@@ -352,7 +352,7 @@ html.demo .app{padding-bottom:78px}
       <div class="att-logo" id="logoTap"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0B1F3A" stroke="#FFD23F" stroke-width="2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#FFD23F" stroke-width="5"/><path d="M56 20 L32 55 H47 L42 80 L68 45 H53 L60 20 Z" fill="#FFD23F"/></svg><div class="wu">Watts <span>Up</span></div></div>
       <p class="eyebrow">Losing Control · Storm Day</p>
       <h1>Keep it in<br>the <span>green</span></h1>
-      <p class="lede">You're the DSO on shift as a storm hits Blackout Canyon. Keep demand inside the firm zone, so the network can lose a transformer and still keep the lights on.</p>
+      <p class="lede">You're the DSO on shift as a storm hits Voltage Valley. Keep demand inside the firm zone, so the network can lose a transformer and still keep the lights on.</p>
       <ul class="how">
         <li><i>1</i><span>Watch the <b>demand line</b>. The green band is the <b>firm zone</b>: what the network can carry if one transformer trips.</span></li>
         <li><i>2</i><span>Use your <b>flexibility providers</b>: battery, gas engine, demand response, and curtailing solar and wind.</span></li>
@@ -367,7 +367,7 @@ html.demo .app{padding-bottom:78px}
       <div class="board"><h2>Today's top 10 <small id="bdDate"></small></h2><ol id="boardA"></ol></div>
       <div class="qr">%%QR%%<span><b>Play on your phone</b>Scan to play Storm Day yourself, and get on today's board. More Watts Up games at wattsupelectricity.co.uk</span></div>
       <p class="room-chip" id="roomChip" hidden></p>
-      <p class="fine">© 2026 Steve Backhouse. Blackout Canyon and every site in this game are made up.</p>
+      <p class="fine">© 2026 Steve Backhouse. Voltage Valley and every site in this game are made up.</p>
     </div>
   </div>
 </div>
@@ -400,7 +400,7 @@ html.demo .app{padding-bottom:78px}
   </div>
 </div>
 <div class="gameover" id="gameover" hidden role="alert"><div class="go-band"><p class="go-k">All three transformers have tripped</p><h2>Game over</h2><p class="go-s" id="goSub"></p></div></div>
-<div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Blackout Canyon in the firm zone.</span><span class="demo-tap" id="demoTap">Tap anywhere to play</span></div>
+<div class="demo-bar" id="demoBar" hidden><span class="demo-tag">Demo</span><span class="demo-cap" id="demoCap">Watch how a DSO keeps Voltage Valley in the firm zone.</span><span class="demo-tap" id="demoTap">Tap anywhere to play</span></div>
 <div class="screen who" id="who" hidden>
   <div class="who-box">
     <p class="who-k" id="whoK">On the big screen</p>
@@ -722,7 +722,7 @@ function render(force){if(!S)return;
   const PL={ok:['ok','In the firm zone'],warn:['warn','At risk'],alarm:['alarm','Overload!'],dark:['alarm','Blackout']};
   pill.className='pill '+PL[z][0];setTxt('pill',PL[z][1]);
   setTxt('netNow',S.n?Math.round(S.net)+' MW':'OFF');$('netNow').style.color=z==='ok'?'var(--ok)':z==='warn'?'var(--warn)':'var(--alarm)';
-  setTxt('netLbl',S.net<0&&S.n?'Exporting to the grid':'Demand on Blackout Canyon');
+  setTxt('netLbl',S.net<0&&S.n?'Exporting to the grid':'Demand on Voltage Valley');
   $('advice').innerHTML=adviceHtml(z);
   // transformers
   const L=S.n?Math.abs(S.net)/S.n/R:0;
@@ -792,7 +792,7 @@ function startGame(o){o=o||{};if(mode==='count'||(mode==='play'&&!(S&&S.demo)))r
 // All three transformers out: game over. A banner across the whole screen, then the results.
 function gameOver(m,i){if(S.ended)return;S.ended=true;S.over={m,tx:i};setTimeout(()=>liveSend('over'),0);S.pts-=2000;// losing the whole site costs 2,000 points
   mode='ending';strike();play('trip');setTimeout(()=>play('over'),450);
-  setTxt('goSub',`T${i+1} was the last to trip at ${fmtT(m)}. All three transformers are out and Blackout Canyon is in the dark: ${nf(CUST_TOTAL)} customers off.`);
+  setTxt('goSub',`T${i+1} was the last to trip at ${fmtT(m)}. All three transformers are out and Voltage Valley is in the dark: ${nf(CUST_TOTAL)} customers off.`);
   const g=$('gameover');g.hidden=false;g.classList.remove('in');void g.offsetWidth;g.classList.add('in');render(true);
   setTimeout(()=>{g.hidden=true;showResults();},5500);}
 function endGame(){if(S.ended)return;S.ended=true;mode='ending';liveSend('done');play('end');if(S.demo)demoCap('hold');setTimeout(showResults,600);}
@@ -800,7 +800,7 @@ function endGame(){if(S.ended)return;S.ended=true;mode='ending';liveSend('done')
 // Cheapest first: battery, then the gas engine, then demand response for too much demand; charging the battery, then
 // solar, then wind curtailment for too much generation. It looks 15 minutes ahead with the forecast and charges the
 // battery cheaply in quiet spells, ready for the evening peak. One button press at a time, like a player would.
-const DEMO_CAP={start:'Watch how a DSO keeps Blackout Canyon in the firm zone through the storm.',
+const DEMO_CAP={start:'Watch how a DSO keeps Voltage Valley in the firm zone through the storm.',
   battUp:'Too much demand ahead: discharging the battery first. It\'s the cheapest way to bring the line down (£90/MWh).',
   chp:'The battery isn\'t enough, so the gas engine starts too. It\'s slow to ramp up, so call it early.',
   dsr:'Still above the green: Hertz House demand response. It\'s the dearest (£200/MWh), so it comes last.',
@@ -842,7 +842,7 @@ function startDemo(){if(mode==='count'||mode==='play')return;audio();newGame('no
 function stopDemo(){document.documentElement.classList.remove('demo');$('demoBar').hidden=true;}
 function quit(){if(mode!=='play'||!S)return;liveSend('quit');if(S.hist.length<30){toAttract();return;}S.ended=true;mode='ending';showResults(true);}
 
-const GR=[[97,'A','Rock solid','Inside the firm zone almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Blackout Canyon stayed secure for most of the storm.'],
+const GR=[[97,'A','Rock solid','Inside the firm zone almost all shift. The network was ready for anything.'],[90,'B','Steady hands','A few wobbles, but Voltage Valley stayed secure for most of the storm.'],
   [80,'C','Weathered it','The storm pushed you out of the firm zone for a while. Plan ahead with the dotted forecast.'],[65,'D','Blown about','Too long outside the firm zone. One more trip and customers would have gone off.'],[0,'E','Losing control','The storm won this one. Try getting flexibility in before the line leaves the green.']];
 // Your flexibility bill: what each provider delivered and was paid. (The split by transformers in/out is still
 // recorded for the stand statistics, but not shown.)
@@ -853,7 +853,7 @@ function drawBill(){const rows=PROV.filter(p=>S.bill[p.id].cost>1),f=v=>v>=.05?(
   $('rBill').innerHTML=`<h3>Your flexibility bill</h3><table><tr><th>Provider</th><th>MWh</th><th>Paid</th></tr>`+
     rows.map(p=>{const b=S.bill[p.id];return`<tr><td>${esc(p.name)}</td><td>${f(b.secure+b.dynamic)}</td><td>${money(b.cost)}</td></tr>`;}).join('')+
     `<tr class="tot"><td>Total</td><td>${f(T.secure+T.dynamic)}</td><td>${money(T.cost)}</td></tr></table>
-    <p>Every MWh of flexibility you called kept Blackout Canyon inside its firm capacity.</p>`;}
+    <p>Every MWh of flexibility you called kept Voltage Valley inside its firm capacity.</p>`;}
 function showResults(early){const tot=S.over?END-START:Math.max(1,S.hist.length),fp=Math.round(S.min.firm/tot*100),sc=scoreNow();let g=GR.find(x=>fp>=x[0]);
   S.final={score:sc,firm:fp,grade:g[1]};
   drawBill();

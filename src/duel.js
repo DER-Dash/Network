@@ -6,7 +6,7 @@
    with two tabs on one computer, the browser's own storage (&net=local). Built into src/game.js by build.py, so it shares
    the game's scope. Opened with ?dc (the lobby) or ?dc=ABCD (join room ABCD). */
 const DC_CARDS={
-  tx:{name:'Transformer trip',cost:3,cd:20,out:true,d:'Trip T1, T2 or T3 at Blackout Canyon, or a substation\'s 33/11 kV transformer.'},
+  tx:{name:'Transformer trip',cost:3,cd:20,out:true,d:'Trip T1, T2 or T3 at Voltage Valley, or a substation\'s 33/11 kV transformer.'},
   fd:{name:'Feeder fault',cost:2,cd:10,out:true,d:'A 33 kV or 11 kV feeder fault, transient or permanent, in the half you choose.'},
   ic:{name:'Interconnector cable fault',cost:2,cd:15,out:true,d:'Take an interconnector out with a cable fault.'},
   rtu:{name:'RTU offline',cost:2,cd:30,d:'A substation\'s telemetry and remote control go dark for 45 minutes.'},
@@ -81,7 +81,7 @@ const dcOff=()=>{let n=0;PIDS.forEach(p=>LF[p].forEach((v,i)=>[0,1].forEach(s=>{
 
 /* ----- Cards: what each can hit, whether it can be played now, and what it does (the control engineer's screen) ----- */
 function dcLabel(x){const[t,id]=(x.k||'').split(':');
-  if(x.c==='tx')return t==='tx'?`T${+id+1} at Blackout Canyon`:`${PR[id].name} 33/11 kV transformer`;
+  if(x.c==='tx')return t==='tx'?`T${+id+1} at Voltage Valley`:`${PR[id].name} 33/11 kV transformer`;
   if(x.c==='fd')return t==='fd'?`${PR[id].name} 33 kV feeder`:`${lfName(...lfP(id))} at ${PR[id.slice(0,2)].name}`;
   if(x.c==='ic')return ucfirst(devName('it:'+id));
   if(x.c==='rtu')return `${PR[id].name} RTU`;
@@ -276,7 +276,7 @@ const dcTop=()=>`<div class="st-top"><div class="st-logo"><svg viewBox="0 0 100 
 function dcLobby(){const P=DC.pick;$('overlay').classList.add('start-ov');$('overlay').hidden=false;
   $('sheet').innerHTML=`${dcTop()}<div class="dc-lobby">
   <p class="st-eye">Losing Control · Two players</p><h2 class="st-h">Dual <span>Circuit</span></h2>
-  <p class="st-lede">One of you runs the Blackout Canyon control room. The other sets the faults from a second screen, and sees everything the control engineer can't: where each fault really is, and what's about to go wrong.</p>
+  <p class="st-lede">One of you runs the Voltage Valley control room. The other sets the faults from a second screen, and sees everything the control engineer can't: where each fault really is, and what's about to go wrong.</p>
   <label class="dc-name">Your name <input id="dcName" maxlength="16" autocomplete="nickname" value="${esc(getName())}"></label>
   <p class="dc-msg" id="dcMsg" role="status">${esc(DC.msg||'')}</p>
   <div class="dc-cols"><section class="dc-box"><h3>Start a game</h3>
@@ -291,7 +291,7 @@ function dcLobby(){const P=DC.pick;$('overlay').classList.add('start-ov');$('ove
   <details class="rules-d"><summary>How Dual Circuit works</summary><ul class="rules">
     <li>The <b>control engineer</b> plays a normal Losing Control shift. There are no random faults: everything that goes wrong comes from the fault-setter.</li>
     <li>The <b>fault-setter</b> sees the same network, plus the truth: which half of a feeder is really faulted, whether a fault is transient, and what's about to happen. They play cards from a budget for the shift. Each card has a cost and a cooldown, and no more than ${DC_MAXOUT} outages can run at once.</li>
-    <li><b>Versus:</b> the fault-setter scores the customer minutes lost (1 point per ${DC_FS_PTS.cml}), ${DC_FS_PTS.tx} for each transformer that trips on overload, ${DC_FS_PTS.inc} for each switching incident and ${DC_FS_PTS.lost} if Blackout Canyon is lost. The control engineer scores as normal. <b>Trainer:</b> no score for the fault-setter, who can pause the shift and add notes to the debrief.</li>
+    <li><b>Versus:</b> the fault-setter scores the customer minutes lost (1 point per ${DC_FS_PTS.cml}), ${DC_FS_PTS.tx} for each transformer that trips on overload, ${DC_FS_PTS.inc} for each switching incident and ${DC_FS_PTS.lost} if Voltage Valley is lost. The control engineer scores as normal. <b>Trainer:</b> no score for the fault-setter, who can pause the shift and add notes to the debrief.</li>
     <li>If either player drops out, the shift pauses until they're back. Rejoin with the same room code.</li></ul>${dcCardsTable()}</details></div>`;
   const n=$('dcName');if(n)n.addEventListener('change',()=>{const v=dcName(n.value);if(v)saveName(v);});
   const c=$('dcCode');if(c)c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dcTryJoin();}});}
@@ -395,7 +395,7 @@ function dcClick(e){const b=e.target.closest('[data-dc]');if(!b||!DC)return;cons
 /* ----- The debrief: one timeline for both players ----- */
 const DC_K={card:'Card',act:'Action',alarm:'Alarm',ev:'Event',note:'Note',pause:'Pause'};
 function dcDebHtml(D,full){const sc=SCENARIOS[D.key]||{},f=full?'all':DC.filter||'all';
-  const head=D.lost?`Blackout Canyon was lost at ${fmtT(D.end)}`:`${esc(D.ce||'The control engineer')} kept Blackout Canyon on`;
+  const head=D.lost?`Voltage Valley was lost at ${fmtT(D.end)}`:`${esc(D.ce||'The control engineer')} kept Voltage Valley on`;
   const tl=D.tl.filter(e=>f==='all'||e.k===f||(f==='act'&&e.k==='note'));
   return `<p class="st-eye">Dual Circuit · ${esc(DC_MODE[D.mode])} · room ${esc(D.room)} · ${esc(D.title)}</p><h2 class="dc-h">${head}</h2>
   <div class="dc-scores"><div><span>${DC_ROLE.ce}${D.ce?' · '+esc(D.ce):''}</span><b>${nf(D.ceScore.total)}</b><small>Grade ${esc(D.ceScore.grade)}</small></div>

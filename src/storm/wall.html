@@ -278,7 +278,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
     <section class="co-net"><div class="co-st"><span class="pill ok" id="coPill">All on</span><p class="co-adv" id="coAdv"></p></div>
       <div class="co-news" id="coNews">Team game starting.</div><div class="co-box" id="coNet"></div></section>
     <aside class="co-side">
-      <div class="co-card"><h3>Team game · Canyon Primary</h3><div class="co-clock num" id="coClock">16:00</div>
+      <div class="co-card"><h3>Team game · Valley Primary</h3><div class="co-clock num" id="coClock">16:00</div>
         <h3 style="margin-top:12px">Team score</h3><div class="co-score num" id="coScore">0</div>
         <dl class="co-kpis"><div id="coOffBox"><dt>Homes off</dt><dd class="num" id="coOff">0</dd></div><div><dt>Kept on</dt><dd class="num" id="coPct">100%</dd></div><div><dt>Cust. mins lost</dt><dd class="num" id="coCml">0</dd></div></dl></div>
       <div class="co-card"><h3>Control room team</h3><div id="coTeam"></div></div>
@@ -292,7 +292,7 @@ html.fs body{cursor:none}html.fs body.moved{cursor:auto}
 <div class="ovl" id="resOv" hidden><div class="res"><h2>Race results</h2><div class="pod" id="pod"></div><ol class="rest" id="rest"></ol><button class="btn pri" id="resClose" type="button">Close</button></div></div>
 <p class="net" id="net" hidden>Can't reach the scoreboard: check the connection.</p>
 <div class="ovl" id="dayOv" hidden><div class="day day-ov" id="dayBox"></div></div>
-<p class="foot">© 2026 Steve Backhouse · Blackout Canyon and Canyon Primary are made up</p>
+<p class="foot">© 2026 Steve Backhouse · Voltage Valley and Valley Primary are made up</p>
 <script>%%QRLIB%%</script>
 <script>%%SIM%%</script>
 <script>
@@ -387,7 +387,7 @@ function render(){setQR();if(HOST)return;
     $('stripM').textContent=left>0?'Get ready…':raceDone(ps)?'Everyone has finished.':lead?`Leader: ${lead.name} with ${nf(lead.score)}`:'';if(race.g==='coop')$('stripK').textContent=left>0?'Team game starting':'Team game on';}
   else st.hidden=true;
   if(race.g==='coop'&&race.state==='open'){const rd=players.filter(p=>p.g==='coop'&&p.state==='ready'&&p.race===race.seq&&Date.now()+srvOff-p.seen<20000).slice(0,6),P=PATCHES[rd.length]||[];
-    const h=`<div class="empty lobby"><h2>Power Cut · team game</h2><p>Run Canyon Primary's six feeders together through a stormy evening. Each of you looks after a patch,</p><p>and you can only switch your own. Backfeeding means closing a NOP onto a teammate's feeder, so talk to each other!</p>`+
+    const h=`<div class="empty lobby"><h2>Power Cut · team game</h2><p>Run Valley Primary's six feeders together through a stormy evening. Each of you looks after a patch,</p><p>and you can only switch your own. Backfeeding means closing a NOP onto a teammate's feeder, so talk to each other!</p>`+
       `<div class="lob">${rd.length?rd.map((p,i)=>`<div style="border-color:${PCOL[i]}"><b>${esc(p.name)}</b><span>${P[i].map(f=>PC.FEEDERS[f].name).join(', ')}</span></div>`).join(''):'<p>Scan the code above to join. Up to 6 players.</p>'}</div></div>`;
     if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h;}return;}
   g.dataset.h='';

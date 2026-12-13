@@ -96,7 +96,7 @@ version** of the existing deployment (same URL).
 
 ## Power Cut (`powercut/`)
 
-A stormy evening (16:00–21:00, about four minutes) on Canyon Primary's 11 kV network: four feeders of three sections,
+A stormy evening (16:00–21:00, about four minutes) on Valley Primary's 11 kV network: four feeders of three sections,
 with a breaker, two remote switches and normally open points (NOPs) to the next feeder in the middle and at the far end.
 Faults trip the breaker (overhead feeders auto-reclose once); fault passage indicators light up to the fault; players
 isolate it, restore the rest from the breaker and NOPs (watching each feeder's rating as demand peaks), and send a crew,

@@ -7,9 +7,9 @@ function mk(store,fetch){return new JSDOM(CR,{url:'https://e.test/',runScripts:'
   if(fetch)w.fetch=fetch;w.onerror=(m,s,l,c)=>errs.push(m+' @'+l+':'+c);Object.entries(store||{}).forEach(([k,v])=>w.localStorage.setItem(k,v));}});}
 async function start(d,scn,md){const w=d.window,doc=w.document;await wait(30);doc.querySelector(`[data-mode="${md}"]`).click();const b=doc.querySelector(`[data-scn="${scn}"]`);if(b&&!b.disabled)b.click();
   doc.getElementById('ovTips').checked=false;doc.getElementById('ovPause').checked=false;doc.getElementById('startBtn').click();{const h=doc.getElementById('hoGo');if(h&&!doc.getElementById('hoOverlay').hidden)h.click();}const G=w.__fc;G.S.sched.length=0;G.run(3);return G;}
-// a switching incident: close the Watts This tie while Joule Street is still on Blackout Canyon (different grid supply)
+// a switching incident: close the Watts This tie while Joule Street is still on Voltage Valley (different grid supply)
 const oops=G=>{const S=G.S;S.crews[0].at='tie:js';S.crews[0].x=S.crews[0].x;G.op('tie:js','close');let t=0;while(!S.tie.js.closed&&S.incidents===S._i&&t++<60&&!S.ended)G.run(1);};
-// put Joule Street back on Blackout Canyon with the tie open, then close the tie out of phase
+// put Joule Street back on Voltage Valley with the tie open, then close the tie out of phase
 const reset=G=>{const S=G.S,f=S.fd.js;const go=(k,a,done)=>{if(done())return;G.op(k,a);let t=0;while(!done()&&t++<60&&!S.ended)G.run(1);};
   go('tie:js','open',()=>!S.tie.js.closed);go('bc:js','close',()=>f.brk);go('in:js','close',()=>f.inc);G.run(1);};
 const inc=G=>{const S=G.S;reset(G);S._i=S.incidents;oops(G);G.run(2);};

@@ -35,12 +35,12 @@ def standalone(game=None):
     return head+css+'</style>\n\n'+b+'\n<script>\n'+j+'</script>\n'
 
 META={
- 'cr':dict(desc="Losing Control, a Watts Up control-room game: switch, transfer and restore supply across Blackout Canyon's substations through faults, planned work and peak demand.",
+ 'cr':dict(desc="Losing Control, a Watts Up control-room game: switch, transfer and restore supply across Voltage Valley's substations through faults, planned work and peak demand.",
    url='https://www.wattsupelectricity.co.uk/control-room/',title='Losing Control',
    alt='Losing Control by Watts Up: a network diagram with interconnectors to Ampy Place and Watts This',
    manifest='manifest.webmanifest',apple='../icons/cr-apple-180.png'),
- 'fc':dict(desc="Watts Up control-room game: keep Blackout Canyon's transformers inside firm capacity through faults, storms and swings in generation.",
-   url='https://www.wattsupelectricity.co.uk/',title='Firm Capacity: keep Blackout Canyon switched on',
+ 'fc':dict(desc="Watts Up control-room game: keep Voltage Valley's transformers inside firm capacity through faults, storms and swings in generation.",
+   url='https://www.wattsupelectricity.co.uk/',title='Firm Capacity: keep Voltage Valley switched on',
    alt='Firm Capacity by Watts Up: three transformers, one faulted, the others at 112%',
    manifest='manifest.webmanifest',apple='../icons/gen-apple-180.png')}
 

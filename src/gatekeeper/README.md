@@ -1,7 +1,7 @@
 # Gatekeeper: handover notes
 
 The Connections Queue game from the design doc (https://claude.ai/artifact/LvPxqBPXWNhEChRyBuwEu9).
-You're the connections and planning engineer for Blackout Canyon for ten years, one year per round.
+You're the connections and planning engineer for Voltage Valley for ten years, one year per round.
 Kept separate for testing: preview at https://claude.ai/artifact/LB7GasFesHAc81mSNRqCCW. Not yet in src/build.py or at /gatekeeper/.
 
 ## Files
@@ -26,8 +26,8 @@ Kept separate for testing: preview at https://claude.ai/artifact/LB7GasFesHAc81m
 ## Online (scoreboard version 23)
 - **Scoreboard**: whole careers. The game sends the five scores from each year's report card; `Code.gs` (`gkPost_`)
   works out the grades, stars and career score (sum of yearly averages × 10, up to 10,000). Boards: `gk-free` and
-  `gk-week-<Monday>` (the week's canyon: seed `hashStr('gatekeeper|week|'+Monday)`, checked by the script).
-  A first visit starts the week's canyon; Menu → New career offers either.
+  `gk-week-<Monday>` (the week's valley: seed `hashStr('gatekeeper|week|'+Monday)`, checked by the script).
+  A first visit starts the week's valley; Menu → New career offers either.
 - **Saving online**: the same name and PIN as Losing Control (shared `fc-sync` link). `type:'career', game:'gk'`
   stores `{save, t, best}` in two new Careers columns; the newest save wins; Load always takes the online game.
   A ten-year save is about 17,000 characters (limit 45,000).

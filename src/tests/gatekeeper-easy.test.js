@@ -31,5 +31,5 @@ const hold=G=>{G.S.queue.forEach(a=>a.choice='hold');G.sendOffers();G.runYear();
   ok(!d.getElementById('toast').hidden&&/year 4 network got a B/.test(d.getElementById('toast').textContent),'a toast on return from Losing Control');
   G.showMenu();ok(/Planned it, ran it/.test(d.getElementById('ovCard').textContent)&&/23,456 points/.test(d.getElementById('ovCard').textContent),'the menu shows the result and the badge');
   const w2=boot({'gk-seen':'1','gk-tut':'done','gk-result':JSON.stringify({...res,lost:true,grade:'Lost'})}),d2=w2.document;await wait(60);w2.__gk.showMenu();
-  ok(!/★ Planned it/.test(d2.getElementById('ovCard').textContent)&&/was lost/.test(d2.getElementById('ovCard').textContent),'no badge if Blackout Canyon was lost');}
+  ok(!/★ Planned it/.test(d2.getElementById('ovCard').textContent)&&/was lost/.test(d2.getElementById('ovCard').textContent),'no badge if Voltage Valley was lost');}
  console.log(fails?`${fails} FAILED`:'all passed');process.exit(fails?1:0);})();
