@@ -20,4 +20,14 @@ const notMon=(()=>{const d=new Date(mon+'T12:00:00Z');d.setUTCDate(d.getUTCDate(
 ok(!post({mode:'fd-week-'+notMon,seed:hash('fd|week|'+notMon),jobs:7,calls:5,score:1000,t:900}).ok,'a week has to start on a Monday');
 ok(!post({mode:'fd-week-2020-01-06',seed:hash('fd|week|2020-01-06'),jobs:7,calls:5,score:1000,t:900}).ok,'an old week is refused');
 r=post({name:'Test Crew',score:950});ok(r.ok&&r.best===950&&A.get({game:'fd',mode:daily}).scores.length===1,'each player\'s best, once');
+// careers: the same name and PIN as the other games, merged across devices
+const cs=(o)=>A.post(Object.assign({type:'career',intent:'sync',game:'fd',site,name:'Crew Chief',pin:'4321'},o));
+r=cs({career:{n:3,best:[3,2,1]}});ok(r.ok&&r.created&&r.version>=36&&r.career.n===3&&r.career.best.length===10,'a Field Day career saves under a name and PIN');
+r=cs({career:{n:1,best:[1,3,0,0,0,0,0,0,0,0]}});ok(r.ok&&!r.created&&r.career.n===3&&r.career.best.slice(0,3).join()==='3,3,1','a second device merges: the furthest shift and the best stars on each');
+r=cs({intent:'load',career:{n:0,best:[]}});ok(r.ok&&r.career.n===3,'loading on a new device gets it back');
+ok(!cs({pin:'1111',career:{n:9,best:[]}}).ok,'the wrong PIN is refused');
+ok(cs({intent:'load',name:'Nobody Here',career:{n:0}}).error==='none','loading a name that was never saved says so');
+r=cs({career:{n:'lots',best:[9,-4,'x']}});ok(r.ok&&r.career.n===3&&r.career.best.slice(0,3).join()==='3,3,1','nonsense is cleaned up');
+r=cs({career:{n:10,best:[3,3,3,3,3,3,3,3,3,3]}});ok(r.career.n===10,'up to all ten shifts');
+const lc=A.post({type:'career',intent:'sync',game:'cr',site,name:'Crew Chief',pin:'4321',career:{stars:{}}});ok(lc.ok,'the same name and PIN still work for the other games');
 console.log(fails?`\n${fails} FAILED`:'\nall passed');process.exit(fails?1:0);

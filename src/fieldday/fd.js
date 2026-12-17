@@ -678,7 +678,7 @@ function endShift(){if(!G||G.ended)return;const late=Math.max(0,G.t-G.end),done=
   const key=bestKey(),best=key?+ls(key)||0:0;if(key&&G.score>best)ls(key,String(G.score));
   let car='';
   if(G.mode==='career'){const c=careerGet(),pass=done===G.jobs.length&&!G.minor&&!G.crit;G.pass=pass;
-    if(pass){c.best[G.cn]=Math.max(c.best[G.cn]||0,stars);if(G.cn>=c.n)c.n=G.cn+1;ls('fd-career',JSON.stringify(c));}
+    if(pass){c.best[G.cn]=Math.max(c.best[G.cn]||0,stars);if(G.cn>=c.n)c.n=G.cn+1;ls('fd-career',JSON.stringify(c));if(syncGet())syncQuiet();}
     const nxt=CAREER[G.cn+1];
     car=pass?`<p class="fd-pass">Passed. ${nxt?(nxt.rank!==CAREER[G.cn].rank?`Promoted: you're now a <b>${esc(nxt.rank)}</b>.`:`Next: <b>${esc(nxt.name)}</b>.`):'That\'s the career done: you\'re a <b>senior authorised person</b>.'}</p>`:
       `<p class="fd-fail">Not passed: to move up you need every job done with no slips. Try this shift again.</p>`;}
@@ -706,7 +706,7 @@ function showReview(){ovBack=$('ovCard').innerHTML;ov(`<h2>Your shift, step by s
 function goBack(){if(ovBack){$('ovCard').innerHTML=ovBack;ovBack=null;const S=G&&G.submitted,i=$('pName');if(S&&i)i.disabled=true;}else closeOv();}
 function showCareer(){const c=careerGet();ov(`<h2>Your career</h2><p>Ten shifts, from trainee to senior authorised person. Pass a shift (every job done, no slips) to move up.</p>
   <ol class="fd-ladder">${CAREER.map((s,k)=>`<li class="${k<c.n?'done':k===Math.min(c.n,CAREER.length-1)?'now':''}"><b>${k+1}. ${esc(s.name)}</b><span>${esc(s.rank)} · ${s.jobs.length} jobs${s.wx?' · '+WX[s.wx].name.toLowerCase():''}${c.best[k]?' · '+'★'.repeat(c.best[k]):''}</span></li>`).join('')}</ol>
-  <div class="go"><button type="button" class="btn primary" data-a="ovclose">Close</button></div>`);}
+  ${syncBox()}<div class="go"><button type="button" class="btn primary" data-a="ovclose">Close</button></div>`);}
 
 /* ---------- Exhibition: one job, three minutes, then the QR code for the full game ---------- */
 const EXPO=QS.has('expo');let expoIdle=null;
@@ -765,6 +765,46 @@ async function showBoard(){const wk=boardIsWeek(),key=boardKey(),v=boardV(),me=g
   catch(e){if($('boardBody'))$('boardBody').innerHTML=`<p class="fine">Couldn't reach the scoreboard. ${onHome()?'Check your connection and try again.':`It works on the game's own website, ${HOME_HOST}.`}</p>`;}}
 
 
+
+/* ---------- The career online: the same name and PIN as the other Watts Up games (scoreboard version 36) ---------- */
+// merged on the server and here: the furthest shift reached and the best stars on each shift, so two devices never lose anything
+const SYNC_KEY='fc-sync';
+function syncGet(){try{const v=JSON.parse(localStorage.getItem(SYNC_KEY)||'null');return v&&v.name&&/^\d{4}$/.test(v.pin)?v:null;}catch(e){return null;}}
+function syncSet(v){try{if(v)localStorage.setItem(SYNC_KEY,JSON.stringify(v));else localStorage.removeItem(SYNC_KEY);}catch(e){}}
+const SYNC_ERR={name:'Please choose a different name: 2 to 20 letters or numbers, nothing rude.',pin_format:'The PIN must be 4 digits.',
+  pin:'That name is already saved with a different PIN. If it\'s yours, check the PIN. If not, pick another name.',locked:'Too many wrong PINs for that name. Try again in 15 minutes.',
+  site:`Saving online only works on the game's own website, ${HOME_HOST}.`,net:'Couldn\'t reach the scoreboard. Check your connection and try again.',
+  none:'Nothing is saved under that name. Check the spelling, or choose Save my career.',old:'The scoreboard hasn\'t been updated for Field Day careers yet. Try again later.'};
+let syncBusy=false,syncNote='',syncTab='save';
+function careerMerge(c){const a=careerGet(),b=(c&&c.best)||[],best=[];for(let k=0;k<CAREER.length;k++)best.push(Math.max(+(a.best[k]||0),+(b[k]||0)));
+  const m={n:Math.min(CAREER.length,Math.max(a.n,+(c&&c.n)||0)),best};ls('fd-career',JSON.stringify(m));return m;}
+async function syncCareer(name,pin,intent){if(syncBusy)return{ok:false,error:'busy'};syncBusy=true;const before=careerGet();
+  try{const j=await net(SCORE_URL,{method:'POST',body:JSON.stringify({type:'career',intent:intent||'sync',game:'fd',site:location.hostname,name,pin,career:intent==='load'?{n:0,best:[]}:before})});
+    if(!j||!j.ok){const e=(j&&j.error)||'net';return{ok:false,error:SYNC_ERR[e]?e:'old',triesLeft:j&&j.triesLeft};}
+    if(!(j.version>=36)||!j.career||!('n' in j.career))return{ok:false,error:'old'};
+    syncSet({name:j.name,pin,at:Date.now()});const m=careerMerge(j.career);
+    return{ok:true,created:!!j.created,name:j.name,moved:m.n>before.n||m.best.some((x,k)=>x>(before.best[k]||0))};}
+  catch(e){return{ok:false,error:'net'};}finally{syncBusy=false;}}
+// after every career shift, and when the page opens: quietly, without getting in the way
+async function syncQuiet(){const L=syncGet();if(!L)return null;const r=await syncCareer(L.name,L.pin);
+  if(r.ok){syncNote='';if(r.moved&&!G)showStart();}
+  else if(r.error==='pin'||r.error==='name'){syncSet(null);syncNote=`Saving stopped: the saved PIN no longer matches the name ${L.name}. Save your career online again.`;}
+  else if(r.error!=='busy')syncNote=r.error==='net'?'Not saved online just now: couldn\'t reach the scoreboard. It will try again after your next career shift.':SYNC_ERR[r.error]||'';
+  return r;}
+function syncBox(){const L=syncGet(),note=`<p class="fine" id="syncMsg" role="status">${esc(syncNote)}</p>`;
+  if(L)return `<div class="sync on"><h3>Saved online</h3><p class="fine">As <b>${esc(L.name)}</b>. Your career saves after every career shift. On another phone, tablet or computer, open the career ladder and load it with the same name and PIN.</p>
+    <div class="sub-row"><button type="button" class="btn" data-a="synow">Save now</button><button type="button" class="btn" data-a="syoff">Stop saving on this device</button></div>${note}</div>`;
+  const ld=syncTab==='load';
+  return `<div class="sync"><h3>Play on any device</h3><div class="sync-tabs" role="group"><button type="button" class="sync-t" data-sy="save" aria-pressed="${!ld}">Save my career</button><button type="button" class="sync-t" data-sy="load" aria-pressed="${ld}">Load a saved career</button></div>
+    <p class="fine">${ld?'Saved your career on another device? Enter the same name and PIN to carry on here.':'Save it online with a name and a 4-digit PIN: the same name and PIN as your other Watts Up games.'}</p>
+    <div class="sub-row sy"><input id="syName" maxlength="20" autocomplete="nickname" placeholder="Name" value="${esc(getName())}" aria-label="Name"><input id="syPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="PIN" aria-label="4-digit PIN"><button type="button" class="btn primary" data-a="sygo">${ld?'Load':'Save'}</button></div>${note}</div>`;}
+async function syncGo(){const n=($('syName')||{}).value||'',p=(($('syPin')||{}).value||'').trim(),nm=n.trim();
+  if(nm.length<2||rude(nm)){syncNote=SYNC_ERR.name;showCareer();return;}if(!/^\d{4}$/.test(p)){syncNote=SYNC_ERR.pin_format;showCareer();return;}
+  saveName(nm);syncNote=syncTab==='load'?'Loading…':'Saving…';const m=$('syncMsg');if(m)m.textContent=syncNote;
+  const r=await syncCareer(nm,p,syncTab==='load'?'load':'sync');
+  syncNote=r.ok?(syncTab==='load'?`Loaded: you're on shift ${careerAt()+1} of ${CAREER.length}.`:r.created?'Saved. Use the same name and PIN on your other devices.':'Saved, and merged with what was already there.'):(SYNC_ERR[r.error]||'')+(r.error==='pin'&&r.triesLeft!=null?` ${r.triesLeft} tries left.`:'');
+  if(r.ok){gc=null;if(!G)renderCards();}showCareer();}
+
 /* ---------- The start page's cards: the jobs in today's shift or this week's, the career shifts, the kinds of job ---------- */
 const KIND={iso:{c:'#2f7fd6',d:'Open the breaker, lock it, prove it dead, earth it and write the permit.'},rest:{c:'#2c8a57',d:'The jointers are done: cancel the permit, take the earth off, put the customers back on.'},
   nop:{c:'#7a52c7',d:'Move the open point at a street ring main unit.'},fault:{c:'#dc5a24',d:'A feeder has tripped. Read the flags, patrol the route, cut out the damage, restore the rest.'},
@@ -792,13 +832,14 @@ function preview(mode){const date=todayUK(),wk=mondayUK(),seed=mode==='daily'?ha
   const jobs=place(r,pl.list);permitN=n0;return{jobs,wx:pl.wx};}
 const placeOf=j=>SITES[{nop:j.r,ohl:'wf',lv:'pj',gen:'ch',fault:j.p}[j.type]||j.p].name;
 let gc=null,gk='mix';
-function renderCards(){const el=$('gsCards'),h=$('gsCardsH'),gt=$('gsGoT');if(!el)return;
+function renderCards(){const el=$('gsCards'),h=$('gsCardsH'),gt=$('gsGoT');if(!el)return;$('gsSync').innerHTML='';
   gt.textContent=gm==='career'?`Start shift ${(gc==null?careerAt():gc)+1}: ${CAREER[gc==null?careerAt():gc].name}`:gm==='practice'&&gk!=='mix'?`Practise: ${TYPE_NAME[gk]}`:gm==='weekly'?'Start the week':'Start the shift';
   const card=(o)=>`<button type="button" class="fd-card${o.locked?' locked':''}" ${o.data}${o.locked?' disabled':''} style="--kc:${o.c}" aria-pressed="${!!o.on}">${o.art}<span class="fd-card-k">${o.k}</span><b>${o.t}</b>${o.d?`<span class="fd-card-d">${o.d}</span>`:''}${o.x?`<span class="fd-card-x">${o.x}</span>`:''}</button>`;
   if(gm==='daily'||gm==='weekly'){const pv=preview(gm);h.textContent=gm==='daily'?`Today's four jobs · ${WX[pv.wx].name.toLowerCase()}`:`This week's seven jobs · ${WX[pv.wx].name.toLowerCase()}`;
     el.innerHTML=pv.jobs.map((j,n)=>card({c:KIND[j.type].c,art:jobArt(j.type,pv.wx),k:`Job ${n+1}`,t:esc(TYPE_NAME[j.type]),d:esc(placeOf(j)),data:'data-pv-job="'+n+'"',on:false})).join('');el.classList.add('pv');return;}
   el.classList.remove('pv');
   if(gm==='career'){const c=careerGet(),at=careerAt();if(gc==null||gc>Math.min(c.n,CAREER.length-1))gc=at;h.textContent='Choose a shift: pass one to unlock the next';
+    const L=syncGet();$('gsSync').innerHTML=`<button type="button" class="gs-lnk" data-a="career">${L?`☁️ Saved online as ${esc(L.name)}`:'☁️ Play on another device: save your career online'}</button>`;
     el.innerHTML=CAREER.map((s,k)=>{const lock=k>Math.min(c.n,CAREER.length-1);return card({c:KIND[s.jobs[0][0]].c,art:jobArt(s.jobs[0][0],s.wx||'dry'),k:`Shift ${k+1} · ${esc(s.rank)}`,t:esc(s.name)+(lock?' 🔒':c.best[k]?` <span class="stars">${'★'.repeat(c.best[k])}</span>`:''),d:esc(s.jobs.map(([t])=>TYPE_NAME[t]).join(' · ')),x:s.wx&&s.wx!=='dry'?esc(WX[s.wx].name):'',data:'data-gc="'+k+'"',on:k===gc,locked:lock});}).join('');return;}
   h.textContent='Choose what to practise';
   el.innerHTML=card({c:'#ffd23f',art:jobArt('iso','rain'),k:'Practice',t:'Mixed shift',d:'Four jobs of different kinds, random weather',data:'data-gk="mix"',on:gk==='mix'})+
@@ -831,8 +872,11 @@ document.addEventListener('click',e=>{const t=e.target;
   const pn=t.closest('[data-pn]');if(pn){G.sel=+pn.dataset.pn;render();return;}
   const x=t.closest('[data-x]');if(x){act(x.dataset.x);return;}
   const pv=t.closest('[data-pv]');if(pv){pvTap(pv.dataset.pv);return;}
+  const syT=t.closest('[data-sy]');if(syT){syncTab=syT.dataset.sy;syncNote='';showCareer();return;}
   const a=t.closest('[data-a]');if(!a)return;const A=a.dataset.a;
-  if(A==='career'){showCareer();return;}if(A==='board'){showBoard();return;}if(A==='back2'){goBack();return;}
+  if(A==='career'){showCareer();return;}
+  if(A==='sygo'){syncGo();return;}if(A==='synow'){syncNote='Saving…';syncQuiet().then(r=>{if(r&&r.ok)syncNote='Saved.';if(!$('ov').hidden)showCareer();});showCareer();return;}
+  if(A==='syoff'){syncSet(null);syncNote='This device no longer saves online. Your career is still saved there.';showCareer();if(!G)renderCards();return;}if(A==='board'){showBoard();return;}if(A==='back2'){goBack();return;}
   if(A==='ovclose'){closeOv();if(G)G.pv=null;return;}
   if(!G)return;
   if(A==='map'){G.showMap=true;render();}else if(A==='back'){G.showMap=false;render();}
@@ -849,8 +893,9 @@ function confirmQuit(){return window.__FD_TEST||window.confirm('Leave this shift
 if(!window.__FD_TEST)setInterval(expoTick,500);
 
 showStart();
+if(syncGet())syncQuiet();
 if(window.__FD_TEST)window.__fd={get G(){return G;},start:startShift,answer,drive,act,sel:n=>{G.sel=n;render();},prove,pvTap,pvDone,reportLive,permitBook,issue,cancelPermit,handSign,handStop,rushWait,rushForge,
-  needs:()=>needs(I()),ins:()=>I(),J:()=>J(),next:nextJob,end:endShift,driveMin,SITES,CAREER,careerGet,align,review:()=>G.jobs.map(j=>align(j.book,j.acts)),expoTick,showStart,faultLive,startChosen,setGm:m=>{gm=m;showStart();},startSeed:(mode,seed)=>startShift(mode,null,null,seed),startWith:(list,wx,seed)=>startShift('practice',null,{list,wx:wx||'dry'}),wayLive};
+  needs:()=>needs(I()),ins:()=>I(),J:()=>J(),next:nextJob,end:endShift,driveMin,SITES,CAREER,careerGet,align,review:()=>G.jobs.map(j=>align(j.book,j.acts)),expoTick,showStart,faultLive,startChosen,syncGet,syncCareer,syncQuiet,setGm:m=>{gm=m;showStart();},startSeed:(mode,seed)=>startShift(mode,null,null,seed),startWith:(list,wx,seed)=>startShift('practice',null,{list,wx:wx||'dry'}),wayLive};
 })();
 
 

@@ -178,6 +178,23 @@ function badReview(F){const out=[];F.G.jobs.forEach((j,n)=>{F.align(j.book,j.act
  {const P=page();P.F.start('career');const F=P.F,j=F.J();F.answer('do');F.drive(j.p);F.answer('do');F.sel(0);F.act('open');click(P.doc,'#ovCard [data-a="ovok"]');careful(P);
   ok(!F.G.pass&&F.careerGet().n===0&&/Try again/.test(ovText(P)),'a slip: not passed, try the shift again');}
 
+ // ---- the career on two devices, through the scoreboard (the Apps Script stand-in) ----
+ await (async()=>{const {makeAppsScript}=require('./appscript-mock');const A=makeAppsScript();const wait=()=>new Promise(r=>setTimeout(r,30));
+  const wire=P=>{P.w.__fdFetch=(u,o)=>Promise.resolve({json:()=>o?A.post(JSON.parse(o.body)):A.get(Object.fromEntries(new URL(u).searchParams))});};
+  const D1=page();wire(D1);for(let n=0;n<2;n++){D1.F.start('career');careful(D1);}ok(D1.F.careerGet().n===2,'device 1 passes two career shifts');
+  D1.F.showStart();click(D1.doc,'[data-gm="career"]');ok(/save your career online/.test(D1.doc.getElementById('gsSync').textContent),'the career tab offers to save it online');
+  click(D1.doc,'#gsSync [data-a="career"]');ok(/Play on any device/.test(ovText(D1)),'the career ladder has the save box');
+  D1.doc.getElementById('syName').value='Crew Chief';D1.doc.getElementById('syPin').value='4321';click(D1.doc,'#ovCard [data-a="sygo"]');await wait();
+  ok(/Saved/.test(ovText(D1))&&D1.F.syncGet().name==='Crew Chief','saved online');
+  const D2=page();wire(D2);D2.F.showStart();click(D2.doc,'[data-gm="career"]');click(D2.doc,'#gsSync [data-a="career"]');click(D2.doc,'#ovCard [data-sy="load"]');
+  D2.doc.getElementById('syName').value='Crew Chief';D2.doc.getElementById('syPin').value='9999';click(D2.doc,'#ovCard [data-a="sygo"]');await wait();ok(/different PIN/.test(ovText(D2))&&D2.F.careerGet().n===0,'device 2: the wrong PIN loads nothing');
+  D2.doc.getElementById('syPin').value='4321';click(D2.doc,'#ovCard [data-a="sygo"]');await wait();
+  ok(D2.F.careerGet().n===2&&/shift 3 of 10/.test(ovText(D2)),'device 2 loads it: on shift 3');click(D2.doc,'#ovCard [data-a="ovclose"]');
+  ok(D2.doc.querySelectorAll('#gsCards .fd-card.locked').length===7&&/Start shift 3/.test(D2.doc.getElementById('gsGoT').textContent),'its career cards move up');
+  D2.F.start('career');careful(D2);await wait();ok(D2.F.careerGet().n===3,'device 2 passes shift 3, and it saves itself');
+  await D1.F.syncQuiet();ok(D1.F.careerGet().n===3,'device 1 picks it up next time');
+  ok(!D1.errs.length&&!D2.errs.length,'no errors '+D1.errs.concat(D2.errs).slice(0,1));})();
+
  // ---- the exhibition: one job, three minutes ----
  {const P=page('?expo');ok(P.doc.getElementById('start').classList.contains('expo')&&/Start the job/.test(P.doc.getElementById('gsGoT').textContent),'the exhibition start page');
   click(P.doc,'#gsGo');const F=P.F;ok(F.G.mode==='expo'&&F.G.jobs.length===1&&F.G.jobs[0].twist,'one job, with one of Control\'s mistakes');ok(/Time left/.test(P.doc.getElementById('stJobL').textContent),'a countdown');

@@ -1,5 +1,7 @@
 /**
  * Losing Control scoreboard and feedback (Watts Up), version 7.
+ * Version 36: Field Day careers sync too (game 'fd': how far up the ten-shift career, and the best stars on each shift), on
+ *   two new columns of the 'Careers' tab, under the same name and PIN as the other games. See fdCareerClean_.
  * Version 35: Field Day's weekly challenge ('fd-week-YYYY-MM-DD', the Monday; seven jobs, the shift ending at 18:00, the seed
  *   checked here) on the same 'Field Day scores' tab. GET ?game=fd&mode=fd-week-YYYY-MM-DD.
  * Version 34: Field Day ('fd'), the crew game. Today's shift only ('fd-daily-YYYY-MM-DD', the seed checked here) on a
@@ -83,7 +85,7 @@
  * formula as the game, so the sheet never trusts a score sent by the browser.
  * Rows saved before version 2 have no mode and count as free play.
  */
-const VERSION = 35;
+const VERSION = 36;
 // Scores are only accepted from the games on these sites. Apps Script can't see the request's
 // origin, so the games send their hostname; copies of the game hosted elsewhere send theirs.
 const HOME_SITES = ['der-dash.github.io', 'www.wattsupelectricity.co.uk', 'wattsupelectricity.co.uk'];
@@ -835,7 +837,7 @@ function doGet(e) {
  */
 const CAREER_SHEET_NAME = 'Careers';
 const CAREER_HEADERS = ['Name', 'PIN (scrambled)', 'Updated', 'Control room career', 'Generation career', 'Control room stars', 'Generation stars',
-  'Gatekeeper game', 'Gatekeeper best score', 'Watt Plan game', 'Watt Plan best score'];
+  'Gatekeeper game', 'Gatekeeper best score', 'Watt Plan game', 'Watt Plan best score', 'Field Day career', 'Field Day shifts passed'];
 const PIN_TRIES = 5, PIN_LOCK_SECONDS = 900;
 
 function careerSheet_() {
@@ -852,6 +854,8 @@ function careerSheet_() {
   if (sh.getRange(1, 8).getValue() !== CAREER_HEADERS[7]) sh.getRange(1, 8, 1, 2).setValues([CAREER_HEADERS.slice(7, 9)]);
   // and before version 33, nine: add the Watt Plan ones
   if (sh.getRange(1, 10).getValue() !== CAREER_HEADERS[9]) sh.getRange(1, 10, 1, 2).setValues([CAREER_HEADERS.slice(9, 11)]);
+  // and before version 36, eleven: add the Field Day ones
+  if (sh.getRange(1, 12).getValue() !== CAREER_HEADERS[11]) sh.getRange(1, 12, 1, 2).setValues([CAREER_HEADERS.slice(11, 13)]);
   return sh;
 }
 
@@ -872,6 +876,20 @@ function gkMerge_(a, b) {
   const n = b.t > a.t ? b : a, out = { save: n.save, t: n.t, best: a.best };
   if (b.best && (!out.best || b.best.score > out.best.score)) out.best = b.best;
   return out;
+}
+
+// Field Day's career: how many of the ten shifts are passed (n) and the best stars on each (best)
+const FD_SHIFTS = 10;
+function fdCareerClean_(c) {
+  const out = { n: 0, best: [] };
+  if (!c || typeof c !== 'object') return out;
+  out.n = Math.max(0, Math.min(FD_SHIFTS, Math.round(Number(c.n) || 0)));
+  const b = Array.isArray(c.best) ? c.best : [];
+  for (let k = 0; k < FD_SHIFTS; k++) out.best.push(Math.max(0, Math.min(3, Math.round(Number(b[k]) || 0))));
+  return out;
+}
+function fdCareerMerge_(a, b) {
+  return { n: Math.max(a.n, b.n), best: a.best.map((x, k) => Math.max(x, b.best[k] || 0)) };
 }
 
 function pinSalt_() {
@@ -931,11 +949,12 @@ function careerSync_(d) {
   if (name.length < 2 || rude_(name)) return json_({ ok: false, error: 'name' });
   const pin = String(d.pin || '');
   if (!/^\d{4}$/.test(pin)) return json_({ ok: false, error: 'pin_format' });
-  const game = d.game === 'cr' ? 'cr' : d.game === 'gk' ? 'gk' : d.game === 'wp' ? 'wp' : 'fc', col = { cr: 4, fc: 5, gk: 8, wp: 10 }[game];
+  const game = d.game === 'cr' ? 'cr' : d.game === 'gk' ? 'gk' : d.game === 'wp' ? 'wp' : d.game === 'fd' ? 'fd' : 'fc', col = { cr: 4, fc: 5, gk: 8, wp: 10, fd: 12 }[game];
   const saveGame = game === 'gk' || game === 'wp';
   if (saveGame && d.career && typeof d.career.save === 'string' && d.career.save.length > GK_SAVE_MAX) return json_({ ok: false, error: 'big' });
-  const clean = c => game === 'gk' ? gkClean_(c) : game === 'wp' ? wpClean_(c) : cleanCareer_(c, game), merge = saveGame ? gkMerge_ : mergeCareer_;
-  const total = c => saveGame ? (c.best ? c.best.score : '') : starTotal_(c), totalCol = game === 'gk' ? 9 : game === 'wp' ? 11 : col + 2;
+  const fd = game === 'fd';
+  const clean = c => game === 'gk' ? gkClean_(c) : game === 'wp' ? wpClean_(c) : fd ? fdCareerClean_(c) : cleanCareer_(c, game), merge = saveGame ? gkMerge_ : fd ? fdCareerMerge_ : mergeCareer_;
+  const total = c => saveGame ? (c.best ? c.best.score : '') : fd ? c.n : starTotal_(c), totalCol = game === 'gk' ? 9 : game === 'wp' ? 11 : fd ? 13 : col + 2;
   const key = name.toLowerCase(), cache = CacheService.getScriptCache(), failKey = 'pinFail:' + key;
   if (Number(cache.get(failKey) || 0) >= PIN_TRIES) return json_({ ok: false, error: 'locked' });
   const sh = careerSheet_(), last = sh.getLastRow();
@@ -943,7 +962,7 @@ function careerSync_(d) {
   const i = names.indexOf(key), hash = pinHash_(key, pin), mine = clean(d.career);
   if (i < 0) {
     if (d.intent === 'load') return json_({ ok: false, error: 'none' });
-    const row = [name, hash, new Date(), '', '', '', '', '', '', '', ''];
+    const row = [name, hash, new Date()].concat(CAREER_HEADERS.slice(3).map(() => ''));
     row[col - 1] = JSON.stringify(mine); row[totalCol - 1] = total(mine);
     sh.appendRow(row);
     return json_({ ok: true, version: VERSION, created: true, name: name, career: mine });
