@@ -298,6 +298,7 @@ html.coop .kpi.hide-c{display:none}
 @media (max-width:700px) and (orientation:portrait){.side{max-height:190px}}
 @media (max-height:500px) and (orientation:landscape){.bar{grid-template-columns:auto auto minmax(0,1fr) auto}.brand,.clock,.kpis,.tools{grid-row:1}.brand{grid-column:1}.clock{grid-column:2}.kpis{grid-column:3;justify-self:end}.tools{grid-column:4}.brand h1{font-size:15px}}
 /* a phone held upright: two feeders fill the width, and these buttons jump between them (the box still swipes) */
+.p-net>.netbox{grid-row:4}/* keeps the network in the stretchy row when the feeder buttons are hidden (everything bigger than a phone) */
 .fpage{display:flex;gap:6px;padding:4px 10px 2px;overflow-x:auto}.fpage[hidden]{display:none}
 .fpage button{flex:1 1 0;min-width:0;min-height:40px;border-radius:8px;border:2px solid var(--rule);background:var(--sunk);color:var(--ink);font:700 14px/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 8px}
 .fpage button.on{background:var(--navy);border-color:var(--navy);color:#fff}
